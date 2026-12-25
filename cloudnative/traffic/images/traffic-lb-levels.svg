@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="520" viewBox="0 0 1040 520" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="architecture" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">四层按连接分配，七层按请求分配</title>
+  <desc id="desc">客户端在同一条 TCP 连接上发出多个 HTTP 请求。四层负载均衡为这条连接选择网关集群中的第二台网关，由它把不同的请求分配给应用实例 A、B、C。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; text-anchor: middle; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="to" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="20" markerHeight="14" refX="10" refY="3.5" orient="auto">
+      <path d="M0 0 10 3.5 0 7 2.3 3.5Z" fill="#FFFF52"/>
+    </marker>
+    <radialGradient id="halo">
+      <stop stop-color="#FFFF99" stop-opacity=".86"/>
+      <stop offset=".22" stop-color="#FFF568" stop-opacity=".44"/>
+      <stop offset=".5" stop-color="#FFEB40" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#FFF344" stop-opacity="0"/>
+    </radialGradient>
+    <g id="point">
+      <circle r="19" fill="url(#halo)"/>
+      <circle r="6" fill="#FFFF52"/><circle r="3.6" fill="#FFFFF3"/>
+    </g>
+  </defs>
+  <rect width="1040" height="520" fill="#000000" data-graph-role="background"/>
+    <text x="271" y="54" font-size="36" fill="#65D3EC" text-anchor="middle" data-graph-role="label">四层按连接分配</text>
+    <text x="769" y="54" font-size="36" fill="#66E2B8" text-anchor="middle" data-graph-role="label">七层按请求分配</text>
+  <path data-graph-role="decoration" data-owner="group" fill="#65D3EC" transform="translate(271 102) scale(1 -1)" d="M-223 0 C-218 14 -208 15 -181 15 H-24 Q-5 15 0 29 Q5 15 24 15 H181 C208 15 218 14 223 0 C214 10 203 10 181 10 H22 Q7 10 0 22 Q-7 10 -22 10 H-181 C-203 10 -214 10 -223 0Z"/>
+  <path data-graph-role="decoration" data-owner="group" fill="#66E2B8" transform="translate(769 102) scale(1 -1)" d="M-223 0 C-218 14 -208 15 -181 15 H-24 Q-5 15 0 29 Q5 15 24 15 H181 C208 15 218 14 223 0 C214 10 203 10 181 10 H22 Q7 10 0 22 Q-7 10 -22 10 H-181 C-203 10 -214 10 -223 0Z"/>
+  <g id="browser" data-graph-role="node" data-node-id="browser" data-graph-bounds="49 234 161 318">
+    <g fill="none" stroke="#F5F7FA" stroke-width="3.9" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="49" y="234" width="112" height="84" rx="7"/>
+      <path d="M49 255H161 M61 245h.2 M70 245h.2 M79 245h.2"/>
+      <path d="M92 266 105 303 111 288 128 282Z" fill="#FFFF52" stroke="#FFFF52" stroke-width="1.9"/>
+    </g>
+  </g>
+    <text x="105" y="483" font-size="34" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">客户端</text>
+  <path data-graph-role="edge" data-edge-id="browser-l4" data-source="browser" data-target="l4" d="M165 276H282" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="188" y="276" data-graph-role="decoration" data-owner="browser-l4"/>
+  <use xlink:href="#point" x="216" y="276" data-graph-role="decoration" data-owner="browser-l4"/>
+  <use xlink:href="#point" x="244" y="276" data-graph-role="decoration" data-owner="browser-l4"/>
+  <g id="l4" data-graph-role="node" data-node-id="l4" data-graph-bounds="285 223 391 329">
+    <circle cx="338" cy="276" r="53" fill="#04151C" stroke="#65D3EC" stroke-width="3.6"/>
+    <text x="338" y="289" font-size="40" fill="#65D3EC" text-anchor="middle">L4</text>
+  </g>
+    <text x="338" y="483" font-size="33" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">四层负载均衡</text>
+  <path d="M379 242 C437 197 490 159 568 159" fill="none" stroke="#416E92" stroke-width="2.8" stroke-linecap="round" data-graph-role="decoration" data-owner="l4-gateway1"/>
+  <g id="gateway1" data-graph-role="node" data-node-id="gateway1" data-graph-bounds="568 127 632 191">
+    <circle cx="600" cy="159" r="32" fill="#061322" stroke="#527FA1" stroke-width="2.7"/>
+    <text x="600" y="170" font-size="32" fill="#AECCE6" text-anchor="middle" class="math">G<tspan dy="7" font-size="22">1</tspan></text>
+  </g>
+  <path d="M379 310 C437 355 490 393 568 393" fill="none" stroke="#416E92" stroke-width="2.8" stroke-linecap="round" data-graph-role="decoration" data-owner="l4-gateway3"/>
+  <g id="gateway3" data-graph-role="node" data-node-id="gateway3" data-graph-bounds="568 361 632 425">
+    <circle cx="600" cy="393" r="32" fill="#061322" stroke="#527FA1" stroke-width="2.7"/>
+    <text x="600" y="404" font-size="32" fill="#AECCE6" text-anchor="middle" class="math">G<tspan dy="7" font-size="22">3</tspan></text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="l4-gateway2" data-source="l4" data-target="gateway2" d="M394 276H555" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="437" y="276" data-graph-role="decoration" data-owner="l4-gateway2"/>
+  <use xlink:href="#point" x="465" y="276" data-graph-role="decoration" data-owner="l4-gateway2"/>
+  <use xlink:href="#point" x="493" y="276" data-graph-role="decoration" data-owner="l4-gateway2"/>
+  <g id="gateway2" data-graph-role="node" data-node-id="gateway2" data-graph-bounds="558 234 642 318">
+    <circle cx="600" cy="276" r="42" fill="#041813" stroke="#66E2B8" stroke-width="3.8"/>
+    <text x="600" y="289" font-size="39" fill="#66E2B8" text-anchor="middle" class="math">G<tspan dy="8" font-size="26">2</tspan></text>
+  </g>
+    <text x="600" y="483" font-size="34" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">七层网关集群</text>
+  <path d="M638 255 C715 255 725 159 827 159" fill="none" stroke="#FFFF52" stroke-width="3.7" stroke-linecap="round" data-graph-role="decoration" data-owner="gateway2-backend-a"/>
+  <path data-graph-role="edge" data-edge-id="gateway2-backend-a" data-source="gateway2" data-target="backend-a" d="M827 159H881" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="827" y="159" data-graph-role="decoration" data-owner="gateway2-backend-a"/>
+  <g id="backend-a" data-graph-role="node" data-node-id="backend-a" data-graph-bounds="884 125 952 193">
+    <circle cx="918" cy="159" r="34" fill="#041813" stroke="#66E2B8" stroke-width="3.2"/>
+    <text x="918" y="172" font-size="39" fill="#F5F7FA" text-anchor="middle" class="math">A</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="gateway2-backend-b" data-source="gateway2" data-target="backend-b" d="M645 276H881" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="827" y="276" data-graph-role="decoration" data-owner="gateway2-backend-b"/>
+  <g id="backend-b" data-graph-role="node" data-node-id="backend-b" data-graph-bounds="884 242 952 310">
+    <circle cx="918" cy="276" r="34" fill="#041813" stroke="#66E2B8" stroke-width="3.2"/>
+    <text x="918" y="289" font-size="39" fill="#F5F7FA" text-anchor="middle" class="math">B</text>
+  </g>
+  <path d="M638 297 C715 297 725 393 827 393" fill="none" stroke="#FFFF52" stroke-width="3.7" stroke-linecap="round" data-graph-role="decoration" data-owner="gateway2-backend-c"/>
+  <path data-graph-role="edge" data-edge-id="gateway2-backend-c" data-source="gateway2" data-target="backend-c" d="M827 393H881" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="827" y="393" data-graph-role="decoration" data-owner="gateway2-backend-c"/>
+  <g id="backend-c" data-graph-role="node" data-node-id="backend-c" data-graph-bounds="884 359 952 427">
+    <circle cx="918" cy="393" r="34" fill="#041813" stroke="#66E2B8" stroke-width="3.2"/>
+    <text x="918" y="406" font-size="39" fill="#F5F7FA" text-anchor="middle" class="math">C</text>
+  </g>
+    <text x="918" y="483" font-size="34" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">应用实例</text>
+</svg>

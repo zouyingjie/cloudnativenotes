@@ -114,6 +114,14 @@
 .reading-theme .theme-default-content pre { padding: 18px 22px; line-height: 1.65; }
 .reading-theme .theme-default-content div[class*='language-'] { margin: 20px 0; border: 1px solid var(--cn-border); border-radius: 3px; }
 .reading-theme .theme-default-content img { margin: 24px auto; border: 0; border-radius: 0; }
+@media (max-width: 680px), (min-width: 720px) and (max-width: 1040px) {
+  .reading-theme .theme-default-content img[src*="/traffic-request-path-v11"] {
+    content: url("@source/cloudnative/traffic/images/traffic-request-path-v11-mobile.png");
+  }
+  .reading-theme .theme-default-content img[src*="/traffic-entry-ha"] {
+    content: url("@source/cloudnative/traffic/images/traffic-entry-ha-mobile.png");
+  }
+}
 .reading-theme .theme-default-content table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-radius: 0; }
 .reading-theme .theme-default-content th, .reading-theme .theme-default-content td { padding: 10px 14px; }
 .reading-theme .theme-default-content .book-timeline p { margin: 0; }

@@ -148,8 +148,8 @@ export const sidebar = [
         children: [
           '/cloudnative/traffic/overview',
           '/cloudnative/traffic/routing',
+          '/cloudnative/traffic/shaping',
           '/cloudnative/traffic/resilience',
-          '/cloudnative/traffic/publish',
         ],
       },
       {

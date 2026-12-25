@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180" height="1288" viewBox="0 0 1180 1288" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="comparison" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">入口的高可用</title>
+  <desc id="desc">黄色箭头表示新连接。左侧为正常状态，右侧为 A 故障并完成切换后的状态。云负载均衡正常时由主区把新连接分给两区网关，A 区故障后由 B 区独立承接，入口 IP 不变。VRRP 由备用节点接管虚拟 IP。DNS 停止返回故障地域的地址。Anycast 撤回机房 A 的路由后，访问同一 IP 的连接改走机房 B。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="arr-FFFF52" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FFFF52"/></marker>
+    <radialGradient id="glow-FFFF52"><stop stop-color="#FFFF52" stop-opacity=".96"/><stop offset=".2" stop-color="#FFFF52" stop-opacity=".65"/><stop offset=".52" stop-color="#FFFF52" stop-opacity=".16"/><stop offset="1" stop-color="#FFFF52" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1180" height="1288" fill="#000000" data-graph-role="background"/>
+  <text x="248" y="55" font-size="42" fill="#65D3EC" text-anchor="middle" data-graph-role="label">正常运行</text>
+  <path data-graph-role="decoration" data-owner="brace" fill="#65D3EC" transform="translate(248 96) rotate(180)" d="M-208 0 C-204 13 -195 15 -178 15 H-23 Q-5 15 0 29 Q5 15 23 15 H178 C195 15 204 13 208 0 C200 9 191 10 178 10 H21 Q7 10 0 22 Q-7 10 -21 10 H-178 C-191 10 -200 9 -208 0Z"/>
+  <text x="932" y="55" font-size="42" fill="#66E2B8" text-anchor="middle" data-graph-role="label">A 故障后</text>
+  <path data-graph-role="decoration" data-owner="brace" fill="#66E2B8" transform="translate(932 96) rotate(180)" d="M-208 0 C-204 13 -195 15 -178 15 H-23 Q-5 15 0 29 Q5 15 23 15 H178 C195 15 204 13 208 0 C200 9 191 10 178 10 H21 Q7 10 0 22 Q-7 10 -21 10 H-178 C-191 10 -200 9 -208 0Z"/>
+  <path d="M40 499H1140" stroke="#355169" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 11" data-graph-role="decoration" data-owner="guides"/>
+  <path d="M40 759H1140" stroke="#355169" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 11" data-graph-role="decoration" data-owner="guides"/>
+  <path d="M40 1014H1140" stroke="#355169" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 11" data-graph-role="decoration" data-owner="guides"/>
+  <text x="590" y="232" font-size="39" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">云负载均衡</text>
+  <path d="M534 259H638 M534 269H638 M629 246Q641 261 655 264Q641 267 629 282" stroke="#A0BDD4" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="transition"/>
+  <text x="590" y="324" font-size="34" fill="#66E2B8" text-anchor="middle" data-graph-role="label">B 区接管</text>
+  <text x="590" y="376" font-size="34" fill="#FFFF52" text-anchor="middle" data-graph-role="label">入口 IP 不变</text>
+  <text x="590" y="598" font-size="39" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">VRRP 主备</text>
+  <path d="M534 625H638 M534 635H638 M629 612Q641 627 655 630Q641 633 629 648" stroke="#A0BDD4" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="transition"/>
+  <text x="590" y="690" font-size="34" fill="#66E2B8" text-anchor="middle" data-graph-role="label">B 接管 VIP</text>
+  <text x="590" y="855" font-size="39" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">DNS 调度</text>
+  <path d="M534 882H638 M534 892H638 M629 869Q641 884 655 887Q641 890 629 905" stroke="#A0BDD4" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="transition"/>
+  <text x="590" y="947" font-size="34" fill="#66E2B8" text-anchor="middle" data-graph-role="label">只返回 IP₂</text>
+  <text x="590" y="1110" font-size="39" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">Anycast</text>
+  <path d="M534 1137H638 M534 1147H638 M629 1124Q641 1139 655 1142Q641 1145 629 1160" stroke="#A0BDD4" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="transition"/>
+  <text x="590" y="1202" font-size="34" fill="#66E2B8" text-anchor="middle" data-graph-role="label">撤回 A 的路由</text>
+  <g id="cdn-normal" data-graph-role="node" data-node-id="cdn-normal" data-graph-bounds="93 115 403 177">
+  <rect x="93" y="115" width="310" height="62" rx="31" fill="#04151C" stroke="#65D3EC" stroke-width="3.2"/>
+  <text x="248" y="158" font-size="34" fill="#65D3EC" text-anchor="middle">CDN 边缘节点</text>
+  </g>
+  <path d="M114 204H62Q42 204 42 224V454Q42 474 62 474H210Q230 474 230 454V345 M230 309V224Q230 204 210 204H158" stroke="#477997" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 8" data-graph-role="decoration" data-owner="normal-a"/>
+  <text x="136" y="455" font-size="32" fill="#65D3EC" text-anchor="middle" data-graph-role="label">可用区 A</text>
+  <g id="clb-normal-a" data-graph-role="node" data-node-id="clb-normal-a" data-graph-bounds="63 230 209 294">
+  <rect x="63" y="230" width="146" height="64" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3"/>
+  <text x="136" y="274" font-size="34" fill="#F5F7FA" text-anchor="middle">CLB 主</text>
+  </g>
+  <g id="gateway-normal-a" data-graph-role="node" data-node-id="gateway-normal-a" data-graph-bounds="63 353 209 417">
+  <rect x="63" y="353" width="146" height="64" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3"/>
+  <text x="136" y="397" font-size="34" fill="#F5F7FA" text-anchor="middle">网关</text>
+  </g>
+  <path d="M382 204H286Q266 204 266 224V309 M266 345V454Q266 474 286 474H434Q454 474 454 454V224Q454 204 434 204H382" stroke="#477997" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 8" data-graph-role="decoration" data-owner="normal-b"/>
+  <text x="360" y="455" font-size="32" fill="#65D3EC" text-anchor="middle" data-graph-role="label">可用区 B</text>
+  <g id="clb-normal-b" data-graph-role="node" data-node-id="clb-normal-b" data-graph-bounds="287 230 433 294">
+  <rect x="287" y="230" width="146" height="64" rx="12" fill="#09131D" stroke="#7698B1" stroke-width="3"/>
+  <text x="360" y="274" font-size="34" fill="#A0BDD4" text-anchor="middle">CLB 备</text>
+  </g>
+  <g id="gateway-normal-b" data-graph-role="node" data-node-id="gateway-normal-b" data-graph-bounds="287 353 433 417">
+  <rect x="287" y="353" width="146" height="64" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3"/>
+  <text x="360" y="397" font-size="34" fill="#F5F7FA" text-anchor="middle">网关</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="cdn-normal-clb-normal-a" data-source="cdn-normal" data-target="clb-normal-a" d="M136 182V225" fill="none" stroke="#FFFF52" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="cdn-normal-clb-normal-a"><circle cx="136" cy="201" r="17.875" fill="url(#glow-FFFF52)"/><circle cx="136" cy="201" r="5.5" fill="#FFFF52"/><circle cx="136" cy="201" r="3.08" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="clb-normal-a-gateway-normal-a" data-source="clb-normal-a" data-target="gateway-normal-a" d="M116 298V348" fill="none" stroke="#FFFF52" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="clb-normal-a-gateway-normal-a"><circle cx="116" cy="318" r="18.849999999999998" fill="url(#glow-FFFF52)"/><circle cx="116" cy="318" r="5.8" fill="#FFFF52"/><circle cx="116" cy="318" r="3.248" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="clb-normal-a-gateway-normal-b" data-source="clb-normal-a" data-target="gateway-normal-b" d="M160 298V324H360V348" fill="none" stroke="#FFFF52" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="clb-normal-a-gateway-normal-b"><circle cx="248" cy="324" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="248" cy="324" r="6" fill="#FFFF52"/><circle cx="248" cy="324" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g id="cdn-failover" data-graph-role="node" data-node-id="cdn-failover" data-graph-bounds="777 115 1087 177">
+  <rect x="777" y="115" width="310" height="62" rx="31" fill="#04151C" stroke="#65D3EC" stroke-width="3.2"/>
+  <text x="932" y="158" font-size="34" fill="#65D3EC" text-anchor="middle">CDN 边缘节点</text>
+  </g>
+  <path d="M842 204H746Q726 204 726 224V454Q726 474 746 474H894Q914 474 914 454V224Q914 204 894 204H842" stroke="#A74D4B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 8" data-graph-role="decoration" data-owner="failover-a"/>
+  <path d="M743 433l20 20 M743 453l20 -20" stroke="#FF807B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="failover-a"/>
+  <text x="836" y="455" font-size="32" fill="#FF807B" text-anchor="middle" data-graph-role="label">可用区 A</text>
+  <g id="clb-failover-a" data-graph-role="node" data-node-id="clb-failover-a" data-graph-bounds="747 230 893 294">
+  <rect x="747" y="230" width="146" height="64" rx="12" fill="#1B0909" stroke="#A74D4B" stroke-width="3"/>
+  <text x="820" y="274" font-size="34" fill="#FF807B" text-anchor="middle">CLB</text>
+  </g>
+  <g id="gateway-failover-a" data-graph-role="node" data-node-id="gateway-failover-a" data-graph-bounds="747 353 893 417">
+  <rect x="747" y="353" width="146" height="64" rx="12" fill="#1B0909" stroke="#A74D4B" stroke-width="3"/>
+  <text x="820" y="397" font-size="34" fill="#FF807B" text-anchor="middle">网关</text>
+  </g>
+  <path d="M1022 204H970Q950 204 950 224V454Q950 474 970 474H1118Q1138 474 1138 454V224Q1138 204 1118 204H1066" stroke="#477997" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 8" data-graph-role="decoration" data-owner="failover-b"/>
+  <text x="1044" y="455" font-size="32" fill="#65D3EC" text-anchor="middle" data-graph-role="label">可用区 B</text>
+  <g id="clb-failover-b" data-graph-role="node" data-node-id="clb-failover-b" data-graph-bounds="971 230 1117 294">
+  <rect x="971" y="230" width="146" height="64" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3"/>
+  <text x="1044" y="274" font-size="34" fill="#F5F7FA" text-anchor="middle">CLB</text>
+  </g>
+  <g id="gateway-failover-b" data-graph-role="node" data-node-id="gateway-failover-b" data-graph-bounds="971 353 1117 417">
+  <rect x="971" y="353" width="146" height="64" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3"/>
+  <text x="1044" y="397" font-size="34" fill="#F5F7FA" text-anchor="middle">网关</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="cdn-failover-clb-failover-b" data-source="cdn-failover" data-target="clb-failover-b" d="M1044 182V225" fill="none" stroke="#FFFF52" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="cdn-failover-clb-failover-b"><circle cx="1044" cy="201" r="17.875" fill="url(#glow-FFFF52)"/><circle cx="1044" cy="201" r="5.5" fill="#FFFF52"/><circle cx="1044" cy="201" r="3.08" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="clb-failover-b-gateway-failover-b" data-source="clb-failover-b" data-target="gateway-failover-b" d="M1044 298V348" fill="none" stroke="#FFFF52" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="clb-failover-b-gateway-failover-b"><circle cx="1044" cy="318" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="1044" cy="318" r="6" fill="#FFFF52"/><circle cx="1044" cy="318" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g id="vip-old" data-graph-role="node" data-node-id="vip-old" data-graph-bounds="85 517 187 561">
+  <text x="136" y="551" font-size="39" fill="#FFFF52" text-anchor="middle">VIP</text>
+  <path d="M97 560h78" stroke="#FFFF52" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="vip-old"/>
+  </g>
+  <path data-graph-role="edge" data-edge-id="vip-old-node-old-a" data-source="vip-old" data-target="node-old-a" d="M136 565V606" fill="none" stroke="#FFFF52" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="vip-old-node-old-a"><circle cx="136" cy="581" r="16.900000000000002" fill="url(#glow-FFFF52)"/><circle cx="136" cy="581" r="5.2" fill="#FFFF52"/><circle cx="136" cy="581" r="2.9120000000000004" fill="#FFFFF5"/></g>
+  <path d="M191 655H305" stroke="#7698B1" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 10" data-graph-role="decoration" data-owner="vrrp"/>
+  <g id="node-old-a" data-graph-role="node" data-node-id="node-old-a" data-graph-bounds="92 611 180 699">
+  <ellipse cx="136" cy="655" rx="44" ry="44" stroke="#66E2B8" stroke-width="3.3" fill="#041813"/>
+  <text x="136" y="671" font-size="48" fill="#F5F7FA" text-anchor="middle" class="math">A</text>
+  </g>
+  <text x="136" y="740" font-size="33" fill="#66E2B8" text-anchor="middle" data-graph-role="label">主节点</text>
+  <g id="node-old-b" data-graph-role="node" data-node-id="node-old-b" data-graph-bounds="316 611 404 699">
+  <ellipse cx="360" cy="655" rx="44" ry="44" stroke="#7698B1" stroke-width="3.3" fill="#09131D"/>
+  <text x="360" y="671" font-size="48" fill="#A0BDD4" text-anchor="middle" class="math">B</text>
+  </g>
+  <text x="360" y="740" font-size="33" fill="#A0BDD4" text-anchor="middle" data-graph-role="label">备节点</text>
+  <g id="vip-new" data-graph-role="node" data-node-id="vip-new" data-graph-bounds="993 517 1095 561">
+  <text x="1044" y="551" font-size="39" fill="#FFFF52" text-anchor="middle">VIP</text>
+  <path d="M1005 560h78" stroke="#FFFF52" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="vip-new"/>
+  </g>
+  <path data-graph-role="edge" data-edge-id="vip-new-node-new-b" data-source="vip-new" data-target="node-new-b" d="M1044 565V606" fill="none" stroke="#FFFF52" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="vip-new-node-new-b"><circle cx="1044" cy="581" r="16.900000000000002" fill="url(#glow-FFFF52)"/><circle cx="1044" cy="581" r="5.2" fill="#FFFF52"/><circle cx="1044" cy="581" r="2.9120000000000004" fill="#FFFFF5"/></g>
+  <path d="M875 655H909 M955 655H989" stroke="#355169" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 10" data-graph-role="decoration" data-owner="vrrp"/>
+  <path d="M921 644l22 22 M921 666l22 -22" stroke="#FF807B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="vrrp"/>
+  <g id="node-new-a" data-graph-role="node" data-node-id="node-new-a" data-graph-bounds="776 611 864 699">
+  <ellipse cx="820" cy="655" rx="44" ry="44" stroke="#A74D4B" stroke-width="3.3" fill="#1B0909"/>
+  <text x="820" y="671" font-size="48" fill="#FF807B" text-anchor="middle" class="math">A</text>
+  </g>
+  <text x="820" y="740" font-size="33" fill="#FF807B" text-anchor="middle" data-graph-role="label">故障</text>
+  <g id="node-new-b" data-graph-role="node" data-node-id="node-new-b" data-graph-bounds="1000 611 1088 699">
+  <ellipse cx="1044" cy="655" rx="44" ry="44" stroke="#66E2B8" stroke-width="3.3" fill="#041813"/>
+  <text x="1044" y="671" font-size="48" fill="#F5F7FA" text-anchor="middle" class="math">B</text>
+  </g>
+  <text x="1044" y="740" font-size="33" fill="#66E2B8" text-anchor="middle" data-graph-role="label">主节点</text>
+  <g id="dns-client-0" data-graph-role="node" data-node-id="dns-client-0" data-graph-bounds="47 838 145 936">
+  <ellipse cx="96" cy="887" rx="49" ry="49" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="96" y="899" font-size="35" fill="#65D3EC" text-anchor="middle">CDN</text>
+  </g>
+  <g id="dns-0-a" data-graph-role="node" data-node-id="dns-0-a" data-graph-bounds="278 782 452 856">
+  <rect x="278" y="782" width="174" height="74" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3.25"/>
+  <text x="365" y="831" font-size="35" fill="#F5F7FA" text-anchor="middle">地域 A</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="dns-client-0-dns-0-a" data-source="dns-client-0" data-target="dns-0-a" d="M96 835V819H273" fill="none" stroke="#FFFF52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="dns-client-0-dns-0-a"><circle cx="154" cy="819" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="154" cy="819" r="6" fill="#FFFF52"/><circle cx="154" cy="819" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g data-graph-role="decoration" data-owner="dns-client-0-dns-0-a"><circle cx="221" cy="819" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="221" cy="819" r="6" fill="#FFFF52"/><circle cx="221" cy="819" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="173" y="798" font-size="36" fill="#FFFF52" text-anchor="middle" data-graph-role="label">IP₁</text>
+  <g id="dns-0-b" data-graph-role="node" data-node-id="dns-0-b" data-graph-bounds="278 918 452 992">
+  <rect x="278" y="918" width="174" height="74" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3.25"/>
+  <text x="365" y="967" font-size="35" fill="#F5F7FA" text-anchor="middle">地域 B</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="dns-client-0-dns-0-b" data-source="dns-client-0" data-target="dns-0-b" d="M96 939V955H273" fill="none" stroke="#FFFF52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="dns-client-0-dns-0-b"><circle cx="154" cy="955" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="154" cy="955" r="6" fill="#FFFF52"/><circle cx="154" cy="955" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g data-graph-role="decoration" data-owner="dns-client-0-dns-0-b"><circle cx="221" cy="955" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="221" cy="955" r="6" fill="#FFFF52"/><circle cx="221" cy="955" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="173" y="998" font-size="36" fill="#FFFF52" text-anchor="middle" data-graph-role="label">IP₂</text>
+  <g id="dns-client-1" data-graph-role="node" data-node-id="dns-client-1" data-graph-bounds="731 838 829 936">
+  <ellipse cx="780" cy="887" rx="49" ry="49" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="780" y="899" font-size="35" fill="#65D3EC" text-anchor="middle">CDN</text>
+  </g>
+  <g id="dns-1-a" data-graph-role="node" data-node-id="dns-1-a" data-graph-bounds="962 782 1136 856">
+  <rect x="962" y="782" width="174" height="74" rx="12" fill="#1B0909" stroke="#A74D4B" stroke-width="3.25"/>
+  <text x="1049" y="831" font-size="35" fill="#FF807B" text-anchor="middle">地域 A</text>
+  </g>
+  <path d="M909 807l24 24 M909 831l24 -24" stroke="#FF807B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="dns-1-a"/>
+  <text x="857" y="798" font-size="36" fill="#7698B1" text-anchor="middle" data-graph-role="label">IP₁</text>
+  <g id="dns-1-b" data-graph-role="node" data-node-id="dns-1-b" data-graph-bounds="962 918 1136 992">
+  <rect x="962" y="918" width="174" height="74" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3.25"/>
+  <text x="1049" y="967" font-size="35" fill="#F5F7FA" text-anchor="middle">地域 B</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="dns-client-1-dns-1-b" data-source="dns-client-1" data-target="dns-1-b" d="M780 939V955H957" fill="none" stroke="#FFFF52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="dns-client-1-dns-1-b"><circle cx="838" cy="955" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="838" cy="955" r="6" fill="#FFFF52"/><circle cx="838" cy="955" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g data-graph-role="decoration" data-owner="dns-client-1-dns-1-b"><circle cx="905" cy="955" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="905" cy="955" r="6" fill="#FFFF52"/><circle cx="905" cy="955" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="857" y="998" font-size="36" fill="#FFFF52" text-anchor="middle" data-graph-role="label">IP₂</text>
+  <g id="bgp-client-0" data-graph-role="node" data-node-id="bgp-client-0" data-graph-bounds="42 1104 150 1180">
+  <rect x="42" y="1104" width="108" height="76" rx="8" fill="#050B10" stroke="#F5F7FA" stroke-width="3.2"/>
+  <path d="M43 1123h106 M55 1113h1 M65 1113h1 M75 1113h1" stroke="#F5F7FA" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="bgp-client-0"/>
+  <path d="M83 1133l13 36 7 -14 16 -6Z" stroke="#FFFF52" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="#FFFF52" data-graph-role="decoration" data-owner="bgp-client-0"/>
+  </g>
+  <text x="96" y="1253" font-size="34" fill="#FFFF52" text-anchor="middle" data-graph-role="label">同一 IP</text>
+  <g id="bgp-0-a" data-graph-role="node" data-node-id="bgp-0-a" data-graph-bounds="278 1040 452 1114">
+  <rect x="278" y="1040" width="174" height="74" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3.25"/>
+  <text x="365" y="1089" font-size="35" fill="#F5F7FA" text-anchor="middle">机房 A</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="bgp-client-0-bgp-0-a" data-source="bgp-client-0" data-target="bgp-0-a" d="M96 1099V1077H273" fill="none" stroke="#FFFF52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="bgp-client-0-bgp-0-a"><circle cx="154" cy="1077" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="154" cy="1077" r="6" fill="#FFFF52"/><circle cx="154" cy="1077" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g data-graph-role="decoration" data-owner="bgp-client-0-bgp-0-a"><circle cx="221" cy="1077" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="221" cy="1077" r="6" fill="#FFFF52"/><circle cx="221" cy="1077" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g id="bgp-0-b" data-graph-role="node" data-node-id="bgp-0-b" data-graph-bounds="278 1170 452 1244">
+  <rect x="278" y="1170" width="174" height="74" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3.25"/>
+  <text x="365" y="1219" font-size="35" fill="#F5F7FA" text-anchor="middle">机房 B</text>
+  </g>
+  <path d="M96 1185V1207H273" stroke="#6AB2C2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="7 9" data-graph-role="decoration" data-owner="bgp-0-b"/>
+  <g id="bgp-client-1" data-graph-role="node" data-node-id="bgp-client-1" data-graph-bounds="726 1104 834 1180">
+  <rect x="726" y="1104" width="108" height="76" rx="8" fill="#050B10" stroke="#F5F7FA" stroke-width="3.2"/>
+  <path d="M727 1123h106 M739 1113h1 M749 1113h1 M759 1113h1" stroke="#F5F7FA" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="bgp-client-1"/>
+  <path d="M767 1133l13 36 7 -14 16 -6Z" stroke="#FFFF52" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="#FFFF52" data-graph-role="decoration" data-owner="bgp-client-1"/>
+  </g>
+  <text x="780" y="1253" font-size="34" fill="#FFFF52" text-anchor="middle" data-graph-role="label">同一 IP</text>
+  <g id="bgp-1-a" data-graph-role="node" data-node-id="bgp-1-a" data-graph-bounds="962 1040 1136 1114">
+  <rect x="962" y="1040" width="174" height="74" rx="12" fill="#1B0909" stroke="#A74D4B" stroke-width="3.25"/>
+  <text x="1049" y="1089" font-size="35" fill="#FF807B" text-anchor="middle">机房 A</text>
+  </g>
+  <path d="M780 1099V1077H957" stroke="#50748A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="7 9" data-graph-role="decoration" data-owner="bgp-1-a"/>
+  <path d="M909 1065l24 24 M909 1089l24 -24" stroke="#FF807B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="bgp-1-a"/>
+  <g id="bgp-1-b" data-graph-role="node" data-node-id="bgp-1-b" data-graph-bounds="962 1170 1136 1244">
+  <rect x="962" y="1170" width="174" height="74" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3.25"/>
+  <text x="1049" y="1219" font-size="35" fill="#F5F7FA" text-anchor="middle">机房 B</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="bgp-client-1-bgp-1-b" data-source="bgp-client-1" data-target="bgp-1-b" d="M780 1185V1207H957" fill="none" stroke="#FFFF52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="bgp-client-1-bgp-1-b"><circle cx="838" cy="1207" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="838" cy="1207" r="6" fill="#FFFF52"/><circle cx="838" cy="1207" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g data-graph-role="decoration" data-owner="bgp-client-1-bgp-1-b"><circle cx="905" cy="1207" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="905" cy="1207" r="6" fill="#FFFF52"/><circle cx="905" cy="1207" r="3.3600000000000003" fill="#FFFFF5"/></g>
+</svg>

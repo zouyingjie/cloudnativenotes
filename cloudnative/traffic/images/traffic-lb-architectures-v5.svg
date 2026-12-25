@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1020" height="600" viewBox="0 0 1020 600" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="architecture" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">三种负载均衡架构</title>
+  <desc id="desc">从左到右，分别由独立代理、调用方内的客户端 SDK 和同一 Pod 内的本地代理选择服务实例。黄色箭头表示请求路径，三种方式均选中实例 B。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; text-anchor: middle; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="to" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="20" markerHeight="14" refX="10" refY="3.5" orient="auto">
+      <path d="M0 0 10 3.5 0 7 2.3 3.5Z" fill="#FFFF52"/>
+    </marker>
+    <radialGradient id="halo">
+      <stop stop-color="#FFFF99" stop-opacity=".86"/>
+      <stop offset=".22" stop-color="#FFF568" stop-opacity=".44"/>
+      <stop offset=".5" stop-color="#FFEB40" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#FFF344" stop-opacity="0"/>
+    </radialGradient>
+    <g id="point">
+      <circle r="19" fill="url(#halo)"/>
+      <circle r="6" fill="#FFFF52"/><circle r="3.6" fill="#FFFFF3"/>
+    </g>
+  </defs>
+  <rect width="1020" height="600" fill="#000000" data-graph-role="background"/>
+  <g id="proxy">
+    <text x="180" y="58" font-size="36" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">集中式代理</text>
+  <g id="proxy-caller" data-graph-role="node" data-node-id="proxy-caller" data-graph-bounds="77 119 283 185">
+    <rect x="77" y="119" width="206" height="66" rx="8" fill="#04151C" stroke="#65D3EC" stroke-width="3"/>
+    <text x="180" y="163" font-size="33" fill="#65D3EC" text-anchor="middle">调用方</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="proxy-caller-proxy-lb" data-source="proxy-caller" data-target="proxy-lb" d="M180 188V249" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="180" y="214" data-graph-role="decoration" data-owner="proxy-caller-proxy-lb"/>
+  <g id="proxy-lb" data-graph-role="node" data-node-id="proxy-lb" data-graph-bounds="89 251 271 325">
+    <ellipse cx="180" cy="288" rx="91" ry="37" fill="#041813" stroke="#66E2B8" stroke-width="3"/>
+    <text x="180" y="299" font-size="32" fill="#66E2B8" text-anchor="middle">独立代理</text>
+  </g>
+  <path d="M136 320 C136 365 72 367 72 419" fill="none" stroke="#416E92" stroke-width="2.8" stroke-linecap="round" data-graph-role="decoration" data-owner="proxy-a"/>
+  <g id="proxy-a" data-graph-role="node" data-node-id="proxy-a" data-graph-bounds="42 419 102 479">
+    <circle cx="72" cy="449" r="30" fill="#061322" stroke="#527FA1" stroke-width="2.7"/>
+    <text x="72" y="461" font-size="36" fill="#AECCE6" text-anchor="middle" class="math">A</text>
+  </g>
+  <path d="M224 320 C224 365 288 367 288 419" fill="none" stroke="#416E92" stroke-width="2.8" stroke-linecap="round" data-graph-role="decoration" data-owner="proxy-c"/>
+  <g id="proxy-c" data-graph-role="node" data-node-id="proxy-c" data-graph-bounds="258 419 318 479">
+    <circle cx="288" cy="449" r="30" fill="#061322" stroke="#527FA1" stroke-width="2.7"/>
+    <text x="288" y="461" font-size="36" fill="#AECCE6" text-anchor="middle" class="math">C</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="proxy-lb-proxy-b" data-source="proxy-lb" data-target="proxy-b" d="M180 327V412" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="180" y="374" data-graph-role="decoration" data-owner="proxy-lb-proxy-b"/>
+  <g id="proxy-b" data-graph-role="node" data-node-id="proxy-b" data-graph-bounds="145 414 215 484">
+    <circle cx="180" cy="449" r="35" fill="#211F05" stroke="#FFFF52" stroke-width="3.7"/>
+    <text x="180" y="463" font-size="41" fill="#FFFF52" text-anchor="middle" class="math">B</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="group" fill="#65D3EC" transform="translate(180 498) scale(1 1)" d="M-140 0 C-135 14 -125 15 -98 15 H-24 Q-5 15 0 29 Q5 15 24 15 H98 C125 15 135 14 140 0 C131 10 120 10 98 10 H22 Q7 10 0 22 Q-7 10 -22 10 H-98 C-120 10 -131 10 -140 0Z"/>
+    <text x="180" y="569" font-size="32" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">服务实例</text>
+  </g>
+  <g id="client">
+    <text x="510" y="58" font-size="36" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">客户端负载均衡</text>
+  <g id="client-caller" data-graph-role="node" data-node-id="client-caller" data-graph-bounds="379 119 641 245">
+    <rect x="379" y="119" width="262" height="126" rx="9" fill="#04151C" stroke="#65D3EC" stroke-width="3"/>
+    <text x="510" y="164" font-size="33" fill="#65D3EC" text-anchor="middle">调用方</text>
+    <path d="M415 181H605" stroke="#327180" stroke-width="1.6"/>
+    <text x="510" y="220" font-size="31" fill="#66E2B8" text-anchor="middle">客户端 SDK</text>
+  </g>
+  <path d="M466 245 C466 290 402 367 402 419" fill="none" stroke="#416E92" stroke-width="2.8" stroke-linecap="round" data-graph-role="decoration" data-owner="client-a"/>
+  <g id="client-a" data-graph-role="node" data-node-id="client-a" data-graph-bounds="372 419 432 479">
+    <circle cx="402" cy="449" r="30" fill="#061322" stroke="#527FA1" stroke-width="2.7"/>
+    <text x="402" y="461" font-size="36" fill="#AECCE6" text-anchor="middle" class="math">A</text>
+  </g>
+  <path d="M554 245 C554 290 618 367 618 419" fill="none" stroke="#416E92" stroke-width="2.8" stroke-linecap="round" data-graph-role="decoration" data-owner="client-c"/>
+  <g id="client-c" data-graph-role="node" data-node-id="client-c" data-graph-bounds="588 419 648 479">
+    <circle cx="618" cy="449" r="30" fill="#061322" stroke="#527FA1" stroke-width="2.7"/>
+    <text x="618" y="461" font-size="36" fill="#AECCE6" text-anchor="middle" class="math">C</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="client-caller-client-b" data-source="client-caller" data-target="client-b" d="M510 247V412" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="510" y="374" data-graph-role="decoration" data-owner="client-caller-client-b"/>
+  <g id="client-b" data-graph-role="node" data-node-id="client-b" data-graph-bounds="475 414 545 484">
+    <circle cx="510" cy="449" r="35" fill="#211F05" stroke="#FFFF52" stroke-width="3.7"/>
+    <text x="510" y="463" font-size="41" fill="#FFFF52" text-anchor="middle" class="math">B</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="group" fill="#65D3EC" transform="translate(510 498) scale(1 1)" d="M-140 0 C-135 14 -125 15 -98 15 H-24 Q-5 15 0 29 Q5 15 24 15 H98 C125 15 135 14 140 0 C131 10 120 10 98 10 H22 Q7 10 0 22 Q-7 10 -22 10 H-98 C-120 10 -131 10 -140 0Z"/>
+    <text x="510" y="569" font-size="32" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">服务实例</text>
+  </g>
+  <g id="local">
+    <text x="840" y="58" font-size="36" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">本地代理</text>
+  <rect data-graph-role="container" id="pod" x="703" y="95" width="274" height="251" rx="30" fill="none" stroke="#A7A3BC" stroke-width="2.2" stroke-dasharray="8 7"/>
+  <rect x="801" y="86" width="78" height="18" fill="black" data-graph-role="decoration" data-owner="pod"/>
+    <text x="840" y="104" font-size="28" fill="#CEC5E9" text-anchor="middle" data-graph-role="label">Pod</text>
+  <g id="local-caller" data-graph-role="node" data-node-id="local-caller" data-graph-bounds="737 119 943 185">
+    <rect x="737" y="119" width="206" height="66" rx="8" fill="#04151C" stroke="#65D3EC" stroke-width="3"/>
+    <text x="840" y="163" font-size="33" fill="#65D3EC" text-anchor="middle">调用方</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="local-caller-local-lb" data-source="local-caller" data-target="local-lb" d="M840 188V249" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="840" y="214" data-graph-role="decoration" data-owner="local-caller-local-lb"/>
+  <g id="local-lb" data-graph-role="node" data-node-id="local-lb" data-graph-bounds="749 251 931 325">
+    <ellipse cx="840" cy="288" rx="91" ry="37" fill="#041813" stroke="#66E2B8" stroke-width="3"/>
+    <text x="840" y="299" font-size="32" fill="#66E2B8" text-anchor="middle">本地代理</text>
+  </g>
+  <path d="M796 320 C796 365 732 367 732 419" fill="none" stroke="#416E92" stroke-width="2.8" stroke-linecap="round" data-graph-role="decoration" data-owner="local-a"/>
+  <g id="local-a" data-graph-role="node" data-node-id="local-a" data-graph-bounds="702 419 762 479">
+    <circle cx="732" cy="449" r="30" fill="#061322" stroke="#527FA1" stroke-width="2.7"/>
+    <text x="732" y="461" font-size="36" fill="#AECCE6" text-anchor="middle" class="math">A</text>
+  </g>
+  <path d="M884 320 C884 365 948 367 948 419" fill="none" stroke="#416E92" stroke-width="2.8" stroke-linecap="round" data-graph-role="decoration" data-owner="local-c"/>
+  <g id="local-c" data-graph-role="node" data-node-id="local-c" data-graph-bounds="918 419 978 479">
+    <circle cx="948" cy="449" r="30" fill="#061322" stroke="#527FA1" stroke-width="2.7"/>
+    <text x="948" y="461" font-size="36" fill="#AECCE6" text-anchor="middle" class="math">C</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="local-lb-local-b" data-source="local-lb" data-target="local-b" d="M840 327V412" fill="none" stroke="#FFFF52" stroke-width="3.7" marker-end="url(#to)"/>
+  <use xlink:href="#point" x="840" y="374" data-graph-role="decoration" data-owner="local-lb-local-b"/>
+  <g id="local-b" data-graph-role="node" data-node-id="local-b" data-graph-bounds="805 414 875 484">
+    <circle cx="840" cy="449" r="35" fill="#211F05" stroke="#FFFF52" stroke-width="3.7"/>
+    <text x="840" y="463" font-size="41" fill="#FFFF52" text-anchor="middle" class="math">B</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="group" fill="#65D3EC" transform="translate(840 498) scale(1 1)" d="M-140 0 C-135 14 -125 15 -98 15 H-24 Q-5 15 0 29 Q5 15 24 15 H98 C125 15 135 14 140 0 C131 10 120 10 98 10 H22 Q7 10 0 22 Q-7 10 -22 10 H-98 C-120 10 -131 10 -140 0Z"/>
+    <text x="840" y="569" font-size="32" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">服务实例</text>
+  </g>
+</svg>

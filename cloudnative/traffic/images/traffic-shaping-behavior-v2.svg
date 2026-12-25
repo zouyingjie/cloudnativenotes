@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1060" height="536" viewBox="0 0 1060 536" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="comparison" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">五个请求同时到达时的三种处理方式</title>
+  <desc id="desc">请求在 0 毫秒同时到达，目标速率每秒十次。不允许突发时 1 个通过，4 个拒绝。令牌充足时 5 个立即通过。匀速排队时每隔 100 毫秒放行一个。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="arr-FFFF52" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FFFF52"/></marker>
+    <radialGradient id="glow-FFFF52"><stop stop-color="#FFFF52" stop-opacity=".96"/><stop offset=".2" stop-color="#FFFF52" stop-opacity=".65"/><stop offset=".52" stop-color="#FFFF52" stop-opacity=".16"/><stop offset="1" stop-color="#FFFF52" stop-opacity="0"/></radialGradient>
+    <marker id="arr-65D3EC" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#65D3EC"/></marker>
+    <radialGradient id="glow-65D3EC"><stop stop-color="#65D3EC" stop-opacity=".96"/><stop offset=".2" stop-color="#65D3EC" stop-opacity=".65"/><stop offset=".52" stop-color="#65D3EC" stop-opacity=".16"/><stop offset="1" stop-color="#65D3EC" stop-opacity="0"/></radialGradient>
+    <marker id="arr-66E2B8" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#66E2B8"/></marker>
+    <radialGradient id="glow-66E2B8"><stop stop-color="#66E2B8" stop-opacity=".96"/><stop offset=".2" stop-color="#66E2B8" stop-opacity=".65"/><stop offset=".52" stop-color="#66E2B8" stop-opacity=".16"/><stop offset="1" stop-color="#66E2B8" stop-opacity="0"/></radialGradient>
+    <marker id="arr-C7A6FF" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#C7A6FF"/></marker>
+    <radialGradient id="glow-C7A6FF"><stop stop-color="#C7A6FF" stop-opacity=".96"/><stop offset=".2" stop-color="#C7A6FF" stop-opacity=".65"/><stop offset=".52" stop-color="#C7A6FF" stop-opacity=".16"/><stop offset="1" stop-color="#C7A6FF" stop-opacity="0"/></radialGradient>
+    <marker id="arr-A0BDD4" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#A0BDD4"/></marker>
+    <radialGradient id="glow-A0BDD4"><stop stop-color="#A0BDD4" stop-opacity=".96"/><stop offset=".2" stop-color="#A0BDD4" stop-opacity=".65"/><stop offset=".52" stop-color="#A0BDD4" stop-opacity=".16"/><stop offset="1" stop-color="#A0BDD4" stop-opacity="0"/></radialGradient>
+    <marker id="arr-FF807B" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FF807B"/></marker>
+    <radialGradient id="glow-FF807B"><stop stop-color="#FF807B" stop-opacity=".96"/><stop offset=".2" stop-color="#FF807B" stop-opacity=".65"/><stop offset=".52" stop-color="#FF807B" stop-opacity=".16"/><stop offset="1" stop-color="#FF807B" stop-opacity="0"/></radialGradient>
+    <marker id="arr-F5F7FA" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#F5F7FA"/></marker>
+    <radialGradient id="glow-F5F7FA"><stop stop-color="#F5F7FA" stop-opacity=".96"/><stop offset=".2" stop-color="#F5F7FA" stop-opacity=".65"/><stop offset=".52" stop-color="#F5F7FA" stop-opacity=".16"/><stop offset="1" stop-color="#F5F7FA" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1060" height="536" fill="#000000" data-graph-role="background"/>
+  <path d="M308 84V199 M308 260V456" stroke="#304E65" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 9" data-graph-role="decoration" data-owner="guides"/>
+  <text x="308" y="498" font-size="33" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">0</text>
+  <path d="M465 84V199 M465 260V456" stroke="#304E65" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 9" data-graph-role="decoration" data-owner="guides"/>
+  <text x="465" y="498" font-size="33" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">100</text>
+  <path d="M622 84V199 M622 260V456" stroke="#304E65" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 9" data-graph-role="decoration" data-owner="guides"/>
+  <text x="622" y="498" font-size="33" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">200</text>
+  <path d="M779 84V199 M779 260V456" stroke="#304E65" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 9" data-graph-role="decoration" data-owner="guides"/>
+  <text x="779" y="498" font-size="33" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">300</text>
+  <path d="M936 84V199 M936 260V456" stroke="#304E65" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="5 9" data-graph-role="decoration" data-owner="guides"/>
+  <text x="936" y="498" font-size="33" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">400</text>
+  <text x="1012" y="498" font-size="31" fill="#A0BDD4" text-anchor="middle" data-graph-role="label">ms</text>
+  <text x="135" y="117" font-size="37" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">禁止突发</text>
+  <path d="M257 105H1017" stroke="#A0BDD4" stroke-width="2.9" marker-end="url(#arr-A0BDD4)" fill="none" data-graph-role="decoration" data-owner="strict"/>
+  <path d="M308 97v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="strict"/>
+  <path d="M465 97v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="strict"/>
+  <path d="M622 97v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="strict"/>
+  <path d="M779 97v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="strict"/>
+  <path d="M936 97v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="strict"/>
+  <text x="135" y="299" font-size="37" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">允许突发</text>
+  <path d="M257 287H1017" stroke="#A0BDD4" stroke-width="2.9" marker-end="url(#arr-A0BDD4)" fill="none" data-graph-role="decoration" data-owner="burst"/>
+  <path d="M308 279v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="burst"/>
+  <path d="M465 279v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="burst"/>
+  <path d="M622 279v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="burst"/>
+  <path d="M779 279v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="burst"/>
+  <path d="M936 279v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="burst"/>
+  <text x="135" y="449" font-size="37" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">匀速排队</text>
+  <path d="M257 437H1017" stroke="#A0BDD4" stroke-width="2.9" marker-end="url(#arr-A0BDD4)" fill="none" data-graph-role="decoration" data-owner="paced"/>
+  <path d="M308 429v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="paced"/>
+  <path d="M465 429v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="paced"/>
+  <path d="M622 429v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="paced"/>
+  <path d="M779 429v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="paced"/>
+  <path d="M936 429v16" stroke="#A0BDD4" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="paced"/>
+  <g data-graph-role="decoration" data-owner="strict-0"><circle cx="308" cy="105" r="27" fill="url(#glow-65D3EC)"/><circle cx="308" cy="105" r="11.5" fill="#65D3EC"/><circle cx="305.8" cy="102.5" r="4.5" fill="#FFFFFF"/></g>
+  <path d="M465 47l18 18m0 -18 -18 18" stroke="#FF807B" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="rejected"/>
+  <path d="M499 47l18 18m0 -18 -18 18" stroke="#FF807B" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="rejected"/>
+  <path d="M533 47l18 18m0 -18 -18 18" stroke="#FF807B" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="rejected"/>
+  <path d="M567 47l18 18m0 -18 -18 18" stroke="#FF807B" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="rejected"/>
+  <text x="755" y="67" font-size="33" fill="#FF807B" text-anchor="middle" data-graph-role="label">立即拒绝 4 个</text>
+  <g data-graph-role="decoration" data-owner="burst-0"><circle cx="308" cy="287" r="27" fill="url(#glow-66E2B8)"/><circle cx="308" cy="287" r="11.5" fill="#66E2B8"/><circle cx="305.8" cy="284.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="paced-0"><circle cx="308" cy="437" r="27" fill="url(#glow-FFFF52)"/><circle cx="308" cy="437" r="11.5" fill="#FFFF52"/><circle cx="305.8" cy="434.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="burst-1"><circle cx="308" cy="256" r="27" fill="url(#glow-66E2B8)"/><circle cx="308" cy="256" r="11.5" fill="#66E2B8"/><circle cx="305.8" cy="253.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="paced-1"><circle cx="465" cy="437" r="27" fill="url(#glow-FFFF52)"/><circle cx="465" cy="437" r="11.5" fill="#FFFF52"/><circle cx="462.8" cy="434.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="burst-2"><circle cx="308" cy="225" r="27" fill="url(#glow-66E2B8)"/><circle cx="308" cy="225" r="11.5" fill="#66E2B8"/><circle cx="305.8" cy="222.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="paced-2"><circle cx="622" cy="437" r="27" fill="url(#glow-FFFF52)"/><circle cx="622" cy="437" r="11.5" fill="#FFFF52"/><circle cx="619.8" cy="434.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="burst-3"><circle cx="308" cy="194" r="27" fill="url(#glow-66E2B8)"/><circle cx="308" cy="194" r="11.5" fill="#66E2B8"/><circle cx="305.8" cy="191.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="paced-3"><circle cx="779" cy="437" r="27" fill="url(#glow-FFFF52)"/><circle cx="779" cy="437" r="11.5" fill="#FFFF52"/><circle cx="776.8" cy="434.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="burst-4"><circle cx="308" cy="163" r="27" fill="url(#glow-66E2B8)"/><circle cx="308" cy="163" r="11.5" fill="#66E2B8"/><circle cx="305.8" cy="160.5" r="4.5" fill="#FFFFFF"/></g>
+  <g data-graph-role="decoration" data-owner="paced-4"><circle cx="936" cy="437" r="27" fill="url(#glow-FFFF52)"/><circle cx="936" cy="437" r="11.5" fill="#FFFF52"/><circle cx="933.8" cy="434.5" r="4.5" fill="#FFFFFF"/></g>
+  <text x="605" y="237" font-size="34" fill="#66E2B8" text-anchor="middle" data-graph-role="label">5 个同时通过</text>
+  <path data-graph-role="decoration" data-owner="brace" fill="#FFFF52" transform="translate(386.5 408) rotate(180)" d="M-72.5 0 C-68.5 13 -59.5 15 -42.5 15 H-23 Q-5 15 0 29 Q5 15 23 15 H42.5 C59.5 15 68.5 13 72.5 0 C64.5 9 55.5 10 42.5 10 H21 Q7 10 0 22 Q-7 10 -21 10 H-42.5 C-55.5 10 -64.5 9 -72.5 0Z"/>
+  <text x="386.5" y="361" font-size="31" fill="#FFFF52" text-anchor="middle" data-graph-role="label">100 ms</text>
+</svg>

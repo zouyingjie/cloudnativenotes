@@ -50,10 +50,10 @@
   - 服务注册与发现
   - 服务弹力设计
 - 流量治理
-  - 负载均衡与代理
-  - 限流设计
-  - 流量复制
-  - 流量监测
+  - [多级分流](traffic/overview.md)
+  - [流量路由](traffic/routing.md)
+  - [流量控制](traffic/shaping.md)
+  - [容错设计](traffic/resilience.md)
 - 可观测性
   - 全栈监控
   - 指标

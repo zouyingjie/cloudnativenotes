@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="508" viewBox="0 0 1040 508" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="comparison" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">一致性哈希扩容前后的分配情况</title>
+  <desc id="desc">每个环从顶部位置 0 开始按顺时针方向增加。A、B、C 在 0、40、70。扩容前，10 和 30 顺时针都找到 B。右图增加位置为 20 的 D 后，10 转到 D，30 仍然找到 B。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; text-anchor: middle; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="to" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="20" markerHeight="14" refX="10" refY="3.5" orient="auto">
+      <path d="M0 0 10 3.5 0 7 2.3 3.5Z" fill="#FFFF52"/>
+    </marker>
+    <radialGradient id="halo">
+      <stop stop-color="#FFFF99" stop-opacity=".86"/>
+      <stop offset=".22" stop-color="#FFF568" stop-opacity=".44"/>
+      <stop offset=".5" stop-color="#FFEB40" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#FFF344" stop-opacity="0"/>
+    </radialGradient>
+    <g id="point">
+      <circle r="19" fill="url(#halo)"/>
+      <circle r="6" fill="#FFFF52"/><circle r="3.6" fill="#FFFFF3"/>
+    </g>
+  </defs>
+  <rect width="1040" height="508" fill="#000000" data-graph-role="background"/>
+  <g id="before">
+    <text x="260" y="51" font-size="38" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">扩容前</text>
+    <circle cx="260" cy="278" r="166" fill="none" stroke="#416E92" stroke-width="3.6" data-graph-role="decoration" data-owner="before"/>
+  <path d="M270.23 115.32 L269.86 121.31" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M280.43 116.29 L279.68 122.24" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M290.54 117.89 L289.42 123.78" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M300.54 120.12 L299.04 125.93" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M310.37 122.98 L306.66 134.39" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M320.0 126.45 L317.8 132.03" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M329.4 130.51 L326.85 135.94" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M338.53 135.16 L335.64 140.42" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M347.34 140.37 L344.12 145.44" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M363.9 152.41 L360.08 157.03" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M371.58 159.18 L367.47 163.55" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M378.82 166.42 L374.45 170.53" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M385.59 174.1 L380.97 177.92" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M391.87 182.19 L382.16 189.24" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M397.63 190.66 L392.56 193.88" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M402.84 199.47 L397.58 202.36" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M407.49 208.6 L402.06 211.15" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M411.55 218.0 L405.97 220.2" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M417.88 237.46 L412.07 238.96" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M420.11 247.46 L414.22 248.58" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M421.71 257.57 L415.76 258.32" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M422.68 267.77 L416.69 268.14" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M423.0 278.0 L411.0 278.0" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M422.68 288.23 L416.69 287.86" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M421.71 298.43 L415.76 297.68" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M420.11 308.54 L414.22 307.42" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M417.88 318.54 L412.07 317.04" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M411.55 338.0 L405.97 335.8" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M407.49 347.4 L402.06 344.85" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M402.84 356.53 L397.58 353.64" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M397.63 365.34 L392.56 362.12" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M391.87 373.81 L382.16 366.76" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M385.59 381.9 L380.97 378.08" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M378.82 389.58 L374.45 385.47" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M371.58 396.82 L367.47 392.45" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M363.9 403.59 L360.08 398.97" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M347.34 415.63 L344.12 410.56" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M338.53 420.84 L335.64 415.58" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M329.4 425.49 L326.85 420.06" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M320.0 429.55 L317.8 423.97" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M310.37 433.02 L306.66 421.61" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M300.54 435.88 L299.04 430.07" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M290.54 438.11 L289.42 432.22" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M280.43 439.71 L279.68 433.76" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M270.23 440.68 L269.86 434.69" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M249.77 440.68 L250.14 434.69" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M239.57 439.71 L240.32 433.76" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M229.46 438.11 L230.58 432.22" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M219.46 435.88 L220.96 430.07" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M209.63 433.02 L213.34 421.61" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M200.0 429.55 L202.2 423.97" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M190.6 425.49 L193.15 420.06" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M181.47 420.84 L184.36 415.58" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M172.66 415.63 L175.88 410.56" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M156.1 403.59 L159.92 398.97" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M148.42 396.82 L152.53 392.45" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M141.18 389.58 L145.55 385.47" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M134.41 381.9 L139.03 378.08" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M128.13 373.81 L137.84 366.76" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M122.37 365.34 L127.44 362.12" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M117.16 356.53 L122.42 353.64" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M112.51 347.4 L117.94 344.85" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M108.45 338.0 L114.03 335.8" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M102.12 318.54 L107.93 317.04" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M99.89 308.54 L105.78 307.42" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M98.29 298.43 L104.24 297.68" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M97.32 288.23 L103.31 287.86" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M97.0 278.0 L109.0 278.0" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M97.32 267.77 L103.31 268.14" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M98.29 257.57 L104.24 258.32" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M99.89 247.46 L105.78 248.58" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M102.12 237.46 L107.93 238.96" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M108.45 218.0 L114.03 220.2" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M112.51 208.6 L117.94 211.15" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M117.16 199.47 L122.42 202.36" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M122.37 190.66 L127.44 193.88" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M128.13 182.19 L137.84 189.24" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M134.41 174.1 L139.03 177.92" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M141.18 166.42 L145.55 170.53" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M148.42 159.18 L152.53 163.55" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M156.1 152.41 L159.92 157.03" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M172.66 140.37 L175.88 145.44" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M181.47 135.16 L184.36 140.42" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M190.6 130.51 L193.15 135.94" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M200.0 126.45 L202.2 132.03" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M209.63 122.98 L213.34 134.39" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M219.46 120.12 L220.96 125.93" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M229.46 117.89 L230.58 123.78" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M239.57 116.29 L240.32 122.24" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M249.77 115.32 L250.14 121.31" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  <path d="M260.0 112.0 A166 166 0 0 1 357.57 412.3" fill="none" stroke="#65D3EC" stroke-width="4.5" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+    <path transform="translate(394.3 180.43) rotate(54.0)" d="M-11 -8 L10 0 L-11 8 L-7 0Z" fill="#65D3EC" data-owner="before" data-graph-role="decoration"/>
+    <path transform="translate(394.3 375.57) rotate(126.0)" d="M-11 -8 L10 0 L-11 8 L-7 0Z" fill="#65D3EC" data-owner="before" data-graph-role="decoration"/>
+    <path transform="translate(208.7 435.88) rotate(198.0)" d="M-11 -8 L10 0 L-11 8 L-7 0Z" fill="#416E92" data-owner="before" data-graph-role="decoration"/>
+    <path transform="translate(125.7 180.43) rotate(306.0)" d="M-11 -8 L10 0 L-11 8 L-7 0Z" fill="#416E92" data-owner="before" data-graph-role="decoration"/>
+  <use xlink:href="#point" x="357.57" y="143.7" data-graph-role="decoration" data-owner="before"/>
+    <text x="380.5" y="123.15" font-size="36" fill="#FFFF52" text-anchor="middle" data-graph-role="label">10</text>
+    <circle cx="417.88" cy="329.3" r="7" stroke="#65D3EC" stroke-width="4" fill="white" data-graph-role="decoration" data-owner="before"/>
+    <text x="454.97" y="352.35" font-size="36" fill="#65D3EC" text-anchor="middle" data-graph-role="label">30</text>
+  <g id="before-a" data-graph-role="node" data-node-id="before-a" data-graph-bounds="232.0 84.0 288.0 140.0">
+    <circle cx="260.0" cy="112.0" r="28" fill="#041813" stroke="#66E2B8" stroke-width="3.2"/>
+    <text x="260.0" y="124.0" font-size="36" fill="#66E2B8" text-anchor="middle" class="math">A</text>
+  </g>
+    <text x="199.0" y="104.0" font-size="33" fill="#66E2B8" text-anchor="middle" data-graph-role="label">0</text>
+  <g id="before-b" data-graph-role="node" data-node-id="before-b" data-graph-bounds="329.57 384.3 385.57 440.3">
+    <circle cx="357.57" cy="412.3" r="28" fill="#04151C" stroke="#65D3EC" stroke-width="3.2"/>
+    <text x="357.57" y="424.3" font-size="36" fill="#65D3EC" text-anchor="middle" class="math">B</text>
+  </g>
+    <text x="418.57" y="440.3" font-size="33" fill="#65D3EC" text-anchor="middle" data-graph-role="label">40</text>
+  <g id="before-c" data-graph-role="node" data-node-id="before-c" data-graph-bounds="74.12 301.3 130.12 357.3">
+    <circle cx="102.12" cy="329.3" r="28" fill="#041813" stroke="#66E2B8" stroke-width="3.2"/>
+    <text x="102.12" y="341.3" font-size="36" fill="#66E2B8" text-anchor="middle" class="math">C</text>
+  </g>
+    <text x="41.12" y="359.3" font-size="33" fill="#66E2B8" text-anchor="middle" data-graph-role="label">70</text>
+    <text x="206" y="263" font-size="38" fill="#FFFF52" text-anchor="middle" data-graph-role="label">10</text>
+    <text x="315" y="263" font-size="41" fill="#FFFF52" text-anchor="middle" class="math" data-graph-role="label">B</text>
+  <path d="M243 251 h38 m-11 -9 11 9 -11 9" fill="none" stroke="#FFFF52" stroke-width="3.1" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+    <text x="206" y="322" font-size="38" fill="#65D3EC" text-anchor="middle" data-graph-role="label">30</text>
+    <text x="315" y="322" font-size="41" fill="#65D3EC" text-anchor="middle" class="math" data-graph-role="label">B</text>
+  <path d="M243 310 h38 m-11 -9 11 9 -11 9" fill="none" stroke="#65D3EC" stroke-width="3.1" stroke-linecap="round" data-graph-role="decoration" data-owner="before"/>
+  </g>
+  <g id="after">
+    <text x="780" y="51" font-size="38" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">增加实例 D 后</text>
+    <circle cx="780" cy="278" r="166" fill="none" stroke="#416E92" stroke-width="3.6" data-graph-role="decoration" data-owner="after"/>
+  <path d="M790.23 115.32 L789.86 121.31" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M800.43 116.29 L799.68 122.24" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M810.54 117.89 L809.42 123.78" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M820.54 120.12 L819.04 125.93" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M830.37 122.98 L826.66 134.39" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M840.0 126.45 L837.8 132.03" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M849.4 130.51 L846.85 135.94" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M858.53 135.16 L855.64 140.42" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M867.34 140.37 L864.12 145.44" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M883.9 152.41 L880.08 157.03" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M891.58 159.18 L887.47 163.55" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M898.82 166.42 L894.45 170.53" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M905.59 174.1 L900.97 177.92" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M911.87 182.19 L902.16 189.24" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M917.63 190.66 L912.56 193.88" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M922.84 199.47 L917.58 202.36" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M927.49 208.6 L922.06 211.15" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M931.55 218.0 L925.97 220.2" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M937.88 237.46 L932.07 238.96" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M940.11 247.46 L934.22 248.58" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M941.71 257.57 L935.76 258.32" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M942.68 267.77 L936.69 268.14" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M943.0 278.0 L931.0 278.0" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M942.68 288.23 L936.69 287.86" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M941.71 298.43 L935.76 297.68" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M940.11 308.54 L934.22 307.42" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M937.88 318.54 L932.07 317.04" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M931.55 338.0 L925.97 335.8" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M927.49 347.4 L922.06 344.85" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M922.84 356.53 L917.58 353.64" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M917.63 365.34 L912.56 362.12" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M911.87 373.81 L902.16 366.76" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M905.59 381.9 L900.97 378.08" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M898.82 389.58 L894.45 385.47" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M891.58 396.82 L887.47 392.45" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M883.9 403.59 L880.08 398.97" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M867.34 415.63 L864.12 410.56" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M858.53 420.84 L855.64 415.58" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M849.4 425.49 L846.85 420.06" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M840.0 429.55 L837.8 423.97" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M830.37 433.02 L826.66 421.61" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M820.54 435.88 L819.04 430.07" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M810.54 438.11 L809.42 432.22" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M800.43 439.71 L799.68 433.76" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M790.23 440.68 L789.86 434.69" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M769.77 440.68 L770.14 434.69" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M759.57 439.71 L760.32 433.76" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M749.46 438.11 L750.58 432.22" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M739.46 435.88 L740.96 430.07" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M729.63 433.02 L733.34 421.61" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M720.0 429.55 L722.2 423.97" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M710.6 425.49 L713.15 420.06" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M701.47 420.84 L704.36 415.58" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M692.66 415.63 L695.88 410.56" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M676.1 403.59 L679.92 398.97" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M668.42 396.82 L672.53 392.45" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M661.18 389.58 L665.55 385.47" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M654.41 381.9 L659.03 378.08" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M648.13 373.81 L657.84 366.76" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M642.37 365.34 L647.44 362.12" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M637.16 356.53 L642.42 353.64" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M632.51 347.4 L637.94 344.85" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M628.45 338.0 L634.03 335.8" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M622.12 318.54 L627.93 317.04" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M619.89 308.54 L625.78 307.42" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M618.29 298.43 L624.24 297.68" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M617.32 288.23 L623.31 287.86" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M617.0 278.0 L629.0 278.0" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M617.32 267.77 L623.31 268.14" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M618.29 257.57 L624.24 258.32" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M619.89 247.46 L625.78 248.58" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M622.12 237.46 L627.93 238.96" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M628.45 218.0 L634.03 220.2" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M632.51 208.6 L637.94 211.15" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M637.16 199.47 L642.42 202.36" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M642.37 190.66 L647.44 193.88" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M648.13 182.19 L657.84 189.24" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M654.41 174.1 L659.03 177.92" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M661.18 166.42 L665.55 170.53" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M668.42 159.18 L672.53 163.55" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M676.1 152.41 L679.92 157.03" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M692.66 140.37 L695.88 145.44" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M701.47 135.16 L704.36 140.42" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M710.6 130.51 L713.15 135.94" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M720.0 126.45 L722.2 132.03" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M729.63 122.98 L733.34 134.39" fill="none" stroke="#4C6F85" stroke-width="2.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M739.46 120.12 L740.96 125.93" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M749.46 117.89 L750.58 123.78" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M759.57 116.29 L760.32 122.24" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M769.77 115.32 L770.14 121.31" fill="none" stroke="#264052" stroke-width="1.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M780.0 112.0 A166 166 0 0 1 877.57 412.3" fill="none" stroke="#65D3EC" stroke-width="4.5" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  <path d="M780.0 112.0 A166 166 0 0 1 937.88 226.7" fill="none" stroke="#FFFF52" stroke-width="6" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+    <path transform="translate(914.3 180.43) rotate(54.0)" d="M-11 -8 L10 0 L-11 8 L-7 0Z" fill="#FFFF52" data-owner="after" data-graph-role="decoration"/>
+    <path transform="translate(914.3 375.57) rotate(126.0)" d="M-11 -8 L10 0 L-11 8 L-7 0Z" fill="#65D3EC" data-owner="after" data-graph-role="decoration"/>
+    <path transform="translate(728.7 435.88) rotate(198.0)" d="M-11 -8 L10 0 L-11 8 L-7 0Z" fill="#416E92" data-owner="after" data-graph-role="decoration"/>
+    <path transform="translate(645.7 180.43) rotate(306.0)" d="M-11 -8 L10 0 L-11 8 L-7 0Z" fill="#416E92" data-owner="after" data-graph-role="decoration"/>
+  <use xlink:href="#point" x="877.57" y="143.7" data-graph-role="decoration" data-owner="after"/>
+    <text x="900.5" y="123.15" font-size="36" fill="#FFFF52" text-anchor="middle" data-graph-role="label">10</text>
+    <circle cx="937.88" cy="329.3" r="7" stroke="#65D3EC" stroke-width="4" fill="white" data-graph-role="decoration" data-owner="after"/>
+    <text x="974.97" y="352.35" font-size="36" fill="#65D3EC" text-anchor="middle" data-graph-role="label">30</text>
+  <g id="after-a" data-graph-role="node" data-node-id="after-a" data-graph-bounds="752.0 84.0 808.0 140.0">
+    <circle cx="780.0" cy="112.0" r="28" fill="#041813" stroke="#66E2B8" stroke-width="3.2"/>
+    <text x="780.0" y="124.0" font-size="36" fill="#66E2B8" text-anchor="middle" class="math">A</text>
+  </g>
+    <text x="719.0" y="104.0" font-size="33" fill="#66E2B8" text-anchor="middle" data-graph-role="label">0</text>
+  <g id="after-b" data-graph-role="node" data-node-id="after-b" data-graph-bounds="849.57 384.3 905.57 440.3">
+    <circle cx="877.57" cy="412.3" r="28" fill="#04151C" stroke="#65D3EC" stroke-width="3.2"/>
+    <text x="877.57" y="424.3" font-size="36" fill="#65D3EC" text-anchor="middle" class="math">B</text>
+  </g>
+    <text x="938.57" y="440.3" font-size="33" fill="#65D3EC" text-anchor="middle" data-graph-role="label">40</text>
+  <g id="after-c" data-graph-role="node" data-node-id="after-c" data-graph-bounds="594.12 301.3 650.12 357.3">
+    <circle cx="622.12" cy="329.3" r="28" fill="#041813" stroke="#66E2B8" stroke-width="3.2"/>
+    <text x="622.12" y="341.3" font-size="36" fill="#66E2B8" text-anchor="middle" class="math">C</text>
+  </g>
+    <text x="561.12" y="359.3" font-size="33" fill="#66E2B8" text-anchor="middle" data-graph-role="label">70</text>
+  <g id="after-d" data-graph-role="node" data-node-id="after-d" data-graph-bounds="909.88 198.7 965.88 254.7">
+    <circle cx="937.88" cy="226.7" r="28" fill="#211F05" stroke="#FFFF52" stroke-width="3.2"/>
+    <text x="937.88" y="238.7" font-size="36" fill="#FFFF52" text-anchor="middle" class="math">D</text>
+  </g>
+    <text x="998.88" y="221.7" font-size="33" fill="#FFFF52" text-anchor="middle" data-graph-role="label">20</text>
+    <text x="726" y="263" font-size="38" fill="#FFFF52" text-anchor="middle" data-graph-role="label">10</text>
+    <text x="835" y="263" font-size="41" fill="#FFFF52" text-anchor="middle" class="math" data-graph-role="label">D</text>
+  <path d="M763 251 h38 m-11 -9 11 9 -11 9" fill="none" stroke="#FFFF52" stroke-width="3.1" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+    <text x="726" y="322" font-size="38" fill="#65D3EC" text-anchor="middle" data-graph-role="label">30</text>
+    <text x="835" y="322" font-size="41" fill="#65D3EC" text-anchor="middle" class="math" data-graph-role="label">B</text>
+  <path d="M763 310 h38 m-11 -9 11 9 -11 9" fill="none" stroke="#65D3EC" stroke-width="3.1" stroke-linecap="round" data-graph-role="decoration" data-owner="after"/>
+  </g>
+</svg>

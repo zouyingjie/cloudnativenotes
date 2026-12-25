@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="594" viewBox="0 0 1080 594" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="data-flow" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">DNS 递归查询</title>
+  <desc id="desc">客户端查询 www.example.com。递归解析器未命中缓存，先后向根、.com 和 example.com 的域名服务器查询，取得 IP 地址并返回客户端。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="arr-FFFF52" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FFFF52"/></marker>
+    <radialGradient id="glow-FFFF52"><stop stop-color="#FFFF52" stop-opacity=".96"/><stop offset=".2" stop-color="#FFFF52" stop-opacity=".65"/><stop offset=".52" stop-color="#FFFF52" stop-opacity=".16"/><stop offset="1" stop-color="#FFFF52" stop-opacity="0"/></radialGradient>
+    <marker id="arr-65D3EC" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#65D3EC"/></marker>
+    <radialGradient id="glow-65D3EC"><stop stop-color="#65D3EC" stop-opacity=".96"/><stop offset=".2" stop-color="#65D3EC" stop-opacity=".65"/><stop offset=".52" stop-color="#65D3EC" stop-opacity=".16"/><stop offset="1" stop-color="#65D3EC" stop-opacity="0"/></radialGradient>
+    <marker id="arr-66E2B8" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#66E2B8"/></marker>
+    <radialGradient id="glow-66E2B8"><stop stop-color="#66E2B8" stop-opacity=".96"/><stop offset=".2" stop-color="#66E2B8" stop-opacity=".65"/><stop offset=".52" stop-color="#66E2B8" stop-opacity=".16"/><stop offset="1" stop-color="#66E2B8" stop-opacity="0"/></radialGradient>
+    <marker id="arr-C7A6FF" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#C7A6FF"/></marker>
+    <radialGradient id="glow-C7A6FF"><stop stop-color="#C7A6FF" stop-opacity=".96"/><stop offset=".2" stop-color="#C7A6FF" stop-opacity=".65"/><stop offset=".52" stop-color="#C7A6FF" stop-opacity=".16"/><stop offset="1" stop-color="#C7A6FF" stop-opacity="0"/></radialGradient>
+    <marker id="arr-A0BDD4" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#A0BDD4"/></marker>
+    <radialGradient id="glow-A0BDD4"><stop stop-color="#A0BDD4" stop-opacity=".96"/><stop offset=".2" stop-color="#A0BDD4" stop-opacity=".65"/><stop offset=".52" stop-color="#A0BDD4" stop-opacity=".16"/><stop offset="1" stop-color="#A0BDD4" stop-opacity="0"/></radialGradient>
+    <marker id="arr-FF807B" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FF807B"/></marker>
+    <radialGradient id="glow-FF807B"><stop stop-color="#FF807B" stop-opacity=".96"/><stop offset=".2" stop-color="#FF807B" stop-opacity=".65"/><stop offset=".52" stop-color="#FF807B" stop-opacity=".16"/><stop offset="1" stop-color="#FF807B" stop-opacity="0"/></radialGradient>
+    <marker id="arr-F5F7FA" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#F5F7FA"/></marker>
+    <radialGradient id="glow-F5F7FA"><stop stop-color="#F5F7FA" stop-opacity=".96"/><stop offset=".2" stop-color="#F5F7FA" stop-opacity=".65"/><stop offset=".52" stop-color="#F5F7FA" stop-opacity=".16"/><stop offset="1" stop-color="#F5F7FA" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1080" height="594" fill="#000000" data-graph-role="background"/>
+  <g id="device" data-graph-role="node" data-node-id="device" data-graph-bounds="37 241 167 352">
+  <rect x="38" y="244" width="128" height="90" rx="9" fill="#04151C" stroke="#65D3EC" stroke-width="3.3"/>
+  <path d="M93 335V350H72H132H111V335" stroke="#65D3EC" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="device"/>
+  <path d="M39 265H165 M51 255h1 M61 255h1 M71 255h1" stroke="#65D3EC" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="device"/>
+  <path d="M87 280L102 319L109 303L126 296Z" stroke="#FFFF52" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="#FFFF52" data-graph-role="decoration" data-owner="device"/>
+  </g>
+  <text x="102" y="408" font-size="34" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">客户端</text>
+  <text x="390" y="51" font-size="35" fill="#65D3EC" text-anchor="middle" data-graph-role="label">递归解析器</text>
+  <g id="resolver" data-graph-role="node" data-node-id="resolver" data-graph-bounds="321 83 459 552">
+  <rect x="321" y="83" width="138" height="469" rx="59" fill="#020E14" stroke="#65D3EC" stroke-width="2.8"/>
+  <ellipse cx="390" cy="155" rx="36" ry="36" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="390" y="169" font-size="43" fill="#65D3EC" text-anchor="middle" class="math">1</text>
+  <path d="M390 202V267 m-7 -11 7 11 7 -11" stroke="#436681" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="resolver"/>
+  <ellipse cx="390" cy="317" rx="36" ry="36" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="390" y="331" font-size="43" fill="#65D3EC" text-anchor="middle" class="math">2</text>
+  <path d="M390 364V429 m-7 -11 7 11 7 -11" stroke="#436681" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="resolver"/>
+  <ellipse cx="390" cy="479" rx="36" ry="36" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="390" y="493" font-size="43" fill="#65D3EC" text-anchor="middle" class="math">3</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="device-resolver" data-source="device" data-target="resolver" d="M171 270 H316" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="device-resolver"><circle cx="220" cy="270" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="220" cy="270" r="6" fill="#FFFF52"/><circle cx="220" cy="270" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="resolver-device" data-source="resolver" data-target="device" d="M316 321 H171" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="resolver-device"><circle cx="260" cy="321" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="260" cy="321" r="6" fill="#66E2B8"/><circle cx="260" cy="321" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="242" y="247" font-size="32" fill="#FFFF52" text-anchor="middle" data-graph-role="label">查询</text>
+  <text x="242" y="373" font-size="30" fill="#66E2B8" text-anchor="middle" data-graph-role="label">IP 地址</text>
+  <g id="root" data-graph-role="node" data-node-id="root" data-graph-bounds="786 97 1043 213">
+  <rect x="786" y="97" width="257" height="116" rx="12" fill="#04151C" stroke="#65D3EC" stroke-width="3.3"/>
+  <text x="914" y="146" font-size="32" fill="#F5F7FA" text-anchor="middle">根服务器</text>
+  <circle cx="914" cy="181" r="4.9" fill="#65D3EC"/>
+  </g>
+  <path data-graph-role="edge" data-edge-id="resolver-root" data-source="resolver" data-target="root" d="M464 129 H781" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="resolver-root"><circle cx="549" cy="129" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="549" cy="129" r="6" fill="#FFFF52"/><circle cx="549" cy="129" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="root-resolver" data-source="root" data-target="resolver" d="M781 179 H464" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="root-resolver"><circle cx="710" cy="179" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="710" cy="179" r="6" fill="#66E2B8"/><circle cx="710" cy="179" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="622" y="113" font-size="30" fill="#FFFF52" text-anchor="middle" data-graph-role="label">查询</text>
+  <text x="622" y="222" font-size="29" fill="#66E2B8" text-anchor="middle" data-graph-role="label">.com 的委派</text>
+  <g id="tld" data-graph-role="node" data-node-id="tld" data-graph-bounds="786 259 1043 375">
+  <rect x="786" y="259" width="257" height="116" rx="12" fill="#04151C" stroke="#65D3EC" stroke-width="3.3"/>
+  <text x="914" y="308" font-size="32" fill="#F5F7FA" text-anchor="middle">顶级域服务器</text>
+  <text x="914" y="351" font-size="34" fill="#65D3EC" text-anchor="middle">.com</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="resolver-tld" data-source="resolver" data-target="tld" d="M464 291 H781" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="resolver-tld"><circle cx="549" cy="291" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="549" cy="291" r="6" fill="#FFFF52"/><circle cx="549" cy="291" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="tld-resolver" data-source="tld" data-target="resolver" d="M781 341 H464" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="tld-resolver"><circle cx="710" cy="341" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="710" cy="341" r="6" fill="#66E2B8"/><circle cx="710" cy="341" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="622" y="275" font-size="30" fill="#FFFF52" text-anchor="middle" data-graph-role="label">查询</text>
+  <text x="622" y="384" font-size="29" fill="#66E2B8" text-anchor="middle" data-graph-role="label">example.com 的委派</text>
+  <g id="auth" data-graph-role="node" data-node-id="auth" data-graph-bounds="786 421 1043 537">
+  <rect x="786" y="421" width="257" height="116" rx="12" fill="#041813" stroke="#66E2B8" stroke-width="3.3"/>
+  <text x="914" y="470" font-size="32" fill="#F5F7FA" text-anchor="middle">权威服务器</text>
+  <text x="914" y="513" font-size="32" fill="#66E2B8" text-anchor="middle">example.com</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="resolver-auth" data-source="resolver" data-target="auth" d="M464 453 H781" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="resolver-auth"><circle cx="549" cy="453" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="549" cy="453" r="6" fill="#FFFF52"/><circle cx="549" cy="453" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="auth-resolver" data-source="auth" data-target="resolver" d="M781 503 H464" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="auth-resolver"><circle cx="710" cy="503" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="710" cy="503" r="6" fill="#66E2B8"/><circle cx="710" cy="503" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="622" y="437" font-size="30" fill="#FFFF52" text-anchor="middle" data-graph-role="label">查询</text>
+  <text x="622" y="546" font-size="29" fill="#66E2B8" text-anchor="middle" data-graph-role="label">IP 地址和 TTL</text>
+</svg>

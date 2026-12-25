@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1160" height="616" viewBox="0 0 1160 616" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="data-flow" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">CDN 的 DNS 调度与图片回源</title>
+  <desc id="desc">浏览器查询 www.example.com。递归解析器根据网站的 CNAME 记录继续查询 cdn.example.net，取得边缘节点 IP 并返回。浏览器向边缘节点请求图片，未命中缓存时 CDN 再向源站取图。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="arr-FFFF52" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FFFF52"/></marker>
+    <radialGradient id="glow-FFFF52"><stop stop-color="#FFFF52" stop-opacity=".96"/><stop offset=".2" stop-color="#FFFF52" stop-opacity=".65"/><stop offset=".52" stop-color="#FFFF52" stop-opacity=".16"/><stop offset="1" stop-color="#FFFF52" stop-opacity="0"/></radialGradient>
+    <marker id="arr-65D3EC" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#65D3EC"/></marker>
+    <radialGradient id="glow-65D3EC"><stop stop-color="#65D3EC" stop-opacity=".96"/><stop offset=".2" stop-color="#65D3EC" stop-opacity=".65"/><stop offset=".52" stop-color="#65D3EC" stop-opacity=".16"/><stop offset="1" stop-color="#65D3EC" stop-opacity="0"/></radialGradient>
+    <marker id="arr-66E2B8" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#66E2B8"/></marker>
+    <radialGradient id="glow-66E2B8"><stop stop-color="#66E2B8" stop-opacity=".96"/><stop offset=".2" stop-color="#66E2B8" stop-opacity=".65"/><stop offset=".52" stop-color="#66E2B8" stop-opacity=".16"/><stop offset="1" stop-color="#66E2B8" stop-opacity="0"/></radialGradient>
+    <marker id="arr-C7A6FF" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#C7A6FF"/></marker>
+    <radialGradient id="glow-C7A6FF"><stop stop-color="#C7A6FF" stop-opacity=".96"/><stop offset=".2" stop-color="#C7A6FF" stop-opacity=".65"/><stop offset=".52" stop-color="#C7A6FF" stop-opacity=".16"/><stop offset="1" stop-color="#C7A6FF" stop-opacity="0"/></radialGradient>
+    <marker id="arr-A0BDD4" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#A0BDD4"/></marker>
+    <radialGradient id="glow-A0BDD4"><stop stop-color="#A0BDD4" stop-opacity=".96"/><stop offset=".2" stop-color="#A0BDD4" stop-opacity=".65"/><stop offset=".52" stop-color="#A0BDD4" stop-opacity=".16"/><stop offset="1" stop-color="#A0BDD4" stop-opacity="0"/></radialGradient>
+    <marker id="arr-FF807B" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FF807B"/></marker>
+    <radialGradient id="glow-FF807B"><stop stop-color="#FF807B" stop-opacity=".96"/><stop offset=".2" stop-color="#FF807B" stop-opacity=".65"/><stop offset=".52" stop-color="#FF807B" stop-opacity=".16"/><stop offset="1" stop-color="#FF807B" stop-opacity="0"/></radialGradient>
+    <marker id="arr-F5F7FA" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#F5F7FA"/></marker>
+    <radialGradient id="glow-F5F7FA"><stop stop-color="#F5F7FA" stop-opacity=".96"/><stop offset=".2" stop-color="#F5F7FA" stop-opacity=".65"/><stop offset=".52" stop-color="#F5F7FA" stop-opacity=".16"/><stop offset="1" stop-color="#F5F7FA" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1160" height="616" fill="#000000" data-graph-role="background"/>
+  <path d="M219 399H1120" stroke="#365267" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 10" data-graph-role="decoration" data-owner="guides"/>
+  <g id="browser" data-graph-role="node" data-node-id="browser" data-graph-bounds="34 114 194 548">
+  <rect x="34" y="114" width="160" height="434" rx="24" fill="#020F15" stroke="#65D3EC" stroke-width="3.3"/>
+  <rect x="56" y="241" width="116" height="86" rx="8" fill="#061A21" stroke="#65D3EC" stroke-width="3.0"/>
+  <path d="M56 262H171 M69 251h1 M79 251h1 M89 251h1 M102 328V342H86H142H126V328" stroke="#65D3EC" stroke-width="3.35" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="browser"/>
+  <path d="M97 276L111 314L119 299L136 291Z" stroke="#FFFF52" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="#FFFF52" data-graph-role="decoration" data-owner="browser"/>
+  <text x="114" y="395" font-size="36" fill="#F5F7FA" text-anchor="middle">浏览器</text>
+  </g>
+  <text x="541" y="51" font-size="36" fill="#65D3EC" text-anchor="middle" data-graph-role="label">递归解析器</text>
+  <g id="resolver" data-graph-role="node" data-node-id="resolver" data-graph-bounds="463 77 619 367">
+  <rect x="463" y="77" width="156" height="290" rx="63" fill="#020F15" stroke="#65D3EC" stroke-width="3.0"/>
+  <ellipse cx="541" cy="134" rx="36" ry="36" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="541" y="148" font-size="42" fill="#65D3EC" text-anchor="middle" class="math">1</text>
+  <ellipse cx="541" cy="309" rx="36" ry="36" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="541" y="323" font-size="42" fill="#65D3EC" text-anchor="middle" class="math">2</text>
+  <path d="M541 187V251 m-8 -12 8 12 8 -12" stroke="#436681" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="resolver"/>
+  </g>
+  <g id="domain" data-graph-role="node" data-node-id="domain" data-graph-bounds="906 73 1124 195">
+  <rect x="906" y="73" width="218" height="122" rx="15" fill="#04151C" stroke="#65D3EC" stroke-width="3.3"/>
+  <text x="1015" y="127" font-size="34" fill="#F5F7FA" text-anchor="middle">权威 DNS</text>
+  <text x="1015" y="171" font-size="32" fill="#65D3EC" text-anchor="middle">example.com</text>
+  </g>
+  <g id="scheduler" data-graph-role="node" data-node-id="scheduler" data-graph-bounds="906 248 1124 370">
+  <rect x="906" y="248" width="218" height="122" rx="15" fill="#04151C" stroke="#65D3EC" stroke-width="3.3"/>
+  <text x="1015" y="302" font-size="34" fill="#65D3EC" text-anchor="middle">CDN</text>
+  <text x="1015" y="346" font-size="32" fill="#F5F7FA" text-anchor="middle">DNS 调度</text>
+  </g>
+  <g id="origin" data-graph-role="node" data-node-id="origin" data-graph-bounds="906 448 1124 570">
+  <rect x="906" y="448" width="218" height="122" rx="15" fill="#041813" stroke="#66E2B8" stroke-width="3.3"/>
+  <text x="1015" y="522" font-size="36" fill="#F5F7FA" text-anchor="middle">源站</text>
+  </g>
+  <g id="edge" data-graph-role="node" data-node-id="edge" data-graph-bounds="431 447 651 571">
+  <rect x="431" y="447" width="220" height="124" rx="15" fill="#041813" stroke="#66E2B8" stroke-width="3.3"/>
+  <text x="541" y="497" font-size="35" fill="#66E2B8" text-anchor="middle">CDN</text>
+  <text x="541" y="546" font-size="35" fill="#F5F7FA" text-anchor="middle">边缘节点</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="browser-resolver" data-source="browser" data-target="resolver" d="M199 194 H458" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="browser-resolver"><circle cx="273" cy="194" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="273" cy="194" r="6" fill="#FFFF52"/><circle cx="273" cy="194" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="resolver-browser" data-source="resolver" data-target="browser" d="M458 248 H199" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="resolver-browser"><circle cx="385" cy="248" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="385" cy="248" r="6" fill="#66E2B8"/><circle cx="385" cy="248" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="328" y="175" font-size="32" fill="#FFFF52" text-anchor="middle" data-graph-role="label">查询域名</text>
+  <text x="328" y="296" font-size="32" fill="#66E2B8" text-anchor="middle" data-graph-role="label">边缘节点 IP</text>
+  <path data-graph-role="edge" data-edge-id="resolver-domain" data-source="resolver" data-target="domain" d="M624 107 H901" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="resolver-domain"><circle cx="698" cy="107" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="698" cy="107" r="6" fill="#FFFF52"/><circle cx="698" cy="107" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="domain-resolver" data-source="domain" data-target="resolver" d="M901 161 H624" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="domain-resolver"><circle cx="828" cy="161" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="828" cy="161" r="6" fill="#66E2B8"/><circle cx="828" cy="161" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="762" y="88" font-size="30" fill="#FFFF52" text-anchor="middle" data-graph-role="label">www.example.com</text>
+  <text x="762" y="209" font-size="32" fill="#66E2B8" text-anchor="middle" data-graph-role="label">CNAME 记录</text>
+  <path data-graph-role="edge" data-edge-id="resolver-scheduler" data-source="resolver" data-target="scheduler" d="M624 282 H901" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="resolver-scheduler"><circle cx="698" cy="282" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="698" cy="282" r="6" fill="#FFFF52"/><circle cx="698" cy="282" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="scheduler-resolver" data-source="scheduler" data-target="resolver" d="M901 336 H624" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="scheduler-resolver"><circle cx="828" cy="336" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="828" cy="336" r="6" fill="#66E2B8"/><circle cx="828" cy="336" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="762" y="263" font-size="32" fill="#FFFF52" text-anchor="middle" data-graph-role="label">cdn.example.net</text>
+  <text x="762" y="384" font-size="32" fill="#66E2B8" text-anchor="middle" data-graph-role="label">边缘节点 IP</text>
+  <path data-graph-role="edge" data-edge-id="browser-edge" data-source="browser" data-target="edge" d="M199 482 H426" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="browser-edge"><circle cx="273" cy="482" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="273" cy="482" r="6" fill="#FFFF52"/><circle cx="273" cy="482" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="edge-browser" data-source="edge" data-target="browser" d="M426 536 H199" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="edge-browser"><circle cx="353" cy="536" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="353" cy="536" r="6" fill="#66E2B8"/><circle cx="353" cy="536" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="312" y="463" font-size="32" fill="#FFFF52" text-anchor="middle" data-graph-role="label">GET /item.jpg</text>
+  <text x="312" y="584" font-size="32" fill="#66E2B8" text-anchor="middle" data-graph-role="label">商品图片</text>
+  <path data-graph-role="edge" data-edge-id="edge-origin" data-source="edge" data-target="origin" d="M656 482 H901" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="edge-origin"><circle cx="730" cy="482" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="730" cy="482" r="6" fill="#FFFF52"/><circle cx="730" cy="482" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="origin-edge" data-source="origin" data-target="edge" d="M901 536 H656" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="origin-edge"><circle cx="828" cy="536" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="828" cy="536" r="6" fill="#66E2B8"/><circle cx="828" cy="536" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="778" y="463" font-size="32" fill="#FFFF52" text-anchor="middle" data-graph-role="label">未命中时回源</text>
+  <text x="778" y="584" font-size="32" fill="#66E2B8" text-anchor="middle" data-graph-role="label">商品图片</text>
+</svg>
