@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="1000" height="418" viewBox="0 0 1000 418" data-quality-profile="showcase">
+  <title id="title">连接 A 读取 20 号支付单的旧版本</title>
+  <desc id="desc">创建快照时事务 80 尚未提交。聚簇索引中状态为 1 的版本对 A 不可见。根据回滚指针读取 Undo Log，重建事务 60 修改后的版本，状态为 0。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:27px; text-anchor:middle }
+      .heading { font-size:30px; font-weight:600 }
+      .value { font-family:Menlo,Consolas,monospace; font-size:29px; font-weight:600 }
+    </style>
+    <marker id="arrow" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#aebecd"/></marker>
+  </defs>
+  <rect width="1000" height="418" rx="16" fill="#070b11"/>
+  <rect width="1000" height="418" rx="16" fill="url(#grid)"/>
+  <text x="500" y="63" class="heading" fill="#f5f6f9">A 创建快照时，事务 80 尚未提交</text>
+  <path d="M40 92H960" stroke="#43505e" stroke-width="1.7"/>
+  <path data-graph-role="edge" data-source="current" data-target="undo" d="M272 229H384" fill="none" stroke="#aebecd" stroke-width="3.5" marker-end="url(#arrow)"/>
+  <text x="328" y="208" fill="#aebecd" style="font-size:22px">回滚指针</text>
+  <path data-graph-role="edge" data-source="undo" data-target="old" d="M616 229H728" fill="none" stroke="#aebecd" stroke-width="3.5" marker-end="url(#arrow)"/>
+  <text x="672" y="208" fill="#aebecd" style="font-size:22px">还原</text>
+  <g fill="#ff9966">
+    <rect data-graph-role="node" data-node-id="current" x="40" y="136" width="232" height="186" rx="14" stroke="#ff9966" fill-opacity=".065" stroke-width="2"/>
+    <text x="156" y="178" class="heading">聚簇索引记录</text>
+    <path d="M40 198H272" stroke="#ff9966" stroke-opacity=".65" stroke-width="1.8"/>
+    <text x="156" y="244" fill="#f5f6f9">事务 80</text>
+    <text x="156" y="293" class="value">status = 1</text>
+    <text x="156" y="377">对 A 不可见</text>
+  </g>
+  <g fill="#cba6f7">
+    <rect data-graph-role="node" data-node-id="undo" x="384" y="136" width="232" height="186" rx="14" stroke="#cba6f7" fill-opacity=".065" stroke-width="2"/>
+    <text x="500" y="178" class="heading">Undo Log</text>
+    <path d="M384 198H616" stroke="#cba6f7" stroke-opacity=".65" stroke-width="1.8"/>
+    <text x="500" y="244" fill="#f5f6f9">原事务 ID  60</text>
+    <text x="500" y="293" class="heading">原状态  0</text>
+    <text x="500" y="377">保留旧值</text>
+  </g>
+  <g fill="#58c4dd">
+    <rect data-graph-role="node" data-node-id="old" x="728" y="136" width="232" height="186" rx="14" stroke="#58c4dd" fill-opacity=".065" stroke-width="2"/>
+    <text x="844" y="178" class="heading">重建的旧版本</text>
+    <path d="M728 198H960" stroke="#58c4dd" stroke-opacity=".65" stroke-width="1.8"/>
+    <text x="844" y="244" fill="#f5f6f9">事务 60</text>
+    <text x="844" y="293" class="value">status = 0</text>
+    <text x="844" y="377">A 读到待支付</text>
+  </g>
+</svg>
