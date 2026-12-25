@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 621" width="1000" height="621">
+  <title id="title">远程调用超时</title>
+  <desc id="desc">请求丢失、服务端仍在处理、响应丢失，客户端在等待期结束时都没有收到响应。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:24px Menlo,Consolas,monospace }
+    </style>
+    <g id="client" fill="none" stroke="#e6edf6" stroke-width="3" stroke-linejoin="round"><rect x="-34" y="-24" width="68" height="48" rx="5"/><path d="M-33 -10H33M-25 -17h3m6 0h3"/><path d="M-12 0l-8 7 8 7M12 0l8 7-8 7M2 -2l-5 18" stroke="currentColor"/></g>
+    <g id="server" stroke-width="3" fill="none" stroke="#e6edf6"><rect x="-32" y="-26" width="64" height="22" rx="4"/><rect x="-32" y="4" width="64" height="22" rx="4"/><path d="M-22 -15h10m-10 30h10" stroke="currentColor" stroke-width="4"/></g>
+  </defs>
+  <rect width="1000" height="621" rx="16" fill="#070b11"/>
+  <rect width="1000" height="621" rx="16" fill="url(#grid)"/>
+  <g>
+    <use href="#client" x="150" y="50" color="#58c4dd"/>
+    <text x="150" y="117" fill="#f5f6f9" class="major">客户端</text>
+    <use href="#server" x="850" y="50" color="#83c167"/>
+    <text x="850" y="117" fill="#f5f6f9" class="major">服务端</text>
+    <text x="500" y="72" fill="#f5f6f9" class="major">创建任务</text>
+    <path d="M40 140L960 140" stroke="#43505e" stroke-width="1.5" fill="none"/>
+    <path d="M150 164L150 215" stroke="#657584" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <path d="M850 164L850 215" stroke="#657584" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <text x="150" y="253" fill="#ff9966">等待超时</text>
+    <path d="M40 294L960 294" stroke="#43505e" stroke-width="1.5" fill="none"/>
+    <path d="M150 318L150 369" stroke="#657584" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <path d="M850 318L850 369" stroke="#657584" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <text x="150" y="407" fill="#ff9966">等待超时</text>
+    <path d="M40 448L960 448" stroke="#43505e" stroke-width="1.5" fill="none"/>
+    <path d="M150 472L150 523" stroke="#657584" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <path d="M850 472L850 523" stroke="#657584" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <text x="150" y="561" fill="#ff9966">等待超时</text>
+    <circle cx="150" cy="186" r="5.5" fill="#58c4dd"/>
+    <path d="M150 186L524 186" stroke="#58c4dd" stroke-width="3" fill="none"/>
+    <path d="M531 177l18 18m0 -18l-18 18" stroke="#ff9966" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <text x="353" y="171" fill="#58c4dd">发送请求</text>
+    <text x="850" y="253" fill="#aebdcc">未收到请求</text>
+    <text x="500" y="253" fill="#ff9966" class="major">请求丢失</text>
+    <circle cx="150" cy="338" r="5.5" fill="#58c4dd"/>
+    <path d="M150 338L835 338" stroke="#58c4dd" stroke-width="3" fill="none"/>
+    <path d="M850 338l-21 -8 5 8 -5 8Z" fill="#58c4dd"/>
+    <text x="500" y="323" fill="#58c4dd">发送请求</text>
+    <text x="850" y="407" fill="#aebdcc">正在创建任务</text>
+    <text x="500" y="407" fill="#ffff74" class="major">尚未完成</text>
+    <circle cx="150" cy="491" r="5.5" fill="#58c4dd"/>
+    <path d="M150 491L835 491" stroke="#58c4dd" stroke-width="3" fill="none"/>
+    <path d="M850 491l-21 -8 5 8 -5 8Z" fill="#58c4dd"/>
+    <text x="500" y="476" fill="#58c4dd">发送请求</text>
+    <circle cx="850" cy="541" r="5.5" fill="#83c167"/>
+    <path d="M850 541L476 541" stroke="#83c167" stroke-width="3" fill="none"/>
+    <path d="M451 532l18 18m0 -18l-18 18" stroke="#ff9966" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <text x="662" y="529" fill="#83c167">返回结果</text>
+    <text x="850" y="592" fill="#83c167">任务已创建</text>
+    <text x="500" y="592" fill="#ff9966" class="major">响应丢失</text>
+  </g>
+</svg>

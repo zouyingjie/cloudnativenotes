@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 582" width="1000" height="582">
+  <title id="title">TCC 转账中的预留、确认和取消</title>
+  <desc id="desc">转账服务请求转出方 A 冻结 80 元，转入方 B 登记待入账的 80 元，确认前 B 不能使用这笔钱。双方预留成功后，A 扣除冻结款，B 入账。如果 A 已冻结款项，B 因账户注销拒绝入账，转账服务就通知 A 解冻这 80 元。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:29px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:31px; font-weight:600 }
+      .lifeline { fill:none; stroke:#657584; stroke-width:2; stroke-dasharray:6 7 }
+    </style>
+    <g id="wallet" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M-32 -15v-1q0 -6 7 -7l44 -7v14M30 -6v-4q0 -6 -6 -6h-56v34q0 7 7 7h49q6 0 6 -6v-4"/><path d="M34 -6H15a10 10 0 0 0 0 20h19Z" stroke="currentColor"/><circle cx="16" cy="4" r="2.5" stroke="none" fill="currentColor"/></g>
+    <g id="server" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect x="-32" y="-26" width="64" height="22" rx="4"/><rect x="-32" y="4" width="64" height="22" rx="4"/><path d="M-22 -15h10m-10 30h10" stroke="currentColor" stroke-width="4"/></g>
+    <marker id="arrow-gold" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#ffff74"/></marker>
+    <marker id="arrow-green" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#83c167"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#ff9966"/></marker>
+  </defs>
+  <rect width="1000" height="582" rx="16" fill="#070b11"/>
+  <rect width="1000" height="582" rx="16" fill="url(#grid)"/>
+  <g>
+    <use href="#server" x="140" y="52" color="#ffff74"/>
+    <text x="140" y="117" fill="#f5f6f9" class="major">转账服务</text>
+    <use href="#wallet" x="500" y="52" color="#58c4dd"/>
+    <text x="500" y="117" fill="#f5f6f9" class="major">转出方 A</text>
+    <use href="#wallet" x="860" y="52" color="#cba6f7"/>
+    <text x="860" y="117" fill="#f5f6f9" class="major">转入方 B</text>
+  </g>
+  <g>
+    <path d="M42 159H390M610 159H958" fill="none" stroke="#43505e" stroke-width="1.7"/>
+    <text x="500" y="169" fill="#f5f6f9" class="major">预留（Try）</text>
+    <path class="lifeline" d="M140 186V276M500 186V246M860 186V276"/>
+    <path d="M140 221H500" fill="none" stroke="#ffff74" stroke-width="3.5" marker-end="url(#arrow-gold)"/>
+    <circle cx="140" cy="221" r="5.5" fill="#ffff74"/>
+    <text x="320" y="208" fill="#ffff74">冻结 80 元</text>
+    <path d="M140 259H860" fill="none" stroke="#ffff74" stroke-width="3.5" marker-end="url(#arrow-gold)"/>
+    <circle cx="140" cy="259" r="5.5" fill="#ffff74"/>
+    <text x="680" y="246" fill="#ffff74">登记待入账 80 元</text>
+  </g>
+  <g>
+    <path d="M500 330H269q-14 0 -14 14V373" fill="none" stroke="#83c167" stroke-width="3.5" marker-end="url(#arrow-green)"/>
+    <path d="M500 330H731q14 0 14 14V373" fill="none" stroke="#ff9966" stroke-width="3.5" marker-end="url(#arrow-orange)"/>
+    <circle cx="500" cy="330" r="6" fill="#f5f6f9"/>
+    <text x="255" y="314" fill="#83c167">双方预留成功</text>
+    <rect x="40" y="382" width="430" height="164" rx="14" fill="#83c167" fill-opacity=".065" stroke="#83c167" stroke-width="2"/>
+    <text x="255" y="430" fill="#83c167" class="major">确认（Confirm）</text>
+    <text x="255" y="477" fill="#f5f6f9">A 扣除冻结的 80 元</text>
+    <text x="255" y="521" fill="#f5f6f9">B 入账 80 元</text>
+    <text x="745" y="314" fill="#ff9966">A 已冻结 80 元，B 已销户</text>
+    <rect x="530" y="382" width="430" height="164" rx="14" fill="#ff9966" fill-opacity=".065" stroke="#ff9966" stroke-width="2"/>
+    <text x="745" y="430" fill="#ff9966" class="major">取消（Cancel）</text>
+    <text x="745" y="477" fill="#f5f6f9">A 解冻 80 元</text>
+    <text x="745" y="521" fill="#f5f6f9">A 的可用余额恢复为 100 元</text>
+  </g>
+</svg>

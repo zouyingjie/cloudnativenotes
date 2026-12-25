@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 482" width="1000" height="482" role="img" aria-labelledby="title desc">
+  <title id="title">增加节点时的分区迁移</title>
+  <desc id="desc">扩容前节点 A 持有 P0、P1、P2，节点 B 持有 P3、P4、P5。扩容后 P2、P5 迁移到节点 C，其他分区的归属和计算分区编号的方式保持不变。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:26px Menlo,Consolas,monospace }
+      .node { stroke-width:2; stroke-linejoin:round; fill:none }
+    </style>
+    <rect id="part" x="-43" y="-29" width="86" height="58" rx="7" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/>
+    <g id="moving">
+      <use href="#part"/>
+      <text y="10" class="code" fill="currentColor">P2</text>
+    </g>
+    <g id="other">
+      <use href="#part"/>
+      <text y="10" class="code" fill="currentColor">P5</text>
+    </g>
+    <g id="first">
+      <use href="#part" x="-57"/>
+      <use href="#part" x="57"/>
+      <text x="-57" y="10" class="code">P0</text>
+      <text x="57" y="10" class="code">P1</text>
+    </g>
+    <g id="last">
+      <use href="#part" x="-57"/>
+      <use href="#part" x="57"/>
+      <text x="-57" y="10" class="code">P3</text>
+      <text x="57" y="10" class="code">P4</text>
+    </g>
+  </defs>
+  <rect width="1000" height="482" rx="16" fill="#070b11"/>
+  <rect width="1000" height="482" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9" color="#91a4b8">
+    <text x="500" y="53">分区编号 = <tspan class="code" fill="#ffff74">hash(key) % 6</tspan></text>
+    <path d="M42 81H958" stroke="#43505e" stroke-width="1.5"/>
+    <text x="97" y="205" class="major">扩容前</text>
+    <text x="355" y="128">节点 A</text>
+    <text x="763" y="128">节点 B</text>
+    <path class="node" d="M184 163V147H526V163M592 163V147H934V163" stroke="#8797a9"/>
+    <use href="#first" x="298" y="194"/>
+    <use href="#moving" x="469" y="194" color="#58c4dd"/>
+    <use href="#last" x="706" y="194"/>
+    <use href="#other" x="877" y="194" color="#cba6f7"/>
+
+    <g fill="#58c4dd">
+      <circle cx="469" cy="237" r="5"/>
+      <path d="M469 237C469 276 502 276 502 304" stroke="#58c4dd" stroke-width="3" fill="none"/>
+      <path d="M502 321l-9 -22 9 5 9 -5Z"/>
+    </g>
+    <g fill="#cba6f7">
+      <circle cx="877" cy="237" r="5"/>
+      <path d="M877 237C877 289 616 255 616 304" stroke="#cba6f7" stroke-width="3" fill="none"/>
+      <path d="M616 321l-9 -22 9 5 9 -5Z"/>
+    </g>
+
+    <text x="97" y="372" class="major">扩容后</text>
+    <use href="#first" x="298" y="361"/>
+    <use href="#moving" x="502" y="361" color="#58c4dd"/>
+    <use href="#other" x="616" y="361" color="#cba6f7"/>
+    <use href="#last" x="820" y="361"/>
+    <path class="node" d="M184 391V407H412V391M706 391V407H934V391" stroke="#8797a9"/>
+    <path class="node" d="M445 391V407H673V391" stroke="#83c167"/>
+    <text x="298" y="447">节点 A</text>
+    <text x="559" y="447" fill="#83c167">新增节点 C</text>
+    <text x="820" y="447">节点 B</text>
+  </g>
+</svg>
