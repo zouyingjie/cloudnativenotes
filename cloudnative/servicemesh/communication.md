@@ -80,11 +80,11 @@ ServiceMesh 服务网格的概念最早由 Buoyant 公司的 CEO William Morgan 
 > All problems in computer science can be solved by another level of indirection.
 > 计算机科学中的所有问题都可以通过增加一个中间层来解决
 
-早期工程师们尝试了 Proxy 代理模式，核心思想是服务之间不在直接通信，而是将流量通过一个中间代理进行转发，在此基础上人们探索出了 Sidecar 模式，通过运行一个进程来接管服务间的网络通信。像早期的 [Netflix Prana](google.com/search?oq=Netflix+了Prana&sourceid=chrome&ie=UTF-8&q=Netflix+了Prana) 就是此类产品。
+早期工程师们尝试了 Proxy 代理模式，核心思想是服务之间不在直接通信，而是将流量通过一个中间代理进行转发，在此基础上人们探索出了 Sidecar 模式，通过运行一个进程来接管服务间的网络通信。像早期的 [Netflix Prana](https://github.com/Netflix/Prana) 就是此类产品。
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/network-communction-history-12.png)
 
-早期的代理模式存在着一定的缺陷，往往需要依赖额外的组件，比如 Prana 必须依赖 Eureka 服务发现组件。但这里将控**制逻辑抽象为语言无关、业务透明的独立组件**的方向是对的，在此基础之上发展出了两种形态：
+早期的代理模式存在着一定的缺陷，往往需要依赖额外的组件，比如 Prana 必须依赖 Eureka 服务发现组件。但这里将**控制逻辑抽象为语言无关、业务透明的独立组件**的方向是对的，在此基础之上发展出了两种形态：
 
 - **网关**：将代理运行的距离服务更远，分开部署，在更前端的地方进行通信相关的处理。
 - **边车**：将代理运行的距离服务更近，与服务本身打包在一起，作为服务的一部分接管服务的通信。
@@ -101,7 +101,7 @@ Google 在其 [Design patterns for container-based distributed systems](https://
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/network-communction-history-16.png)
 
-2016 年William Morgan 和 Oliver Gould 离开 twitter 开始创业，创立了 Buoyant 公司，并在 2017 年开源了首个服务网格产品 [Linkerd](https://linkerd.io/)，Linkerd 也是第一个基于边车代理模式的服务网格产品。Linkerd 使用 Rust 语言编写，体积小、性能高，且易于部署和使用，迅速获得了社区的认可。同时期的还有 Lyft 公司开源的 [Envoy](https://www.envoyproxy.io/) 代理，Envoy 使用 C++ 编写，功能更加强大，性能也更高，成为 CNCF 继 Kubernetes、Prometheus 之后第三个毕业的项目。
+William Morgan 和 Oliver Gould 离开 Twitter 后创立了 Buoyant 公司，并在 2016 年开源了首个服务网格产品 [Linkerd](https://linkerd.io/)。Linkerd 最初使用 Scala 语言编写，后来的 2.x 版本使用 Rust 重写了数据平面的代理，体积小、性能高，且易于部署和使用，迅速获得了社区的认可。同时期的还有 Lyft 公司开源的 [Envoy](https://www.envoyproxy.io/) 代理，Envoy 使用 C++ 编写，功能更加强大，性能也更高，成为 CNCF 继 Kubernetes、Prometheus 之后第三个毕业的项目。
 
 
 ### 第二代服务网格：控制+数据平面
