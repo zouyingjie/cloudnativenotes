@@ -1,184 +1,133 @@
 # 分布式锁
 
-在并发编程中，当多个线程需要访问共享可变资源时，需要使用锁来保证线程安全。扩展到分布式系统中，当多个节点可能会同时访问相同的资源时，为了避免数据不一致和竞争条件的发生，也需要使用分布式锁来进行协调。
-
-本篇主要对分布式锁的设计原则进行探讨，并对几种常用的解决方案做简要分析。
+在并发编程中，多个线程访问同一个共享资源时，我们可以通过加锁来保证互斥。扩展到分布式系统中，同一个应用可能部署了多个实例，各个进程都有自己的锁，这时就需要通过一个各方都能访问的服务来协调。本篇主要对分布式锁的设计原则进行探讨，并对几种常用的解决方案做简要分析。
 
 ## 基于 Redis 的实现原理
 
 ### 基础方案
 
-关于分布式锁介绍最多的应该就是基于 Redis 的实现了，在单节点场景下，可以通过如下命令获取分布式锁：
+关于分布式锁介绍最多的应该就是基于 Redis 的实现了。在单节点的情况下，我们可以通过下面的命令获取锁。
 
-```sh
-SET key value NX PX 30000
+```redis
+SET lock:file:1 a7f9 NX PX 30000
 ```
 
-命令含义如下：
+- `lock:file:1` 表示要锁定的资源，这里假设我们要修改编号为 1 的文件。
+- `a7f9` 是为了方便说明使用的简写，实际使用中每次申请锁都需要生成一个新的随机值。
+- `NX` 表示只有在 Key 不存在时才设置成功。多个客户端同时执行这条命令，只有一个能够设置成功。
+- `PX 30000` 表示 30 秒后过期。这样即使客户端在持有锁的过程中宕机，其他客户端也有机会重新获取这把锁。
 
-- NX（not exist） 表示只有在 key 不存在时才能设置成功，避免重复加锁。
-- PX 表示过期时间为 30s，保证能及时释放锁。
-- value 是一个全局唯一的随机数，保证在崩溃恢复时避免误删。
+客户端执行完任务后需要释放锁。假设客户端 A 执行了 35 秒，此时锁已经过期，客户端 B 又获取了这把锁。如果 A 直接执行 `DEL lock:file:1`，删除的就是 B 的锁。
 
-可以看到 Redis 提供的命令可以满足以下特性：
+因此我们在释放锁时需要先检查 Key 对应的值是否和自己加锁时设置的值相同。检查和删除之间也可能发生锁过期的情况，所以通常使用一段 Lua 脚本在 Redis 中原子地完成这两步操作。
 
-- **互斥性**：通过 NX 保证 key 的唯一，从而保证互斥。
-- **活性**: PX 设置了锁的过期时间，保证锁一定会被释放掉，避免死锁。
-- **安全性**：通过全局唯一随机数，保证只有持有锁的客户端才能删除锁。
+```lua
+if redis.call("GET", KEYS[1]) == ARGV[1] then
+    return redis.call("DEL", KEYS[1])
+end
+return 0
+```
 
-虽然有上述特性，但该方案存在单点故障问题，不满足高可用性。Redis 不是强一致性的存储服务，其主副本同步是异步的，没办法通过增加副本的方式满足上述需求，为此有人提出了 [RedLock 算法](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/)来满足高可用。
+这里的 `KEYS[1]` 是锁的名称，`ARGV[1]` 是本次加锁时生成的随机值。如果业务执行时间比较长，还可以在过期前续约。续约时同样需要检查锁的持有者。
 
-### RedLock 算法
+实际部署时，我们通常会给 Redis 增加副本。由于主从之间采用[异步复制](../distributed-system-theory/replication.md)，如果主节点在加锁成功后、还没有将这条记录复制到从节点时宕机了，从节点提升为主节点后，另一个客户端就可能再次加锁成功。
 
-Redlock 算法要求使用多个 Redis 节点（通常是 5 个）实现高可用的分布式锁服务。获取锁的步骤如下：
+### Redlock 算法
 
-- 客户端获取当前的毫秒时间戳
-- 使用相同的 key、value 按顺序从从每个节点获取锁。这一步需要设置一个相对于锁的过期时间较小的超时时间，比如锁的过期时间为 10s，我们可以设置超时时间为 5 ~ 50ms，避免客户端一直在等待获取锁。
-- 只有在多数节点获取锁成功（比如 3 个节点加锁成功）以及总耗时小于锁的初始有效期时，才可以认为获取锁成功。
-- 如果加锁成功，为了保证所有节点的锁能在同一时间失效，锁的过期时间为 **初始过期时间减去加锁耗时**。比如加第一个节点的锁时超时时间为 10s，加完耗时 5ms，那么第二个锁的超时时间应该是 10s-5ms = 9.995s，以此类推。
-- 如果获取锁失败，会将所有实例的锁释放掉。
+为了解决上面的问题，Redis 的作者提出了 [Redlock 算法](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/)。下面以 5 个相互独立的 Redis 节点为例，简单介绍一下加锁过程。
 
-不知道大家是否有和笔者一样的感受，在学习这个算法时感觉非常绕。首先，RedLock 算法的实现依赖至少 5 个独立的 Redis 节点，运维相对麻烦。其次也是最重要的是，**RedLock 算法本身是依赖于系统时钟的，而在分布式系统中，系统时钟和网络是最不可靠的两个因素，它并不能提供足够的安全性。**
+1. 客户端记录开始时间，使用相同的 Key、随机值和过期时间向 5 个节点申请锁。访问每个节点时设置一个较短的超时时间。
+2. 至少在 3 个节点上加锁成功，并且总耗时小于锁的有效期，客户端才认为自己获取到了锁。
+3. 从最初设置的有效期中扣除加锁的耗时，再为时钟漂移留出一定的余量，剩余的时间才是客户端可以使用这把锁的时间。
+4. 如果加锁失败，客户端需要向所有节点发起释放锁的请求。对于没有收到响应的节点，也有可能已经加锁成功。
 
-我们假设有 A、B、C、D、E 共 5 个 Redis 节点:
+这里利用了两个多数派之间必然存在交集的特性。假设客户端 1 在 A、B、C 三个节点上加锁成功，客户端 2 再去申请锁，单靠 D、E 两个节点是拿不到锁的。
 
-1. 有客户端 1 和 2 来获取锁
-2. 客户端 1 从 A、B、C 获取到了锁。
-3. C 节点的系统时钟向前发生了偏移，这会导致 C 节点的锁提前过期。
-4. 客户端 2 从 C、D、E 节点成功获取锁。
-5. 客户端 1 和 2 都会持有锁。
+如果 C 上的锁因为时钟异常提前过期，客户端 2 就可能在 C、D、E 三个节点上加锁成功。而此时客户端 1 根据本地时间计算，可能仍然认为自己持有锁。
 
-可以看到，RedLock 算法并不能保证在分布式环境下的安全性。
+![节点 C 上的锁提前过期，两个客户端先后在各自的多数节点上加锁成功](./images/redlock.svg)
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/202508130-redlock-01.png)
-
-对于 RedLock 算法，《数据密集型应用系统设计》的作者 Martin Kleppmann 在其文章中 [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)做了详细的分析。虽然 RedLock 算法的作者进行了一些[反驳](https://antirez.com/news/101)，但也承认对于时钟偏移的情况 RedLock 算法是无法解决的。
-
-在笔者看来，Redis 本身并不是一个强一致性的存储服务，更多的是在缓存等数据准确性要求不高的场景中使用，本身不适合分布式锁这种对数据的一致性、服务的高可用性有极高要求的场景。RedLock 算法是为了基于 Redis 实现一个高可用分布式锁服务强行设计出的一个解决方案，因此整个方案显得非常不优雅。
+Redlock 对各个节点时钟的走时速率有一定的要求。关于这些假设以及算法适用的场景，可以参考 Martin Kleppmann 的文章 [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html) 和 Redis 作者的[回复](https://antirez.com/news/101)。
 
 ## 分布式锁的设计思路
 
-Redis 在其官方文档[Redis](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/) 中提到分布式锁要满足安全性（Safety）和活性（Liveness），具体有三个要求：
+在[分布式系统概述](../distributed-system-theory/overview.md#系统模型)中，我们介绍了安全性（Safety）和活性（Liveness）。对于分布式锁来说，最基本的要求就是同一时刻最多有一个客户端持有有效的锁。持有锁的客户端发生故障后，在锁服务能够正常工作的情况下，其他客户端最终还有机会获取这把锁。
 
-- **Mutual exclusion 互斥**：在任何时刻，只有一个客户端持有锁。
-- **Deadlock free 无死锁**：即使持有锁的客户端崩溃或发生分区，其他客户端也能获取锁。
-- **Fault tolerance 容错性**：只要大多数 Redis 节点都启动，客户端就可以获取和释放锁。其实就是要求分布式锁服务要具备高可用。
+给锁设置有效期就可以避免一个已经宕机的客户端一直占用锁。我们把这种有期限的授权称为租约（Lease）。这里还有一个容易忽略的问题，**租约到期时，客户端正在执行的代码并不会跟着停止**。
 
-除此之外一些其他特性也需要做一定的考虑：
+### 隔离令牌
 
-- **同源性**：加解锁只能由同一客户端执行。不能出现 A 加的锁被 B 解锁的情况。
-- **高性能**：加解锁的性能要好，这要求分布式锁服务具备低延迟和高吞吐量。
-- **非阻塞**：加锁不能无限期等待。
+还是以修改文件为例，客户端 1 获取锁后读取了文件，此时因为 GC 暂停运行。等到它恢复运行时，原来的租约已经到期，客户端 2 也已经获取了锁并将新内容写入了文件。客户端 1 根据之前读到的内容继续写入，就会覆盖客户端 2 刚刚做的修改。
 
+即使在写入之前再检查一次锁，进程也可能在刚刚检查完之后暂停。还有一种情况是客户端已经发出了写请求，这个请求在网络中延迟了很长时间才到达存储服务。
 
-上述要求最核心的一条是要满足**互斥性**，这也是最难的。即使分布式锁服务能满足上述所有特性，也会因为程序本身的运行原因出现问题。Martin Kleppmann 在其文章中提出了一个典型的场景，下面是一段分布式锁的伪代码：
+Martin Kleppmann 在上面提到的文章中介绍了一种解决办法。每次成功获取锁时，锁服务都给客户端返回一个单调递增的编号，称为隔离令牌（Fencing Token）。客户端在写入文件时将令牌一起提交给存储服务。
 
-```java
-// THIS CODE IS BROKEN
-function writeData(filename, data) {
-    var lock = lockService.acquireLock(filename, timeout);
-    if (!lock) {
-        throw 'Failed to acquire lock';
-    }
+![客户端 2 使用令牌 34 写入后，存储服务拒绝客户端 1 携带令牌 33 的迟到写入](./images/fencing.svg)
 
-    try {
-        var file = storage.readFile(filename);
-        var updated = updateContents(file, data);
-        storage.writeFile(filename, updated);
-    } finally {
-        lock.release();
-    }
-}
+存储服务为每个文件记录已经接受过的最大令牌。比如客户端 2 使用令牌 34 写入成功后，客户端 1 再拿着令牌 33 来写入，就会被拒绝。比较令牌、修改文件和更新最大令牌需要作为一个原子操作完成。
+
+假设文件内容保存在数据库中，每次获取锁后只需要保存一次文件。我们可以在文件表中增加一个 `last_token` 字段，初始值为 0，令牌从 1 开始分配。保存文件时执行下面的 SQL。
+
+```sql
+UPDATE file_content
+SET content = :content, last_token = :token
+WHERE id = :id AND last_token < :token;
 ```
 
-直观来看，代码看起来没什么问题。但实际运行是会出现如下情况：
+客户端 2 保存文件后，`last_token` 的值就变成了 34。此时客户端 1 再执行上面的 SQL，条件 `34 < 33` 不成立，受影响的行数为 0，文件内容也就不会被覆盖。
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/unsafe-lock.png)
+这里使用了小于号，同一个令牌只能更新成功一次。如果持有锁期间允许多次保存文件，就需要允许令牌相等的请求继续写入。由于这几次请求携带的令牌都一样，我们还可以给文件增加一个版本号。保存时只有文件版本和读取时一致，才允许修改文件并将版本号加 1。
 
-- 客户端 1 获取锁后执行任务
-- 客户端 1 发生 GC，然后锁自动过期
-- 客户端 2 获取到锁执行任务
-- 客户端 1 GC 结束，认为自己还持有锁，因此继续执行其任务
+这里的令牌与前面 Redis 加锁时使用的随机值有不同的用途。随机值可以用来判断是不是同一次加锁，单调递增的令牌还可以用来判断哪一次加锁更晚。存储服务如果没有见过更大的令牌，仅凭当前记录也无法得知旧租约是否已经过期。
 
-此时客户端 1 和客户端 2 都持有锁执行任务，导致数据不一致。
+Google 的分布式锁服务 [Chubby](https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows.pdf) 也提供了类似的机制。客户端获取锁后可以申请一个 Sequencer，其中包含锁的名称、加锁方式和本次加锁的编号。收到写请求的服务可以通过 Chubby 校验这个 Sequencer 是否仍然有效。
 
+在笔者看来，如果加锁只是为了避免多个实例同时加载同一份缓存，偶尔重复加载一次，代价通常可以接受。如果并发写入会破坏数据，就要考虑存储服务本身能否通过版本号、条件更新或隔离令牌来拒绝过期的写入。
 
-基于此种情况，Martin Kleppmann 提出了一个解决方案，即引入一个单调递增隔离令牌（fence token）来保证只有一个客户端持有锁。具体来说，在获取锁时，客户端会同时获取一个唯一的令牌，并在执行任务时将该令牌附加到请求中。存储服务在处理请求时会校验令牌，确保只有持有最新令牌的客户端才能执行操作。
+## 基于 ZooKeeper 的实现原理
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/fencing-tokens.png)
+ZooKeeper 组织数据的方式类似于文件系统，每个数据节点称为 znode。除了普通的持久节点，它还支持[临时节点和顺序节点](https://zookeeper.apache.org/doc/r3.9.3/zookeeperProgrammers.html)。
 
-可以看到这本质上是一种类似乐观锁的机制，其要求生成锁的服务能够提供一个 token 令牌，同时读写数据时存储服务能够校验令牌。Zookeeper 的顺序节点的 zxid 是单调递增的，符合这一要求，这也是 Martin Kleppmann  所推荐的实现方案。
+- **临时节点（Ephemeral）** 与创建它的客户端会话关联，会话结束后由 ZooKeeper 自动删除。
+- **顺序节点（Sequential）** 创建时由 ZooKeeper 在指定的名称后面追加一个序号，序号由父节点维护。
 
+结合这两个特性就可以实现[分布式锁](https://zookeeper.apache.org/doc/r3.9.3/recipes.html#sc_recipes_Locks)。假设三个客户端依次在 `/locks/file-1` 下创建临时顺序节点，结果如下。
 
-## 基于 Zookeeper 的实现原理
-
-Zookeeper 组织数据的方式类似于操作系统的文件系统，其存储数据的节点被称为 znode，使用类似文件路径的形式表示 `parent/subnode`。
-
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/zookeeper-01.png)
-
-Zookeeper 的节点有两类：
-
-- **正常节点（Regular）**：正常存储数据的节点，需求通过客户端读写来增删节点。
-- **临时节点（Ephemeral）**：临时节点，客户端会话断开后会自动删除。
-
-Zookeeper 还提供了一个 ``sequential`` 标签，用于在创建节点时标识其是否是顺序节点。如果是，zookeeper 会在节点名称后追加一个默认为 10 位的单调递增数字。下图是一个例子，我们使用 `locknode/{id}-` 作为前缀，生成的节点名称示例如下：
-
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/zookeeper-lock.png)
-
-我们可以使用临时顺序（Ephemeral Sequential）节点和 Zookeeper 提供的 API 来实现分布式锁。一个典型的加锁流程如下：
-
-1. 调用 create() API，创建一个临时顺序节点，代表申请锁：`create(l + “/lock-”, EPHEMERAL|SEQUENTIAL)`。
-2. 调用 getChildren() API，检查是否为最小子节点：`getChildren(l, false)`。
-3. 如果是最小子节点，直接返回，表示获取锁成功，可以执行任务
-4. 如果不是，则调用 exists() API，监听其前一个节点是否存在：`exists(p, true)`。
-5. 当监听的节点已经被删除时（代表其前一个节点已经释放锁），则重复步骤 2，尝试获取锁。
-
-伪代码表示如下：
-
-```c
-Lock
-1 n = create(l + “/lock-”, EPHEMERAL|SEQUENTIAL)
-2 C = getChildren(l, false)
-3 if n is lowest znode in C, exit
-4 p = znode in C ordered just before n
-5 if exists(p, true) wait for watch event
-6 goto 2
-Unlock
-1 delete(n)
+```text
+/locks/file-1
+├── lock-0000000001    客户端 A
+├── lock-0000000002    客户端 B
+└── lock-0000000003    客户端 C
 ```
 
-可以看到，其核心思想是：
+1. 客户端通过 `getChildren()` 获取子节点列表，比较各个节点的序号。A 的序号最小，获取锁成功。
+2. B 通过 `exists()` 监听排在它前面的节点 A，C 监听节点 B。如果设置监听时前一个节点已经被删除，就重新获取子节点列表。
+3. A 释放锁时删除自己的节点，B 收到通知后再次获取子节点列表。如果自己的序号最小，就可以获取锁。
 
+可以看到，A 释放锁时只需要唤醒 B。其他等待的客户端继续监听各自的前一个节点，避免了所有客户端同时去竞争同一把锁，这也就是我们常说的惊群效应（Herd Effect）。
 
-- 利用临时节点特性，采用类似 keepAlive 的机制而不是过期时间机制来保证锁失效，持有锁的客户端断开连接时，Zookeeper 会自动删除临时节点，从而保证释放锁。
-- 利用顺序节点特性，生成单调递增的令牌。
-- 利用顺序节点特性，每次只允许排号最小的客户端获取锁，其他客户端需要等待，保证互斥性。
-- 利用 watch 机制避免惊群效应（herd effect）。
-- zookeeper 自身就是高可用、强一致性的存储服务，能够满足分布式锁的高可用性和一致性要求。
+客户端与 ZooKeeper 之间短暂的网络中断并不会立即删除临时节点。如果客户端在会话过期前恢复了连接，还可以继续使用原来的会话。会话一旦过期，原来的临时节点就会被删除，客户端需要重新申请锁。
 
-MegaEase Cloud 平台就使用了 Zookeeper 来实现分布式锁服务，对于 Java 生态，[spring-integration-zookeeper](https://docs.spring.io/spring-integration/reference/zookeeper.html#zk-lock-registry) 和 [Apache Curator](https://curator.apache.org/docs/about) 都提供了更高层次的 API 封装，简化了 Zookeeper 的使用，可以按需选择相应的方案。
+如果在创建节点时连接中断，就会遇到我们在[部分失效](../distributed-system-theory/overview.md#部分失效)中介绍的情况。比如 A 的节点已经创建成功，但还没有收到 ZooKeeper 返回的节点名称。如果 A 重新创建了一个节点，就可能一直在等自己上一次创建的节点被删除。
 
+为此，可以为每次申请锁生成一个唯一的 ID，放到节点名称中，比如 `a7f9-lock-0000000001`。恢复原来的会话后，A 先获取子节点列表，根据这个 ID 找到之前创建的节点。各个客户端排队时，仍然按照名称末尾的序号排序。
+
+MegaEase Cloud 平台就使用了 ZooKeeper 来实现分布式锁。对于 Java 生态，[Spring Integration](https://docs.spring.io/spring-integration/reference/zookeeper.html#zk-lock-registry) 和 [Apache Curator](https://curator.apache.org/docs/about/) 都提供了更高层次的 API 封装。
 
 ## 基于 etcd 的实现原理
 
-etcd 是一个基于 Raft 协议的高可用、强一致性的键值存储服务，相比 Zookeeper，etcd 更加轻量级，使用 HTTP/gRPC 作为通信协议，支持 JSON 格式的数据存储和查询，易于与现代云原生应用集成，具有更好的易用性和高性能。
+etcd 是一个基于 [Raft](../distributed-system-theory/consistency-consensus.md) 的分布式键值存储系统。它提供的 [Lease、Revision 和 Watch](https://etcd.io/docs/v3.6/learning/api/) 等机制也可以用来实现分布式锁。
 
-Etcd 的一些机制赋予了其实现分布式锁的能力：
+以 Go 语言的 [concurrency.Mutex](https://pkg.go.dev/go.etcd.io/etcd/client/v3/concurrency#Mutex) 为例，客户端在同一个前缀下创建与租约关联的 Key，使用 Key 的创建版本号（Create Revision）来确定申请锁的先后顺序。创建版本号最小的客户端获取锁，其他客户端通过 Watch 等待排在前面的 Key 被删除。
 
-- **Lease 租约机制**：为 key-value 设置租约，租约到期后会将其自动删除；同时也支持续约。
-- **Revision 机制**：每个 key 都会被分配一个递增的版本号，能够支持对 key 的历史版本进行访问。
-- **Watch 机制**：支持对 key 的变化进行监听，能够及时感知锁的状态变化。
-- **Prefix 机制**：支持对 key 的前缀进行操作，能够方便地管理一组相关的 key。
+客户端在持有锁期间需要维持租约。主动释放锁时删除相应的 Key，如果客户端宕机无法继续续约，租约到期后 etcd 也会删除对应的 Key。
 
-可以看到除了 Etcd 使用的是租约，即过期时间来控制锁的失效外，其他机制和 Zookeeper 的实现原理类似。
-
-除了上述机制的基本 API，Etcd 在 3.2 版本中引入了分布式锁的支持，在 3.5 版本提供了[官方指导](https://etcd.io/docs/v3.5/tutorials/how-to-create-locks/)，其提供了 lock 命令使用示例如下：
+使用 [etcdctl](https://etcd.io/docs/v3.5/tutorials/how-to-create-locks/) 可以直接申请一把锁。
 
 ```bash
-$ export ETCDCTL_API=3
-$ etcdctl lock my-lock                                                          
+$ etcdctl lock my-lock
 my-lock/694d98ad9bc42105
 ```
 
-在实际项目中，我们可以根据相关语言提供的库，比如 Go 语言的 [etcd/client/v3/concurrency](https://pkg.go.dev/go.etcd.io/etcd/client/v3/concurrency#Mutex) 包、Java 的 [jetcd](https://github.com/etcd-io/etcd/tree/main/client/src/main/java/io/etcd/jetcd) 包来简化分布式锁的实现。
-
+如果需要修改的数据也保存在 etcd 中，我们可以在同一个[事务](https://etcd.io/docs/v3.6/dev-guide/api_concurrency_reference_v3/)中检查自己持有的锁对应的 Key 和创建版本，再执行数据修改。如果操作的是另外一个存储系统，这两步就无法放在同一个 etcd 事务中，仍然要考虑前面提到的租约过期问题。

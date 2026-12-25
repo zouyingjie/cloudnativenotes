@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 322" width="1000" height="322">
+  <title id="title">Snowflake 的 64 位 ID</title>
+  <desc id="desc">从高位到低位依次为符号位、毫秒时间戳、机器 ID 和序列号。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:24px Menlo,Consolas,monospace }
+    </style>
+  </defs>
+  <rect width="1000" height="322" rx="16" fill="#070b11"/>
+  <rect width="1000" height="322" rx="16" fill="url(#grid)"/>
+  <g>
+    <text x="500" y="55" fill="#f5f6f9" class="major">Snowflake · 64 位</text>
+    <rect x="52" y="150" width="14" height="60" fill="#aebdcc" fill-opacity=".18" stroke="#aebdcc" stroke-width="2"/>
+    <rect x="66" y="150" width="574" height="60" fill="#58c4dd" fill-opacity=".18" stroke="#58c4dd" stroke-width="2"/>
+    <path d="M80 150L80 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M94 150L94 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M108 150L108 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M122 150L122 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M136 150L136 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M150 150L150 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M164 150L164 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M178 150L178 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M192 150L192 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M206 150L206 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M220 150L220 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M234 150L234 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M248 150L248 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M262 150L262 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M276 150L276 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M290 150L290 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M304 150L304 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M318 150L318 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M332 150L332 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M346 150L346 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M360 150L360 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M374 150L374 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M388 150L388 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M402 150L402 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M416 150L416 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M430 150L430 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M444 150L444 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M458 150L458 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M472 150L472 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M486 150L486 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M500 150L500 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M514 150L514 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M528 150L528 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M542 150L542 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M556 150L556 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M570 150L570 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M584 150L584 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M598 150L598 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M612 150L612 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <path d="M626 150L626 210" stroke="#58c4dd" stroke-width="0.75" fill="none"/>
+    <text x="353" y="127" fill="#58c4dd" class="major">毫秒时间戳</text>
+    <text x="353" y="254" fill="#58c4dd">41 位</text>
+    <rect x="640" y="150" width="140" height="60" fill="#ffff74" fill-opacity=".18" stroke="#ffff74" stroke-width="2"/>
+    <path d="M654 150L654 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <path d="M668 150L668 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <path d="M682 150L682 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <path d="M696 150L696 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <path d="M710 150L710 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <path d="M724 150L724 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <path d="M738 150L738 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <path d="M752 150L752 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <path d="M766 150L766 210" stroke="#ffff74" stroke-width="0.75" fill="none"/>
+    <text x="710" y="127" fill="#ffff74" class="major">机器 ID</text>
+    <text x="710" y="254" fill="#ffff74">10 位</text>
+    <rect x="780" y="150" width="168" height="60" fill="#83c167" fill-opacity=".18" stroke="#83c167" stroke-width="2"/>
+    <path d="M794 150L794 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M808 150L808 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M822 150L822 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M836 150L836 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M850 150L850 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M864 150L864 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M878 150L878 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M892 150L892 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M906 150L906 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M920 150L920 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <path d="M934 150L934 210" stroke="#83c167" stroke-width="0.75" fill="none"/>
+    <text x="864" y="127" fill="#83c167" class="major">序列号</text>
+    <text x="864" y="254" fill="#83c167">12 位</text>
+    <path d="M59 150V110H100" stroke="#aebdcc" stroke-width="2" fill="none"/>
+    <text x="145" y="119" fill="#aebdcc">符号位</text>
+    <text x="59" y="254" fill="#aebdcc">1 位</text>
+    <text x="346" y="297" fill="#aebdcc">约 69 年</text>
+    <text x="710" y="297" fill="#aebdcc">1024 个</text>
+    <text x="864" y="297" fill="#aebdcc">0～4095</text>
+  </g>
+</svg>

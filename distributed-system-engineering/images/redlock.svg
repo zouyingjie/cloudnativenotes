@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 475" width="1000" height="475">
+  <title id="title">Redlock 的时钟假设</title>
+  <desc id="desc">客户端 1 在 A、B、C 加锁。节点 C 上的锁提前过期，客户端 2 随后在 C、D、E 成功加锁。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:24px Menlo,Consolas,monospace }
+    </style>
+    <g id="server" stroke-width="3" fill="none" stroke="#e6edf6"><rect x="-32" y="-26" width="64" height="22" rx="4"/><rect x="-32" y="4" width="64" height="22" rx="4"/><path d="M-22 -15h10m-10 30h10" stroke="currentColor" stroke-width="4"/></g>
+  </defs>
+  <rect width="1000" height="475" rx="16" fill="#070b11"/>
+  <rect width="1000" height="475" rx="16" fill="url(#grid)"/>
+  <g>
+    <text x="500" y="48" fill="#f5f6f9" class="major">5 个独立的 Redis 节点</text>
+    <use href="#server" x="288" y="113" color="#aebdcc"/>
+    <text x="288" y="185" fill="#f5f6f9" class="major">A</text>
+    <use href="#server" x="438" y="113" color="#aebdcc"/>
+    <text x="438" y="185" fill="#f5f6f9" class="major">B</text>
+    <use href="#server" x="588" y="113" color="#ffff74"/>
+    <text x="588" y="185" fill="#ffff74" class="major">C</text>
+    <use href="#server" x="738" y="113" color="#aebdcc"/>
+    <text x="738" y="185" fill="#f5f6f9" class="major">D</text>
+    <use href="#server" x="888" y="113" color="#aebdcc"/>
+    <text x="888" y="185" fill="#f5f6f9" class="major">E</text>
+    <path d="M42 207L958 207" stroke="#43505e" stroke-width="1.5" fill="none"/>
+    <text x="122" y="259" fill="#58c4dd" class="major">客户端 1</text>
+    <text x="122" y="389" fill="#cba6f7" class="major">客户端 2</text>
+    <path d="M288 250L588 250" stroke="#58c4dd" stroke-width="3" fill="none"/>
+    <circle cx="288" cy="250" r="21" fill="#070b11" stroke="#58c4dd" stroke-width="3"/>
+    <path d="M279 250l7 7 12-14" stroke="#58c4dd" stroke-width="3.5" fill="none"/>
+    <circle cx="438" cy="250" r="21" fill="#070b11" stroke="#58c4dd" stroke-width="3"/>
+    <path d="M429 250l7 7 12-14" stroke="#58c4dd" stroke-width="3.5" fill="none"/>
+    <circle cx="588" cy="250" r="21" fill="#070b11" stroke="#58c4dd" stroke-width="3"/>
+    <path d="M579 250l7 7 12-14" stroke="#58c4dd" stroke-width="3.5" fill="none"/>
+    <path d="M588 380L888 380" stroke="#cba6f7" stroke-width="3" fill="none"/>
+    <circle cx="588" cy="380" r="21" fill="#070b11" stroke="#cba6f7" stroke-width="3"/>
+    <path d="M579 380l7 7 12-14" stroke="#cba6f7" stroke-width="3.5" fill="none"/>
+    <circle cx="738" cy="380" r="21" fill="#070b11" stroke="#cba6f7" stroke-width="3"/>
+    <path d="M729 380l7 7 12-14" stroke="#cba6f7" stroke-width="3.5" fill="none"/>
+    <circle cx="888" cy="380" r="21" fill="#070b11" stroke="#cba6f7" stroke-width="3"/>
+    <path d="M879 380l7 7 12-14" stroke="#cba6f7" stroke-width="3.5" fill="none"/>
+    <path d="M588 271L588 359" stroke="#ff9966" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <text x="403" y="324" fill="#ff9966">C 上的锁提前过期</text>
+    <text x="500" y="451" fill="#ffff74">两个客户端都认为自己拿到了锁</text>
+  </g>
+</svg>
