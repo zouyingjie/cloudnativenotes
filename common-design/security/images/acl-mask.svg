@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 475" width="1000" height="475" role="img" aria-labelledby="title desc">
+  <title id="title">Linux ACL 的有效权限</title>
+  <desc id="desc">report.csv 中 alice 的条目允许读写，mask 只允许读。两者按位取交集后，实际权限为只读。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+      .bit { font:600 36px Menlo,Consolas,monospace }
+    </style>
+  </defs>
+  <rect width="1000" height="475" rx="16" fill="#070b11"/>
+  <rect width="1000" height="475" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g transform="translate(110 58)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <path d="M-22 -30H9L23 -16V30H-22ZM9 -30V-16H23"/><path d="M-12 -5H12M-12 6H12M-12 17H3" stroke="#58c4dd"/>
+    </g>
+    <text x="260" y="68" class="major">report.csv</text>
+    <text x="490" y="70" class="major">读取</text>
+    <text x="666" y="70" class="major">写入</text>
+    <text x="842" y="70" class="major">执行</text>
+    <path d="M45 104H955" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="207" y="165" class="code" fill="#ffff74">user:alice:rw-</text>
+    <text x="207" y="246" class="code" fill="#58c4dd">mask::r--</text>
+    <text x="207" y="346" class="major" fill="#83c167">实际权限</text>
+    <path d="M45 288H955" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="490" y="167" class="bit" fill="#ffff74">r</text>
+    <text x="490" y="248" class="bit" fill="#58c4dd">r</text>
+    <text x="490" y="350" class="bit" fill="#83c167">r</text>
+    <text x="666" y="167" class="bit" fill="#ffff74">w</text>
+    <text x="666" y="248" class="bit" fill="#8797a9">-</text>
+    <text x="666" y="350" class="bit" fill="#8797a9">-</text>
+    <text x="842" y="167" class="bit" fill="#8797a9">-</text>
+    <text x="842" y="248" class="bit" fill="#8797a9">-</text>
+    <text x="842" y="350" class="bit" fill="#8797a9">-</text>
+    <text x="365" y="245" class="major">∩</text>
+    <text x="365" y="346" class="major">=</text>
+    <text x="490" y="396" fill="#83c167">允许</text>
+    <text x="666" y="396" fill="#ff9966">受掩码限制</text>
+    <text x="842" y="396" fill="#aebdcc">未授予</text>
+    <path d="M642 131L690 176" fill="none" stroke="#ff9966" stroke-width="3"/>
+    <text x="207" y="395" class="code" fill="#83c167">r--</text>
+  </g>
+</svg>

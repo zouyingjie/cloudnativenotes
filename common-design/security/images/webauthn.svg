@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-labelledby="title desc">
+  <title id="title">WebAuthn 注册与登录</title>
+  <desc id="desc">注册时认证器创建密钥对，服务端保存公钥。登录时服务端下发新的挑战值，认证器用私钥签名，服务端用公钥验签。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <g id="key" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="-15" r="12"/><path d="M-3 0H27V9M16 0V7"/>
+    </g>
+    <g id="challenge" fill="#ffff74">
+      <path d="M184 0H816" stroke="#ffff74" stroke-width="3"/>
+      <path d="M166 0L189 -9L184 0L189 9Z"/><circle cx="830" r="6"/>
+    </g>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .math { font:italic 32px Georgia,serif }
+      .code { font:22px Menlo,monospace }
+    </style>
+  </defs>
+  <rect width="1000" height="700" rx="16" fill="#070b11"/>
+  <rect width="1000" height="700" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g fill="none" stroke="#e6edf6" stroke-width="3" stroke-linejoin="round">
+      <rect x="133" y="25" width="74" height="46" rx="4"/>
+      <path d="M133 38H207M159 81H181M170 71V81"/>
+      <path d="M141 32h4m5 0h4" stroke="#58c4dd"/>
+      <rect x="797" y="24" width="66" height="24" rx="4"/>
+      <rect x="797" y="56" width="66" height="24" rx="4"/>
+      <path d="M807 36h7m-7 32h7" stroke="#83c167" stroke-width="5"/>
+    </g>
+    <text x="170" y="121" class="major">浏览器与认证器</text>
+    <text x="830" y="121" class="major">服务端</text>
+    <path d="M170 138V202M830 138V202M170 343V479M830 343V479M170 604V627M830 604V627" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <text x="500" y="69" class="major">注册</text>
+    <text x="500" y="106" class="code" fill="#aebdcc">credentials.create()</text>
+    <text x="500" y="159" fill="#ffff74">挑战值 <tspan class="math">c₁</tspan>、账号、RP ID</text>
+    <use href="#challenge" y="179"/>
+    <text x="170" y="240">生成密钥对</text>
+    <g stroke="#ff9966"><use href="#key" x="122" y="278"/></g>
+    <text x="199" y="287" fill="#ff9966">私钥</text>
+    <g stroke="#58c4dd"><use href="#key" x="122" y="326"/></g>
+    <text x="199" y="335" fill="#58c4dd">公钥</text>
+    <g fill="#58c4dd">
+      <text x="500" y="271">凭据 ID、公钥等</text>
+      <path d="M251 326C305 326 295 293 355 293H791" stroke="#58c4dd" fill="none" stroke-width="3"/>
+      <path d="M810 293L787 284L792 293L787 302Z"/>
+      <g stroke="#58c4dd"><use href="#key" x="846" y="293"/></g>
+    </g>
+    <text x="830" y="240">校验注册结果</text>
+    <text x="830" y="335">绑定账号与<tspan fill="#58c4dd">公钥</tspan></text>
+    <path d="M45 375H434M566 375H955" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="386" class="major">登录</text>
+    <text x="500" y="423" class="code" fill="#aebdcc">credentials.get()</text>
+    <text x="500" y="469" fill="#ffff74">新的挑战值 <tspan class="math">c₂</tspan></text>
+    <use href="#challenge" y="490"/>
+    <text x="170" y="548">本地验证用户</text>
+    <text x="170" y="597">用<tspan fill="#ff9966">私钥</tspan>签名</text>
+    <text x="500" y="566" fill="#cba6f7">凭据 ID、签名及相关数据</text>
+    <path d="M273 588H708" stroke="#cba6f7" stroke-width="3"/>
+    <path d="M727 588L704 579L709 588L704 597Z" fill="#cba6f7"/>
+    <text x="830" y="548">核对挑战值与来源</text>
+    <text x="830" y="597">用<tspan fill="#58c4dd">公钥</tspan>验签</text>
+    <text x="170" y="661" fill="#ff9966">私钥不发给网站</text>
+    <text x="830" y="661" fill="#83c167">验证通过，建立会话</text>
+  </g>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 630" width="1000" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">Kubernetes 中的角色绑定</title>
+  <desc id="desc">在 demo 命名空间中，RoleBinding 将 alice 绑定到 pod-reader。该角色仅授予 pods 的 get 和 list 权限，不能据此读取日志、删除 Pod 或查看其他命名空间的 Pod。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+    </style>
+  </defs>
+  <rect width="1000" height="630" rx="16" fill="#070b11"/>
+  <rect width="1000" height="630" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <path d="M44 49H367M633 49H956" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="59" class="major">命名空间 demo</text>
+    <g transform="translate(145 135)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <circle cy="-14" r="15" stroke="#ffff74"/><path d="M-29 28a29 22 0 0 1 58 0Z"/>
+    </g>
+    <text x="145" y="205" class="major">alice</text>
+    <g transform="translate(855 135)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <path d="M0 -30L27 -20V0Q27 17 0 31Q-27 17-27 0V-20Z"/><path d="M-13 -1l9 9 18-19" stroke="#83c167"/>
+    </g>
+    <text x="855" y="205" class="major">pod-reader</text>
+    <text x="145" y="244" class="code" fill="#aebdcc">User</text>
+    <text x="855" y="244" class="code" fill="#aebdcc">Role</text>
+    <text x="500" y="126" class="major">RoleBinding</text>
+    <text x="500" y="165" class="code" fill="#cba6f7">alice-read-pods</text>
+    <g fill="#cba6f7">
+      <circle cx="255" cy="187" r="5.5"/>
+      <path d="M255 187H730" stroke="#cba6f7" stroke-width="3"/>
+      <path d="M745 187l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="500" y="247" class="code" fill="#58c4dd">pods  ·  get, list</text>
+    <path d="M44 309H406M594 309H956" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="319" class="major">权限检查</text>
+    <text x="145" y="378" class="code" fill="#aebdcc">demo</text>
+    <text x="460" y="378" class="code">list  pods</text>
+    <g fill="#83c167">
+      <circle cx="636" cy="370" r="5.5"/>
+      <path d="M636 370H737" stroke="#83c167" stroke-width="3"/>
+      <path d="M752 370l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="855" y="378" fill="#83c167">允许</text>
+    <text x="145" y="441" class="code" fill="#aebdcc">demo</text>
+    <text x="460" y="441" class="code">delete  pods</text>
+    <g fill="#ff9966">
+      <circle cx="636" cy="433" r="5.5"/>
+      <path d="M636 433H737" stroke="#ff9966" stroke-width="3"/>
+      <path d="M752 433l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="855" y="441" fill="#ff9966">未授予</text>
+    <text x="145" y="504" class="code" fill="#aebdcc">demo</text>
+    <text x="460" y="504" class="code">get  pods/log</text>
+    <g fill="#ff9966">
+      <circle cx="636" cy="496" r="5.5"/>
+      <path d="M636 496H737" stroke="#ff9966" stroke-width="3"/>
+      <path d="M752 496l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="855" y="504" fill="#ff9966">未授予</text>
+    <text x="145" y="567" class="code" fill="#ff9966">default</text>
+    <text x="460" y="567" class="code">list  pods</text>
+    <g fill="#ff9966">
+      <circle cx="636" cy="559" r="5.5"/>
+      <path d="M636 559H737" stroke="#ff9966" stroke-width="3"/>
+      <path d="M752 559l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="855" y="567" fill="#ff9966">未授予</text>
+  </g>
+</svg>

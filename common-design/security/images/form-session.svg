@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 970" width="1000" height="970" role="img" aria-labelledby="title desc">
+  <title id="title">表单认证中的 Session 和 Cookie</title>
+  <desc id="desc">用户登录后，服务端创建 Session，浏览器通过 Set-Cookie 保存会话 ID。后续请求中，浏览器通过 Cookie 发回会话 ID，服务端据此查找用户。退出时，服务端作废 Session 并通知浏览器删除 Cookie。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <g id="request" fill="currentColor">
+      <circle cx="155" r="6"/>
+      <path d="M155 0H827" stroke="currentColor" stroke-width="3"/>
+      <path d="M849 0L825 -9L830 0L825 9Z"/>
+    </g>
+    <use id="response" href="#request" transform="translate(1000 0) scale(-1 1)"/>
+    <path id="divider" d="M44 0H400M600 0H956" stroke="#43505e" stroke-width="1.5"/>
+    <path id="lane" d="M0 140V178M0 238V295M0 447V517M0 569V621M0 728V798M0 846V897"
+          stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+      .id { fill:#ffff74 }
+    </style>
+  </defs>
+  <rect width="1000" height="970" rx="16" fill="#070b11"/>
+  <rect width="1000" height="970" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g fill="none" stroke="#e6edf6" stroke-width="3" stroke-linejoin="round">
+      <rect x="118" y="25" width="74" height="46" rx="4"/>
+      <path d="M118 38H192M144 81H166M155 71V81"/>
+      <path d="M126 32h4m5 0h4" stroke="#58c4dd"/>
+      <rect x="812" y="24" width="66" height="24" rx="4"/>
+      <rect x="812" y="56" width="66" height="24" rx="4"/>
+      <path d="M822 36h7m-7 32h7" stroke="#83c167" stroke-width="5"/>
+    </g>
+    <text x="155" y="121" class="major">浏览器</text>
+    <text x="845" y="121" class="major">服务端</text>
+    <use href="#lane" x="155"/>
+    <use href="#lane" x="845"/>
+
+    <text x="500" y="65" class="major">表单登录</text>
+    <text x="500" y="113" class="code" fill="#aebdcc">POST /login</text>
+    <text x="500" y="157" fill="#ffff74">提交用户名和密码</text>
+    <use href="#request" y="177" color="#ffff74"/>
+    <text x="845" y="219">验证通过，创建会话</text>
+    <text x="500" y="269" class="code" fill="#58c4dd">Set-Cookie: session_id=<tspan class="id">a7f9…</tspan>; Path=/</text>
+    <use href="#response" y="290" color="#58c4dd"/>
+    <text x="155" y="334" fill="#58c4dd">保存 Cookie</text>
+    <text x="845" y="334" fill="#83c167">保存 Session</text>
+    <text x="155" y="370" class="code">session_id=<tspan class="id">a7f9…</tspan></text>
+    <text x="845" y="370"><tspan class="code id">a7f9…</tspan> → 用户 ID</text>
+
+    <use href="#divider" y="414"/>
+    <text x="500" y="424" class="major">后续请求</text>
+    <text x="500" y="461" class="code" fill="#aebdcc">GET /profile</text>
+    <text x="500" y="498" class="code" fill="#cba6f7">Cookie: session_id=<tspan class="id">a7f9…</tspan></text>
+    <use href="#request" y="517" color="#cba6f7"/>
+    <text x="155" y="555">自动携带 Cookie</text>
+    <text x="845" y="555">按会话 ID 查找 Session</text>
+    <text x="500" y="601" fill="#83c167">200 OK · 返回用户信息</text>
+    <use href="#response" y="621" color="#83c167"/>
+
+    <use href="#divider" y="693"/>
+    <text x="500" y="703" class="major">退出登录</text>
+    <text x="500" y="741" class="code" fill="#aebdcc">POST /logout</text>
+    <text x="500" y="778" class="code" fill="#cba6f7">Cookie: session_id=<tspan class="id">a7f9…</tspan></text>
+    <use href="#request" y="798" color="#cba6f7"/>
+    <text x="845" y="835" fill="#ff9966">作废 Session</text>
+    <text x="500" y="877" class="code" fill="#58c4dd">Set-Cookie: session_id=; Path=/; <tspan fill="#ff9966">Max-Age=0</tspan></text>
+    <use href="#response" y="897" color="#58c4dd"/>
+    <text x="155" y="938" fill="#ff9966">删除 Cookie</text>
+  </g>
+</svg>

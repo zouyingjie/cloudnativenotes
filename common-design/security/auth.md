@@ -1,163 +1,222 @@
 # 身份认证
 
-本篇我们对常用的身份认证协议做简要的梳理，包括主流的 HTTP 相关认证协议以及证书密钥对、新兴的 WebAuthn 认证。
+在[方案概览](./roadmap.md)中，我们介绍了身份认证和授权的关系。本篇我们先来看下网站如何验证用户的身份，以及服务之间如何验证彼此的身份。
 
 ## HTTP 协议认证
 
-[RFC 7235](https://datatracker.ietf.org/doc/html/rfc7235) 中定义了 HTTP 协议的认证框架，要求在支持 HTTP 协议的服务器，如果访问服务的身份验证失败，需要返回 401 Unauthorized 或 407 Proxy Authentication Required 状态码，并告知客户端应该采用何种方案提供凭证信息，收到响应后客户端按要求加入认证凭据信息后才能继续访问。
+[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-11) 定义了 HTTP 协议的认证框架。我们访问一个需要认证的资源时，如果没有提供凭据或者凭据无效，服务端可以返回 `401 Unauthorized`，通过 `WWW-Authenticate` 响应头告知客户端支持的认证方案。客户端选择相应的方案，将凭据放到 `Authorization` 请求头中，重新发起请求。
 
-```code
-# 响应头
-WWW-Authenticate: <认证方案> realm=<保护区域的描述信息>
-Proxy-Authenticate: <认证方案> realm=<保护区域的描述信息>
+如果是代理服务器要求客户端进行认证，则返回 `407 Proxy Authentication Required`，对应的响应头和请求头分别为 `Proxy-Authenticate` 和 `Proxy-Authorization`。
 
-# 请求头
-Authorization: <认证方案> <凭证内容>
-Proxy-Authorization: <认证方案> <凭证内容>
-```
-整个认证流程如下：
+以客户端通过代理服务器访问资源为例，两种认证流程如下：
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/http-auth-01.png =450x600) ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/http-auth-02.png =450x600)
+![HTTP 源服务器认证（401）与代理服务器认证（407）流程](./images/http-auth.svg)
 
-在上述认证框架的基础上，HTTP 提出了不同的认证方式。
+### Basic 认证
 
-### HTTP Basic & 摘要认证
+[RFC 7617](https://www.rfc-editor.org/rfc/rfc7617.html) 定义了 Basic 认证。假设我们访问的资源需要使用 Basic 认证，服务端返回的响应如下：
 
-[RFC 2617](https://datatracker.ietf.org/doc/html/rfc2617) 提出了 Basic 和 Digest Access（摘要认证）两种方式，我们先来看下 Basic，其认证流程如下：
-
-- 将用户名密码用冒号间隔做拼接，格式为 ``username:password``。
-- 对拼接后的字符串进行 Base64 编码，比如 ``Base64(admin:12345)`` 得到 ``YWRtaW46MTIzNDU=``。
-- 将编码后的字符串添加 ``Basic`` 标识后放到 HTTP 头 [Authorization](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Authorization) 中，最终结果为 ``Authorization: Basic YWRtaW46MTIzNDU=``，然后向服务端请求。
-- 如果认证通过，则返回 200 响应码。否则按照上述框架要求的，响应 401 并且返回响应头 ``WWW-Authenticate: Basic realm="Dev", charset="UTF-8"``。
-
-可以看到 Basic 认证对密码只是做了编码，并没有加密处理，因此使用 Basic 认证时必须结合 TLS 加密传输一起使用。Basic 更多用于系统内部之间一些组件的访问，在实际生产系统中很少使用。
-
-[RFC2069](https://datatracker.ietf.org/doc/html/rfc2069) 提出了 Digest Access 摘要认证，后续由 [RFC 2617](https://datatracker.ietf.org/doc/html/rfc2617) 做了一系列的增强，算是对 Basic 的改进，其认证流程如下：
-
-
-- 认证失败，服务端返回 401 以及 ``WWW-Authenticate`` 头如下。
-```sh
-WWW-Authenticate: Digest realm="testrealm@host.com",
-                        qop="auth,auth-int",
-                        nonce="dcd98b7102dd2f0e8b11d0f600bfb0c093",
-                        opaque="5ccc069c403ebaf9f0171e9517f40e41"
+```http
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Basic realm="Dev", charset="UTF-8"
 ```
 
-如果没有特殊要求，其计算的流程如下：
+其中，`realm` 用来标识受保护的区域。客户端将用户名和密码用冒号拼接起来，然后进行 Base64 编码。比如用户名为 `admin`，密码为 `12345`，对 `admin:12345` 进行 Base64 编码后得到 `YWRtaW46MTIzNDU=`，最终发送的请求头如下：
 
-```
-HA1 = MD5(username:realm:password)
-HA2 = MD5(method:digestURI)
-response = MD5(HA1:nonce:HA2)
+```http
+Authorization: Basic YWRtaW46MTIzNDU=
 ```
 
-其中，nonce 是服务端返回的盐值，method 是请求方法，digestURI 为请求 URI。[RFC 2617](https://datatracker.ietf.org/doc/html/rfc2617) 提出了
-qop(quality of protection，保护质量) 对计算方式提出了更复杂的要求，改进后的计算流程如下：
+可以看到，Basic 认证只对用户名和密码做了编码，拿到请求头就可以还原出用户名和密码，因此需要结合 HTTPS 使用。
 
-- 客户端生成自己的盐值，然后做哈希操作 ``HA1 = MD5(MD5(username:realm:password):nonce:cnonce)``。
-  
-- 如果 qop 包含了 ``auth-init``，则 ``HA2 = MD5(method:digestURI:MD5(entityBody))``，entityBody 代表整个请求体。
-  
-- 最后``response = MD5(HA1:nonce:nonceCount:cnonce:qop:HA2)``。计算完成后客户端将值加入到 ``Authorization`` 请求头中，示例如下：
+### Digest 认证
 
-```sh
-GET /dir/index.html HTTP/1.0
-Host: localhost
-Authorization: Digest username="Mufasa",
-                     realm="testrealm@host.com",
-                     nonce="dcd98b7102dd2f0e8b11d0f600bfb0c093",
-                     uri="/dir/index.html",
-                     qop=auth,
-                     nc=00000001,
-                     cnonce="0a4f113b",
-                     response="6629fae49393a05397450978507c4ef1",
-                     opaque="5ccc069c403ebaf9f0171e9517f40e41"
+[Digest（摘要认证）](https://www.rfc-editor.org/rfc/rfc7616.html) 同样使用用户名和密码进行认证。服务端在 `401` 响应中返回一个随机数（`nonce`），并指定计算摘要的算法。
+
+```http
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Digest realm="Dev", nonce="<nonce>", algorithm=SHA-256, qop="auth"
 ```
-  
-可以看到摘要认证通过盐值、MD5 哈希的方式对用户名密码传输做了一定程度的加密，但其实最终加密后的强度还是取决于密码的强度，如果密码强度较弱其依然有泄露的风险，另外这里也没有办法避免中间人攻击。
 
-#### Bearer（OAuth 2.0）认证
+客户端根据用户名、密码、`nonce`、请求方法和请求路径等信息计算摘要，将结果放到 `Authorization` 请求头中重新发起请求。服务端按相同的规则计算摘要，再与客户端提交的结果进行比较。
 
-[RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750) 描述了基于 OAuth 2.0 的认证授权方式，它要求使用 ``Bearer Token（承载令牌）`` 的方式进行认证。
+这样就避免了在请求头中直接传递密码。不过摘要认证并没有加密请求内容，弱密码仍然可能被离线猜解，因此还需要使用 HTTPS。
 
-客户端在获取令牌成功后，需要将令牌放到 ``Authorization`` 请求头中，格式如下：
+### Bearer 认证
 
-```
+我们在调用 API 时，经常会在请求头中携带一个访问令牌（Access Token）。[RFC 6750](https://www.rfc-editor.org/rfc/rfc6750.html) 定义了在 OAuth 2.0 中使用 Bearer Token 访问受保护资源的方式，常见的请求格式如下：
+
+```http
+GET /profile HTTP/1.1
+Host: api.example.com
 Authorization: Bearer <token>
 ```
 
-OAuth 2.0 协议当初主要是为了对第三方授权而实现的，其同时设计身份认证和授权，这个我们后面在详细介绍。
+服务端校验访问令牌后，还需要检查令牌的权限范围（`scope`）是否允许访问相应的资源。令牌过期时，服务端返回 `401 Unauthorized`，令牌有效但权限不足时，则返回 `403 Forbidden`。
 
+Bearer Token 的特点是持有者拿到令牌就可以在授权范围内访问资源，因此除了使用 HTTPS 传输外，还要避免将令牌写入 URL 和访问日志。
 
 ## Form 认证
 
-因为身份认证通常是应用系统的业务逻辑的一部分，虽然 HTTP 协议提供了基本的认证框架，但在大多数情况下，我们需要自行实现认证流程。最常见的方式就是通过 HTML 表单提交用户名和密码，然后服务端验证成功后返回一个凭据给客户端，客户端在后续的请求中将凭据放到 HTTP 请求头中。这在万维网中被称为 Web 认证，因为最常见的方式就是通过表单登录，也叫做表单认证（Form-based Authentication）。
+虽然 HTTP 协议提供了基本的认证框架，但大多数网站都有自己的登录页面。我们通过 HTML 表单提交用户名和密码，由应用程序完成身份验证，这种方式也叫做表单认证（Form-based Authentication）。
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/form-login.png =400x400)
+<img src="./images/form-login.png" alt="GitHub 登录表单" width="472" />
 
-表单认证并没有一个标准的规范规范，因此通常由产品和工程师根据业务需求自行设计实现，在设计方案时可以参考 [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) 中的建议。
+以常见的 Session 和 Cookie 为例，浏览器和服务端的交互流程如下：
 
-## Web WebAuthn 认证
+![表单登录、后续请求和退出登录时 Session 与 Cookie 的交互流程](./images/form-session.svg)
 
+用户登录成功后，服务端创建一个会话（Session），保存当前用户的 ID 等信息，并通过 `Set-Cookie` 响应头将会话 ID 返回给浏览器。
 
-## 证书密钥对
+```http
+Set-Cookie: session_id=<session-id>; Path=/; Secure; HttpOnly; SameSite=Lax
+```
 
-上述认证方式都是基于用户名密码或者用户生物特征等方式进行认证的，这在ToC（面向消费者）场景下是比较常见的方式，但在其他场景下，比如系统内部的服务间通信、API 调用，机构和机构之前的通信，则需要其他的解决方案。最常用的就是数字证书和密钥对认证。
+后续访问该网站时，浏览器会在符合条件的请求中自动携带这个 Cookie。
 
-通过非对称加密的方式，我们可以生成公钥和私钥，我们将私钥安全保存，然后将公钥分发出去。通过私钥加密的数据只有使用公钥才能解密，这样同时解决了身份认证和数据加密的问题。但这种方式无法避免中间人攻击，因此通常需要结合**数字证书**来使用。
+```http
+Cookie: session_id=<session-id>
+```
 
-我们需要一个权威证书机构（CA，Certificate Authority）来颁发证书，证书中包含了公钥和一些其他信息，比如证书的有效期、颁发者等。通信双方在拿到证书后，可以向 CA 机构验证证书的合法性，验证通过后就可以使用公钥进行加密通信，从而保证通信的安全性。
+服务端根据会话 ID 查找对应的 Session，就可以确定当前登录的用户。
 
-目前网站和应用系统中使用的 HTTPS 通信以及云原生的下的 mTLS（双向 TLS）认证都是基于证书密钥对的方式。
+用户退出登录时，服务端将 Session 作废，同时通过 `Set-Cookie` 将会话 Cookie 的 `Max-Age` 设置为 `0`，通知浏览器删除它。此后即使浏览器再次提交原来的会话 ID，也无法继续使用这个会话。
 
-传统网站的 HTTPS 单向认证流程如下：
+可以看到，表单解决了用户登录时提交凭据的问题，Session 和 Cookie 则用来维持登录状态。具体实现可以参考 [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)。
 
-1. 我们在浏览器访问网站，发起 HTTPS 请求。
-2. 服务端收到请求后，返回自己的证书给浏览器。
-3. 浏览器验证证书的合法性，如果合法则继续请求，否则返回错误。
-4. 浏览器使用证书中的公钥加密请求数据，并发送给服务端。
+## WebAuthn 认证
 
-可以看到这里主要是浏览器客户端去验证服务端的证书是否合法，也就是验证我们访问的网站是否是真实合法的。而在 mTLS 双向认证中，除了客户端验证服务端的证书外，服务端也会验证客户端的证书是否合法，流程如下：
+[WebAuthn（Web Authentication）](https://developer.mozilla.org/zh-CN/docs/Web/API/Web_Authentication_API) 是一套基于公钥密码学的 Web 身份认证标准。我们在网站上使用通行密钥（Passkey）登录时，手机或电脑可以通过指纹、面容或 PIN 码在本地验证用户身份，服务端则使用注册时保存的公钥验证签名。整个过程中，私钥和生物特征数据都不会发送给网站。
 
-1. 客户端请求服务端
-2. 服务端返回其 TLS 证书
-3. 客户端验证服务端证书合法性
-4. 客户端提供其 TLS 证书
-5. 服务端验证客户端证书合法性
-6. 验证成功，双方使用各自的公钥进行加密通信。
+![WebAuthn 注册与登录流程](./images/webauthn.svg)
 
-在云原生环境以及 Zero Trust 安全架构理念的指导下，mTLS 几乎已经成为服务间通信的的必备安全认证方式。通常在企业内部，我们可以通过自签名证书的方式来生成 CA 和证书密钥对，下面我们用 OpenSSL 命令工具来演示这个过程：
+以给已有账号添加通行密钥为例，注册流程如下：
 
-- 生成 CA 私钥和证书
+1. 服务端生成一个随机的一次性挑战值（`challenge`），连同账号标识、依赖方标识（RP ID）等参数返回给网页。
+2. 网页调用 `navigator.credentials.create({ publicKey })`，浏览器检查当前网站是否有权使用该 RP ID。用户确认后，设备内置的认证器（Authenticator）或外接的 USB 安全密钥生成一对公私钥。
+3. 网页将注册结果发送给服务端。服务端校验挑战值、网页来源（`origin`）和 RP ID 的哈希值等信息，验证通过后，将凭据 ID 和公钥与当前账号关联保存。
+
+使用通行密钥登录的流程如下：
+
+1. 服务端生成新的挑战值，网页获取登录参数后调用 `navigator.credentials.get({ publicKey })`。
+2. 用户选择通行密钥并完成本地验证，认证器使用对应的私钥签名。网页将凭据 ID、签名和参与签名的数据发送给服务端。
+3. 服务端根据凭据 ID 查找账号和公钥，校验挑战值、网页来源、RP ID 的哈希值和用户验证标志，并使用公钥验签。验证通过后，服务端为用户建立会话。
+
+根据 [WebAuthn 规范](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion)，登录时认证器会将以下两部分数据按字节拼接后签名：
+
+```text
+authenticatorData || SHA-256(clientDataJSON)
+```
+
+其中，`authenticatorData` 包含 RP ID 的哈希值、用户在场（UP）和用户验证（UV）等标志，`clientDataJSON` 包含操作类型、挑战值和网页来源。
+
+每次登录的挑战值都不同，服务端校验并作废挑战值后，之前的签名就无法重放。浏览器还会限制凭据的使用范围，比如 `https://login.example.com` 可以使用 `example.com` 作为 RP ID，仿冒网站 `https://example.net` 则无法使用该 RP ID 下的凭据。
+
+## 证书与密钥对认证
+
+前面我们主要讨论了用户如何向网站证明自己的身份。我们在浏览器中访问一个网站时，浏览器也需要验证网站的身份。比如我们访问 `https://api.example.com`，浏览器需要确认与它建立连接的服务端确实有权使用 `api.example.com` 这个域名。
+
+### 数字签名与数字证书
+
+在 WebAuthn 认证中，网站在用户注册时就保存了公钥，后续登录时可以直接用这个公钥验证签名。而浏览器第一次访问一个网站时，通常并没有保存这个网站的公钥。如果直接使用对方发来的公钥验证签名，即使验证通过，也只能说明对方持有对应的私钥。
+
+为了解决公钥和网站身份的关联问题，我们引入了**数字证书**。网站向证书颁发机构（CA，Certificate Authority）申请证书，CA 验证域名的控制权后，将域名、公钥、有效期等信息写入证书，并使用自己的私钥对这些信息进行签名。
+
+浏览器和操作系统中预置了一组受信任的根证书。浏览器拿到网站证书和中间证书后，就可以沿着证书链逐级验证签名，直到受信任的根证书。除此之外，浏览器还要检查证书的有效期、用途以及证书中声明的[域名](https://www.rfc-editor.org/rfc/rfc9525.html)是否与访问的域名匹配。
+
+### HTTPS 单向认证
+
+以 [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html#section-2) 中使用证书认证和 ECDHE 密钥协商的完整握手为例，我们简化一下整个过程：
+
+![HTTPS 单向认证流程](./images/https.svg)
+
+1. 浏览器与服务端协商 TLS 版本、加密套件等参数，并交换各自的临时公钥。双方分别用自己的临时私钥和对方的临时公钥计算出相同的共享秘密，再派生出握手密钥。
+2. 服务端发送证书链，并使用证书对应的私钥对包含本次握手消息摘要的数据进行签名，将签名放到 `CertificateVerify` 消息中。
+3. 浏览器验证证书链和域名，再使用网站证书中的公钥验证签名，确认当前服务端持有对应的私钥。
+4. 双方通过 `Finished` 消息校验握手过程的完整性。握手完成后，双方使用派生出的对称密钥加密传输 HTTP 请求和响应。
+
+可以看到，浏览器通过验证证书链和域名确认网站的公钥，再通过验证服务端的握手签名确认对方持有对应的私钥。
+
+### mTLS 双向认证
+
+上述流程中，只有浏览器验证了服务端的身份。在服务间通信时，如果服务端也需要验证客户端的身份，就可以使用 mTLS（Mutual TLS）进行双向认证。
+
+![mTLS 双向认证流程](./images/mtls.svg)
+
+与单向认证相比，服务端在握手过程中多发送了一条 `CertificateRequest` 消息，要求客户端提供证书。客户端验证完服务端的身份后，也会发送自己的证书链，并使用私钥对握手相关数据进行签名。服务端验证证书链和签名后，就可以从证书中获取客户端的身份。
+
+::: details 使用 OpenSSL 在本地验证 mTLS 双向认证
+
+下面我们使用 OpenSSL 3.0 及以上版本在本地模拟这个过程。服务端使用 `localhost` 作为域名，客户端证书的通用名称（CN）为 `demo-client`。以下命令在同一个空目录中执行。
+
+先生成 CA 私钥和自签名根证书：
 
 ```bash
 openssl genrsa -out ca.key 2048
-openssl req -x509 -new -nodes -key ca.key -sha256 -days 365 -out ca.crt
+openssl req -new -x509 -key ca.key -out ca.crt -days 365 -sha256 \
+  -subj "/CN=Demo CA" \
+  -addext "basicConstraints=critical,CA:TRUE" \
+  -addext "keyUsage=critical,keyCertSign,cRLSign"
 ```
 
-- 生成服务端私钥和证书签名请求（CSR）
+生成服务端私钥和证书签名请求（CSR），然后使用上面的 CA 签发服务端证书：
 
 ```bash
 openssl genrsa -out server.key 2048
-openssl req -new -key server.key -out server.csr
+openssl req -new -key server.key -out server.csr -subj "/CN=localhost"
+
+cat > server.ext <<'EOF'
+basicConstraints=CA:FALSE
+keyUsage=critical,digitalSignature
+extendedKeyUsage=serverAuth
+subjectAltName=DNS:localhost
+EOF
+
+openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
+  -extfile server.ext -out server.crt -days 30 -sha256
 ```
 
-- 生成服务端证书
+其中，`extendedKeyUsage` 指定证书用于服务端认证，`subjectAltName`（SAN）指定客户端访问时需要校验的域名。
 
-```bash
-openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out server.crt -days 365 -sha256
-```
-
-- 生成客户端私钥和证书签名请求（CSR）
+同样的方式生成客户端证书，将证书用途设置为 `clientAuth`：
 
 ```bash
 openssl genrsa -out client.key 2048
-openssl req -new -key client.key -out client.csr
+openssl req -new -key client.key -out client.csr -subj "/CN=demo-client"
+
+cat > client.ext <<'EOF'
+basicConstraints=CA:FALSE
+keyUsage=critical,digitalSignature
+extendedKeyUsage=clientAuth
+EOF
+
+openssl x509 -req -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
+  -extfile client.ext -out client.crt -days 30 -sha256
 ```
-- 生成客户端证书
+
+接下来启动一个 HTTPS 服务，监听本机的 8443 端口。这里 [`-Verify`](https://docs.openssl.org/3.0/man1/openssl-s_server/) 中的 V 是大写的，表示要求客户端必须提供证书，`-verify_return_error` 表示证书验证失败时终止握手。
 
 ```bash
-openssl x509 -req -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt -days 365 -sha256
+openssl s_server -accept 127.0.0.1:8443 -www -tls1_3 \
+  -cert server.crt -key server.key -CAfile ca.crt \
+  -Verify 1 -verify_return_error
 ```
 
+另开一个终端，进入相同目录，使用客户端证书访问该服务：
 
+```bash
+printf 'GET / HTTP/1.0\r\n\r\n' | openssl s_client -quiet \
+  -connect 127.0.0.1:8443 -servername localhost -verify_hostname localhost \
+  -CAfile ca.crt -verify_return_error -cert client.crt -key client.key
+```
+
+可以看到客户端收到了 `HTTP/1.0 200 ok` 响应，服务端也打印出了客户端证书中的 `CN=demo-client`。我们再分别修改上面的客户端命令，看看双方的验证过程：
+
+- 去掉 `-cert client.crt -key client.key`，客户端仍然可以验证服务端证书，但服务端会因为客户端没有提供证书而终止握手，客户端提示 `certificate required`。
+- 保留客户端证书，将 `-verify_hostname localhost` 改为 `-verify_hostname wrong.example`，客户端发现证书中的域名与期望的域名不匹配，提示 `hostname mismatch`。
+
+这里为了演示方便，在本机完成了证书的签发和使用。实际部署时，两个服务只需要各自的证书、私钥以及用于验证对方的 CA 证书，CA 私钥由签发证书的一方保管。
+
+:::
+
+同一个 CA 可以给多个服务签发证书。即使证书验证通过，服务端仍然需要判断调用方是否有权限访问相应的资源，这就涉及下一篇要介绍的[授权管理](./permission.md)。

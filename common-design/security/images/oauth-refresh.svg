@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 725" width="1000" height="725" role="img" aria-labelledby="title desc">
+  <title id="title">刷新访问令牌</title>
+  <desc id="desc">照片服务返回 401，打印网站向授权服务提交刷新令牌，取得新的访问令牌后重新请求照片。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+    </style>
+  </defs>
+  <rect width="1000" height="725" rx="16" fill="#070b11"/>
+  <rect width="1000" height="725" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g transform="translate(112 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <path d="M-22 -7V-29H22V-7M-21 17H-34V-7H34V17H21M-21 6H21V30H-21Z"/><path d="M-12 14H12M-12 22H4M21 0H25" stroke="#58c4dd"/>
+    </g>
+    <text x="112" y="123" class="major">打印网站</text>
+    <g transform="translate(500 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-26" y="-4" width="52" height="35" rx="5"/><path d="M-16 -4V-13a16 16 0 0 1 32 0V-4"/><circle cy="10" r="4" stroke="#cba6f7"/><path d="M0 14v8" stroke="#cba6f7"/>
+    </g>
+    <text x="500" y="123" class="major">授权服务</text>
+    <g transform="translate(888 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-33" y="-25" width="66" height="53" rx="4"/><circle cx="14" cy="-10" r="6" stroke="#ffff74"/><path d="M-25 17l17-21 12 15 7-7 14 13Z" stroke="#83c167"/>
+    </g>
+    <text x="888" y="123" class="major">照片服务</text>
+    <path d="M112 151V286M112 546V683M888 151V286M888 546V683" fill="none" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <path d="M112 349V493M500 349V493" fill="none" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <text x="500" y="183" fill="#58c4dd">携带 access_token 请求照片</text>
+    <g fill="#58c4dd">
+      <circle cx="112" cy="200" r="5.5"/>
+      <path d="M112 200H873" stroke="#58c4dd" stroke-width="3"/>
+      <path d="M888 200l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="500" y="260" fill="#ff9966">401 Unauthorized · 访问令牌已过期</text>
+    <g fill="#ff9966">
+      <circle cx="888" cy="277" r="5.5"/>
+      <path d="M888 277H127" stroke="#ff9966" stroke-width="3"/>
+      <path d="M112 277l22 -9 -5 9 5 9Z"/>
+    </g>
+    <path d="M44 323H410M590 323H956" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="333" class="major">刷新令牌</text>
+    <text x="306" y="388" fill="#cba6f7">提交 refresh_token</text>
+    <g fill="#cba6f7">
+      <circle cx="112" cy="405" r="5.5"/>
+      <path d="M112 405H485" stroke="#cba6f7" stroke-width="3"/>
+      <path d="M500 405l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="306" y="466" fill="#83c167">返回新的 access_token</text>
+    <g fill="#83c167">
+      <circle cx="500" cy="483" r="5.5"/>
+      <path d="M500 483H127" stroke="#83c167" stroke-width="3"/>
+      <path d="M112 483l22 -9 -5 9 5 9Z"/>
+    </g>
+    <text x="750" y="403" class="code" fill="#aebdcc">POST /token</text>
+    <text x="750" y="457">校验客户端和刷新令牌</text>
+    <path d="M44 532H410M590 532H956" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="542" class="major">重新请求</text>
+    <text x="500" y="587" fill="#83c167">携带新的 access_token 请求照片</text>
+    <g fill="#83c167">
+      <circle cx="112" cy="604" r="5.5"/>
+      <path d="M112 604H873" stroke="#83c167" stroke-width="3"/>
+      <path d="M888 604l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="500" y="658" fill="#58c4dd">200 OK · 返回照片</text>
+    <g fill="#58c4dd">
+      <circle cx="888" cy="675" r="5.5"/>
+      <path d="M888 675H127" stroke="#58c4dd" stroke-width="3"/>
+      <path d="M112 675l22 -9 -5 9 5 9Z"/>
+    </g>
+  </g>
+</svg>

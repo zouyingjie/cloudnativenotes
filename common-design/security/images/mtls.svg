@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" width="1000" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">mTLS 双向认证</title>
+  <desc id="desc">客户端和服务端相互验证证书链和握手签名，再使用对称密钥保护应用数据。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <g id="key" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="-15" r="12"/><path d="M-3 0H27V9M16 0V7"/>
+    </g>
+    <g id="arrow">
+      <circle cx="170" r="6"/>
+      <path d="M170 0H811" stroke="currentColor" stroke-width="3"/>
+      <path d="M834 0L810 -9L815 0L810 9Z"/>
+    </g>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:22px Menlo,monospace }
+    </style>
+  </defs>
+  <rect width="1000" height="900" rx="16" fill="#070b11"/>
+  <rect width="1000" height="900" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g fill="none" stroke="#e6edf6" stroke-width="3" stroke-linejoin="round">
+      <g transform="translate(-660 0)">
+        <rect x="797" y="24" width="66" height="24" rx="4"/>
+        <rect x="797" y="56" width="66" height="24" rx="4"/>
+        <path d="M807 36h7m-7 32h7" stroke="#58c4dd" stroke-width="5"/>
+      </g>
+      <rect x="797" y="24" width="66" height="24" rx="4"/>
+      <rect x="797" y="56" width="66" height="24" rx="4"/>
+      <path d="M807 36h7m-7 32h7" stroke="#83c167" stroke-width="5"/>
+    </g>
+    <text x="500" y="60" fill="#f5f6f9" class="major">mTLS 双向认证</text>
+    <text x="500" y="98" fill="#aebdcc" class="code">TLS 1.3 · ECDHE</text>
+    <text x="170" y="122" fill="#f5f6f9" class="major">客户端</text>
+    <text x="830" y="122" fill="#f5f6f9" class="major">服务端</text>
+    <path d="M170 140V264M170 315V397M170 507V582M170 714V810" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <path d="M830 140V264M830 315V397M830 507V582M830 714V810" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <text x="500" y="159" fill="#ffff74">ClientHello · 客户端临时公钥</text>
+    <use href="#arrow" y="175" transform="translate(0 0)" color="#ffff74" fill="#ffff74"/>
+    <text x="500" y="225" fill="#ffff74">ServerHello · 服务端临时公钥</text>
+    <use href="#arrow" y="241" transform="translate(1000 0) scale(-1 1)" color="#ffff74" fill="#ffff74"/>
+    <text x="170" y="298" fill="#f5f6f9">派生握手密钥</text>
+    <text x="830" y="298" fill="#f5f6f9">派生握手密钥</text>
+    <text x="500" y="344" fill="#cba6f7">CertificateRequest · 请求客户端证书</text>
+    <use href="#arrow" y="360" transform="translate(1000 0) scale(-1 1)" color="#cba6f7" fill="#cba6f7"/>
+    <text x="500" y="399" fill="#58c4dd">Certificate · 服务端证书链</text>
+    <use href="#arrow" y="415" transform="translate(1000 0) scale(-1 1)" color="#58c4dd" fill="#58c4dd"/>
+    <text x="170" y="452" fill="#f5f6f9">验证证书链和域名</text>
+    <use href="#key" x="98" y="490" stroke="#58c4dd"/>
+    <text x="195" y="498" fill="#58c4dd">公钥验签</text>
+    <use href="#key" x="758" y="490" stroke="#ff9966"/>
+    <text x="855" y="498" fill="#ff9966">私钥签名</text>
+    <text x="500" y="476" fill="#cba6f7" class="code">CertificateVerify</text>
+    <path d="M665 493H348" stroke="#cba6f7" stroke-width="3"/><path d="M329 493l23 -9 -5 9 5 9Z" fill="#cba6f7"/>
+    <text x="500" y="540" fill="#cba6f7">Finished · 服务端</text>
+    <use href="#arrow" y="556" transform="translate(1000 0) scale(-1 1)" color="#cba6f7" fill="#cba6f7"/>
+    <text x="500" y="604" fill="#58c4dd">Certificate · 客户端证书链</text>
+    <use href="#arrow" y="620" transform="translate(0 0)" color="#58c4dd" fill="#58c4dd"/>
+    <text x="830" y="657" fill="#f5f6f9">验证证书链和身份</text>
+    <use href="#key" x="98" y="695" stroke="#ff9966"/>
+    <text x="195" y="703" fill="#ff9966">私钥签名</text>
+    <use href="#key" x="758" y="695" stroke="#58c4dd"/>
+    <text x="855" y="703" fill="#58c4dd">公钥验签</text>
+    <text x="500" y="681" fill="#cba6f7" class="code">CertificateVerify</text>
+    <path d="M335 698H652" stroke="#cba6f7" stroke-width="3"/><path d="M671 698l-23 -9 5 9 -5 9Z" fill="#cba6f7"/>
+    <text x="500" y="738" fill="#cba6f7">Finished · 客户端</text>
+    <use href="#arrow" y="754" transform="translate(0 0)" color="#cba6f7" fill="#cba6f7"/>
+    <text x="500" y="811" fill="#83c167">使用对称密钥加密传输 HTTP 请求和响应</text>
+    <path d="M186 832H814" stroke="#83c167" stroke-width="3"/><path d="M166 832l23 -9 -5 9 5 9Z M834 832l-23 -9 5 9 -5 9Z" fill="#83c167"/>
+  </g>
+</svg>
