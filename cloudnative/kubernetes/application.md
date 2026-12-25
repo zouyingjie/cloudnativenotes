@@ -6,14 +6,14 @@
 
 为了解决这个问题 Kubernetes 推出了 [Kustomize](https://kustomize.io/) 工具，官方称为 Kubernetes 原生配置管理工具。Kustomize 将我们应用部署所需要的信息分为不变的 base 配置和容易变化 overlay 配置，最终将文件合起来成为一个完整的定义文件。类似于 Docker 镜像分层的概念，最终所有的层次合并起来成为一个完整的应用镜像。
 
-Kustomize 最常见的用途就是根据不同的环境生成不同的部署文件，在基准 base 文件的基础上，定义不同的 Overlay 文件，在通过 Kustomization 文件的定义进行整合。
+Kustomize 最常见的用途就是根据不同的环境生成不同的部署文件，在基准 base 文件的基础上，定义不同的 Overlay 文件，再通过 Kustomization 文件的定义进行整合。
 - base 文件，基准 yaml 文件
 - overlay 文件，针对不同需求设置的 yaml 文件
 - Kustomization.yaml：整合 base 和 overlay 以生成完整的部署配置。
 
 kubectl 命令已经内置了 kustomize 命令，当我们定义好上述文件后，可以通过 kubectl kustomize overlays/dev 查看生成的部署内容，通过  `kubectl apply -k overlays/dev`直接执行部署。
 
-下面是一个简单的示例，我们部署一个应用，在测试环境部署一个 1 个副本并且使用 test 镜像，在生产环境部署 5 个副本并使用最新的镜像。正常情况下我们需要定义两个完整的 yaml 文件分别去生产和测试环境部署，如果使用 Kustomize 可以想下面这样定义：
+下面是一个简单的示例，我们部署一个应用，在测试环境部署一个 1 个副本并且使用 test 镜像，在生产环境部署 5 个副本并使用最新的镜像。正常情况下我们需要定义两个完整的 yaml 文件分别去生产和测试环境部署，如果使用 Kustomize 可以像下面这样定义：
 
 ```bash
 $ tree app
@@ -141,14 +141,15 @@ spec:
       containers:
       - image: foo/bar:test
         name: app
+```
 
-
+```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-bases:
+resources:
 - ../../base
-patchesStrategicMerge:
-- deployment.yml
+patches:
+- path: deployment.yml
 ```
 
 完成后通过 `kubectl kustomize overlays/dev` 查看
@@ -192,9 +193,9 @@ spec:
 
 可以看到副本是 1，镜像 tag 是 test，此时执行  `kubectl apply -k overlays/dev` 命令就可以直接部署上述配置了。
 
-通过 kustomize 我们可以将部署所需的文件在 base 里面一次写好，后续不同的开发、运维人员如果不用不同的配置，只需要增加 overlay 来打补丁就行了。使用 overlay 打补丁的好处时既不会像 Ansible 那样需要通过字符替换对元文件造成入侵，也不需要学习额外的 DSL 语法。只需要定义好 yaml 通过一条命令就可以将方服务一次性部署好。
+通过 kustomize 我们可以将部署所需的文件在 base 里面一次写好，后续不同的开发、运维人员如果需要不同的配置，只需要增加 overlay 来打补丁就行了。使用 overlay 打补丁的好处是既不会像 Ansible 那样需要通过字符替换对原文件造成入侵，也不需要学习额外的 DSL 语法。只需要定义好 yaml 通过一条命令就可以将服务一次性部署好。
 
-Kustomize 还可以生成 ConfigMap、Secret 等对象，具体细节可以参考 文档，另外通过 https://kustomize.io/tutorial 可以通过上传自己的 yaml 文件然后在线编辑生成 kustomize 文件。
+Kustomize 还可以生成 ConfigMap、Secret 等对象，具体细节可以参考 [文档](https://kubectl.docs.kubernetes.io/references/kustomize/)。
 
 ### 2. Helm
 
@@ -206,7 +207,7 @@ Kustomize 本身可以使我们以相对便捷的方式分离开发和运维工�
 
 Helm 提供格式为 chart 的包管理，通过 Helm 包管理器，我们可以很方便的从应用仓库下载、安装部署、升级、回滚、卸载程序，并且仓库中有完整的依赖管理和版本变更信息
 
-关于具体操作可以参考 [官方文档](https://helm.sh/docs/) 和动物园的书籍  [《Learning Helm》](https://learning.oreilly.com/library/view/learning-helm/9781492083641/)，中文翻译版叫《Helm学习指南：Kubernetes上的应用程序管理》，这里仅做一个入门性质的介绍。
+关于具体操作可以参考 [官方文档](https://helm.sh/docs/) 和动物园的书籍  [《Learning Helm》](https://learning.oreilly.com/library/view/learning-helm/9781492083641/)，中文翻译版叫《Helm学习指南：Kubernetes上的应用程序管理》，这里仅做一个入门性质的介绍。下面的示例输出来自 Helm 3，目前最新的大版本是 [Helm 4](https://helm.sh/docs/overview/)，原有的 Chart 可以继续使用，部分命令行参数有所调整，比如 `--atomic` 改为了 `--rollback-on-failure`。
 
 #### 2.1 应用安装
 
@@ -223,6 +224,8 @@ Hang tight while we grab the latest from your chart repositories...
 ...Successfully got an update from the "bitnami" chart repository
 Update Complete. ⎈Happy Helming!⎈
 ```
+
+需要注意的是，Bitnami 在 2025 年调整了镜像的发布策略，之前的镜像移到了 [bitnamilegacy](https://hub.docker.com/u/bitnamilegacy) 仓库，不再更新。如果安装旧版本的 Chart 时拉取不到镜像，可以检查一下是否是该原因。
 
 2. 安装应用
 
@@ -301,7 +304,7 @@ No resources found in default namespace.
 Helm 有三个主要概念：
 
 - **Chart**：Helm 提出的包封装格式，就是 Ubuntu 中的 dpkg 包一样，用来封装我们的应用，包含所有的依赖信息。比如我们上面安装的 MySQL，就是一个完整的 Chart。
-- **Release**: 相当于版本，Kubernetes 经常针对一个应用部署多个版本，每个版本就是一个 Release。
+- **Release**: Chart 部署到集群后的运行实例。同一个 Chart 可以在集群中安装多次，每次安装都会产生一个新的 Release。
 - **Repository**：应用仓库，用来存储 Chart。
 
 下面简单看下如何编写一个 Chart 
@@ -405,12 +408,10 @@ fullnameOverride: ""
 
 可以看到最终部署的对象是基于 template 和 values 渲染出来的。现在我们需要部署一个 3 节点的 Nginx ，将 values.yaml 中的 replicaCount 改成 3 然后执行部署。
 
-```yaml
-
 ```bash
-$ cd ~/helm-chart/my-app$ kubectl get deployments.apps
+$ cd ~/helm-chart/my-app
 $ helm install nginx-1-16-3 .
-NAME: nginx-1-16-33
+NAME: nginx-1-16-3
 LAST DEPLOYED: Tue Nov 30 22:08:47 2021
 NAMESPACE: default
 STATUS: deployed
@@ -424,9 +425,8 @@ NOTES:
 
 
 
-$ cd ~/helm-chart/my-app$ kubectl get deployments.apps
+$ kubectl get deployments.apps
 NAME                   READY   UP-TO-DATE   AVAILABLE   AGE
-
 nginx-1-16-3-my-app   3/3     3            3           7s
 ```
 
@@ -476,14 +476,14 @@ generated: "2021-11-30T06:46:36.768952982+08:00"
 
 可以看到该库包含了 first-chart 和 my-app 两个 chart，my-app 有两个版本分别是 0.1.0 和 0.2.0，并且包含了各个版本的 url 下载路径。
 
-我们可以使用 [ChartMuseum](https://chartmuseum.com/)、Google 云端存储或者自己搭建静态 web 服务器来实现存储库，如果 Chart 可以公开的话 Github Pages 也是一个非常好的选择。下面以 Github Pages 为例看下如何使用存储库：
+我们可以使用 [ChartMuseum](https://chartmuseum.com/)、Google 云端存储或者自己搭建静态 web 服务器来实现存储库，如果 Chart 可以公开的话 Github Pages 也是一个非常好的选择。另外从 Helm 3.8 开始，也可以通过 `helm push` 将 Chart 推送到支持 [OCI](https://helm.sh/docs/topics/registries/) 的镜像仓库，和容器镜像放在一起管理。下面以 Github Pages 为例看下如何使用存储库：
 
 1. 创建 Github repo 并设置 Pages
 
 首先我们在 Github 创建一个 public 仓库
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/9946f2d8888386e62d8dab342e8cc41f.png)
 
-一个仓库创建完成后设置 Pages，选择 main 分支，表示每次 main 分支更新时都会重新部署 Github Pages 站点，如果有自定义的域名也可以设置域名。这里设置的域名是 https://zouyingjie.cn/naive-charts-repo/。
+一个仓库创建完成后设置 Pages，选择 main 分支，表示每次 main 分支更新时都会重新部署 Github Pages 站点，如果有自定义的域名也可以设置域名。这里设置的域名是 https://zouyingjie.cn/naive-charts-repo/ ，该地址仅用于演示，现在已经下线，实际操作时需要替换为自己的地址。
 
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/9aa32d354e49a1e67bfc09877c6315eb.png)
 
@@ -649,7 +649,7 @@ generated: "2021-11-30T23:02:48.049169158+08:00"
 ```
 
 
-现在将新的包和 index.yaml 文件 push 到仓库中，在执行 helm repo update 更新本地存储，现在在执行安装默认就会安装最新版本的有 3 个副本的  Chart 了。
+现在将新的包和 index.yaml 文件 push 到仓库中，再执行 helm repo update 更新本地存储，现在再执行安装默认就会安装最新版本的有 3 个副本的  Chart 了。
 
 ```bash
 $ helm install naive-nginx  naive-gh-repo/naive-nginx
@@ -834,21 +834,20 @@ spec:
 ```
 
 
-目前 operator 是一种非常流行的 Kubernetes 方式，大量复杂的分布式系统都提供了 Operator，可以参考 [awesome-operators](https://github.com/operator-framework/awesome-operators)。
+目前 operator 是一种非常流行的 Kubernetes 方式，大量复杂的分布式系统都提供了 Operator，可以参考 [OperatorHub](https://operatorhub.io/)。
 
 Operator 目前最大的问题在于编写起来比较麻烦，因为要封装大量的应用，以 etcd 为例，虽然其功能并不算复杂，但光是实现集群的创建删除、扩缩容、滚动更新等功能代码就已经超过了一万行，编写起来还是有一定的门槛。
 
 为了方便开发 Operator，社区也有了不少工具来简化我们的工作，目前最常用的工具是两个：
 
 - **kubebuilder**: kubernetes-sigs 发布的脚手架工具，帮助我们快速搭建 operator 项目。
-- **Operator framework**: Red Hat 发布的 operator 开发工具，目前已经加入了 CNCF landscape。
+- **Operator framework**: Red Hat 发布的 operator 开发工具，目前是 CNCF 的孵化项目。
 
 关于两者的比较，可以参考 [这篇文章](https://tiewei.github.io/posts/kubebuilder-vs-operator-sdk)。这里我们简单看下如何通过 operator-framework 来开发一个 operator。
 
 1. 初始化项目
 
-首先是初始化项目，我们先创建一个monkey-operator 创 项目目录，然后执行 `operator-sdk init`行 命令初始化项目。operator-framework 会将项目所需的基本骨架给创建好。
-·
+首先是初始化项目，我们先创建一个 monkey-operator 项目目录，然后执行 `operator-sdk init` 命令初始化项目。operator-framework 会将项目所需的基本骨架给创建好。
 
 ```bash
 ➜  monkey-operator operator-sdk init --domain example.com --repo github.com/example/monkey-operator
@@ -877,9 +876,7 @@ $ operator-sdk create api
 项目创建完成后就可以创建 CRD 了，执行 `operator-sdk create api` 执行命令指定 group、version以及 kind。这里我们创建一个 MonkeyPod 的 CRD。
 
 ```bash
-➜  monkey-operator operator-sdk create api --group monkey --version v1alpha1  --kind 
-
-MonkeyPod --resource --controller
+➜  monkey-operator operator-sdk create api --group monkey --version v1alpha1  --kind MonkeyPod --resource --controller
 Writing kustomize manifests for you to edit...
 Writing scaffold for you to edit...
 api/v1alpha1/monkeypod_types.go
@@ -964,11 +961,11 @@ go get: added sigs.k8s.io/controller-tools v0.6.1
 └── main.go
 ```
 
-这里最主要的是两个目录：
+上面是早期版本生成的目录结构，新版本中 `controllers` 目录移到了 `internal/controller`，`main.go` 移到了 `cmd/main.go`，开发流程基本一致。这里最主要的是两个目录：
 
-- apis 目录：CRD 对象的定义目录，我们创建的 MonkeyPod 会在这里自动生成对象定义：
+- **api 目录**：CRD 对象的定义目录，我们创建的 MonkeyPod 会在这里自动生成对象定义：
 
-```bash
+```go
 // MonkeyPod is the Schema for the monkeypods API
 type MonkeyPod struct {
   metav1.TypeMeta   `json:",inline"`
@@ -981,7 +978,7 @@ type MonkeyPod struct {
 我们可以根据需要在这里定义好 CRD，然后自动生成 yaml 文件，这样就不用手动编写复杂的 yaml 文件了。这里我将 MonkeyPod 的 Spec 和 Status 替换为 Pod 的对象：
 
 
-```bash
+```go
 import (
   corev1 "k8s.io/api/core/v1"
 
@@ -1015,9 +1012,7 @@ type MonkeyPod struct {
 /home/ubuntu//operator/monkey-operator/bin/controller-gen object:headerFile="hack/boilerplate.go.txt" paths="./..."
 ```
 
-- **controller 目录**：这里写的就是具体的控制逻辑，我们编写 operator 时主要的工作量基本都是编写控制逻辑。这里的逻辑非常简单，每当有 MonkeyPod 创建，我们的 controller 会创建同名的 Pod 并打上 "monkey": "stupid-monkey" 标签:
-
-```bash
+- **controllers 目录**：这里写的就是具体的控制逻辑，我们编写 operator 时主要的工作量基本都是编写控制逻辑。这里的逻辑非常简单，每当有 MonkeyPod 创建，我们的 controller 会创建同名的 Pod 并打上 "monkey": "stupid-monkey" 标签:
 
 ```go
 func (r *MonkeyPodReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
@@ -1026,6 +1021,10 @@ func (r *MonkeyPodReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
   // your logic here
   monkeyPod := &monkeyv1alpha1.MonkeyPod{}
   err := r.Get(ctx, req.NamespacedName, monkeyPod)
+  if err != nil {
+     // 对象已被删除时直接忽略
+     return ctrl.Result{}, client.IgnoreNotFound(err)
+  }
   pod := &corev1.Pod{
      TypeMeta: metav1.TypeMeta{
         Kind:       "Pod",
@@ -1041,17 +1040,16 @@ func (r *MonkeyPodReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
      "monkey": "stupid-monkey",
   }
   pod.Labels = labels
-  createPod, err := CreatePod(pod)
-  fmt.Println(createPod)
-  if err != nil {
+  // Pod 已经存在时不再重复创建，apierrors 对应 k8s.io/apimachinery/pkg/api/errors 包
+  if err := r.Create(ctx, pod); err != nil && !apierrors.IsAlreadyExists(err) {
      return ctrl.Result{}, err
   }
-  return ctrl.Result{}, err
+  return ctrl.Result{}, nil
 }
 ```
 
 
-完成后项目有 `make docker-build 和 make deploy` 命令可以创建镜像以及部署。
+完成后项目有 `make docker-build` 和 `make deploy` 命令可以创建镜像以及部署。
 
 ```bash
 $ kubectl get deployments.apps -n monkey-operator-system
@@ -1097,4 +1095,4 @@ Labels:       monkey=stupid-monkey
 
 以上是 Operator Framework的简单使用，具体操作时还要考虑权限设置等问题，比如我们的例子就需要给 operator 添加 Pod 创建权限，具体操作可以参考 RBAC 部分，这里就不做赘述。
 
-一般来说对于 Operator 的编写更推荐使用 Go 语言编写，可以使用 client-go 库很好的与 Kubernetes 交互。其他语言的话 JavaClient有两个，一个是Jasery，另一个是[Fabric8](https://github.com/fabric8io/kubernetes-client)，后者对 Pod、Deployment 等做了 DSL 定义而且可以用 Builder 模式，写起来也相对方便一些。
+一般来说对于 Operator 的编写更推荐使用 Go 语言编写，可以使用 client-go 库很好的与 Kubernetes 交互。其他语言的话 Java Client 有两个，一个是[官方的 Java Client](https://github.com/kubernetes-client/java)，另一个是 [Fabric8](https://github.com/fabric8io/kubernetes-client)，后者对 Pod、Deployment 等做了 DSL 定义而且可以用 Builder 模式，写起来也相对方便一些。

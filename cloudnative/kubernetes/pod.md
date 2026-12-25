@@ -9,18 +9,18 @@ Kubernetes 之所以使用 Pod 而不是容器为管理单位，主要是为了�
 - 协同执行
 - 协同调度
 
-容器本身是单进程模型，其应用的 PID 为 1，没有管理多个进程的能力。在实际应用中，往往存在着需要紧密协作的进程，比如业务服务和对应日志收集服务，它们必须要运行在同一机器上共享存储、网络等资源，而 Pod 其实就是一组共享了网络、存储、IPC、UTS 以及时间的的容器，它们只有 PID 和文件 namespace 是默认隔离的。
+容器本身是单进程模型，其应用的 PID 为 1，没有管理多个进程的能力。在实际应用中，往往存在着需要紧密协作的进程，比如业务服务和对应日志收集服务，它们必须要运行在同一机器上共享存储、网络等资源，而 Pod 其实就是一组共享了网络、存储、IPC、UTS 以及时间的容器，它们只有 PID 和文件 namespace 是默认隔离的。
 
 与此同时，在跨机器的集群中，这些关系紧密的进程必须被部署到同一台机器上。如果以容器为调度单位，对资源的要求就只能在容器上设置，此时当多个容器需要协同调度时，资源越紧张，容器被调度到不同机器的可能性越大。
 
-如果以 Pod 为原子单位进行调度，对资源的设置可以定义在 Pod 上，此时只需要以 Pod 为单位统一调度即可，不需要在考虑单个容器的情况。
+如果以 Pod 为原子单位进行调度，对资源的设置可以定义在 Pod 上，此时只需要以 Pod 为单位统一调度即可，不需要再考虑单个容器的情况。
 
-具体到机器层面，Pod 是一个逻辑上的概念，本质就是一组容器，Kubernetes 使用 [pause](https://hub.docker.com/r/kubernetes/pause)（一个只有几百 KB 的非常轻量级的镜像）先创建一个基础容器，将网络、存储等资源准备好，然后在创建应用容器，并关联网络和存储。
+具体到机器层面，Pod 是一个逻辑上的概念，本质就是一组容器，Kubernetes 使用 [pause](https://hub.docker.com/r/kubernetes/pause)（一个只有几百 KB 的非常轻量级的镜像）先创建一个基础容器，将网络、存储等资源准备好，然后再创建应用容器，并关联网络和存储。
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/pod.png =450x200)
 
 
-Pod 可以由用户直接创建，也可以通过 Controller 对象创建。实际使用中，一般都是由用户使用 Deployment，Job，StatefulSet 等控制器对象，基于其 PodTemplate 创建。另外也可以由 kubelet 直接创建并管理，这类 Pod 称为 **StaticPod**，像 kube-apiserver、kube-scheduler、kube-controller manager 这些控制组件都是 StaticPod。
+Pod 可以由用户直接创建，也可以通过 Controller 对象创建。实际使用中，一般都是由用户使用 Deployment，Job，StatefulSet 等控制器对象，基于其 PodTemplate 创建。另外也可以由 kubelet 直接创建并管理，这类 Pod 称为 **StaticPod**，像 kube-apiserver、kube-scheduler、kube-controller-manager 这些控制组件都是 StaticPod。
 
 ### 2. Pod 生命周期与状态
 
@@ -85,7 +85,7 @@ Pod的状态是一个 PodStatus 对象，在 Pod 定义中是 status 字段， �
 | ------- | ----------------------------------------------------------------------------------------------------------------- |
 | Pending | 表示 Pod 对象已被创建保存在 etcd 中，但有一个或多个容器还不能被顺利创建。当等待调度或者拉取镜像时一般处在该状态。 |
 | Running | Pod 已经调度到某一节点并且所有容器都已经创建成功，并且至少有一个容器正在运行或者正在启动/重启。                   |
-| Succeed | 所有容器都正常运行并退出，并且不会重启。一般在运行一次性任务时最为常见。                                          |
+| Succeeded | 所有容器都正常运行并退出，并且不会重启。一般在运行一次性任务时最为常见。                                          |
 | Failed  | 所有容器已终止，并且至少有一个以不正常状态退出。此时我们一般需要通过查看 Pod 信息或日志来调试问题。               |
 | Unknown | 异常状态，Pod 状态无法被 kube-apiserver 获取到。一般是 Pod 所在节点与 kube-apiserver 通信出现异常导致的。             |
 
@@ -95,9 +95,9 @@ Pod的状态是一个 PodStatus 对象，在 Pod 定义中是 status 字段， �
 除了 `status.phase` 字段表示 Pod 的当前阶段外，Pod 还有一组 `PodConditions` 对象，对应字段是 `pod.status.conditions` 数组字段，该对象用来描述 Pod 处于某个 phase 的具体原因，主要有下面几个值：
 
 - **PodScheduled**：Pod 已经被调度到指定节点。
-- **PodReadyToStartContainers**：自 1.25 版本引入，在 1.29 版本进入 Beta 阶段。表示 Pod 已经创建且完成了网络配置，可以启动容器。
+- **PodReadyToStartContainers**：自 1.25 版本引入，在 1.37 版本达到稳定。表示 Pod 已经创建且完成了网络配置，可以启动容器。
 - **ContainersReady**：Pod内所有容器全部就绪。
-- **Initialized**：所有的 InitContainer（初始化容器） 已经成功启动。
+- **Initialized**：所有的 InitContainer（初始化容器） 已经成功执行完成。
 - **Ready**：Pod 达到 ready 状态，可以作为 endpoints 给 Service 代理对外提供服务列表。通常到这一步我们的服务就可以被用户访问了。
 
 上述每个 Condition 对象都有下面几个字段：
@@ -105,7 +105,7 @@ Pod的状态是一个 PodStatus 对象，在 Pod 定义中是 status 字段， �
 | 字段               | 描述                                        |
 | ------------------ | ------------------------------------------- |
 | type               | 类型名称， 上述名称之一       |
-| status             | True， False， Unkonwn 指示这个状况是否就绪 |
+| status             | True， False， Unknown 指示这个状况是否就绪 |
 | lastProbeTime      | 最后一个探测状况的时间戳                    |
 | lastTransitionTime | Pod上一次状况变换的时间戳                   |
 | reason             | 状况最后一次变化的原因，Machine-readable    |
@@ -149,7 +149,7 @@ status:
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Waiting    | 等待状态。表示容器仍在执行启动所需的操作，比如拉取镜像、注入数据等。                                                                           |
 | Running    | 运行状态。表示容器正常运行，如果容器配置了 postStart 命令，该命令已经执行并结束了                                                              |
-| Terminated | 终止状态。容器完成任务或者执行失败，如果容器配置了 preStop 命令，必须在该命令执行完成后进行该状态，换句话说，preStop 会阻塞 container 的终止。 |
+| Terminated | 终止状态。容器完成任务或者执行失败，如果容器配置了 preStop 命令，必须在该命令执行完成后进入该状态，换句话说，preStop 会阻塞 container 的终止。 |
 
 下面是一个示例：
 
@@ -188,10 +188,12 @@ Kubernetes 容器可以配置 postStart 和 preStop 命令。这是容器在发�
 - **postStart**：在容器创建后立即执行，即 ENTRYPOINT 执行之后执行，但并不保证顺序，postStart 执行时 ENTRYPOINT 命令可能尚未结束。postStart 会阻塞容器状态变化，在 postStart 执行完成前，容器的状态不会设置为 Running。
 
 - **preStop**：在容器被杀死进入 Terminated 状态前执行，会阻塞容器杀死进程。Kubernetes 仅在 Pod 终止时执行 preStop，在完成时不会调用。
-Hook 的实现方式有两种：
+
+Hook 的实现方式有三种：
 
 - **exec**：执行一段命令。
-- **http**：执行一个请求。
+- **httpGet**：执行一个 HTTP 请求。
+- **sleep**：暂停指定的时长。
 
 ```yaml
 apiVersion: v1
@@ -226,8 +228,8 @@ spec:
 
 - **exec**：容器内运行指定命令，如果返回为 0 说明探测成功。
 - **tcpSocket**：用 TCP 协议对容器的 IP:Port 执行检查，如果能够成功建立连接则说明探测成功。
-- **httpGet**：对容器的 IP:Port 的某个路径执行 HTTP Get 请求，如果响应码大于 200 且小于 400，说明探测成功。
-- **grpc**：在 1.23 版本引入并在 1.27 版本达到稳定态，通过 gPRC 执行远程调用，容器需要实现相应的健康检查协议，如果响应为 `SERVING` 说明探测成功。
+- **httpGet**：对容器的 IP:Port 的某个路径执行 HTTP Get 请求，如果响应码大于等于 200 且小于 400，说明探测成功。
+- **grpc**：在 1.23 版本引入并在 1.27 版本达到稳定态，通过 gRPC 执行远程调用，容器需要实现相应的健康检查协议，如果响应为 `SERVING` 说明探测成功。
 
 ```yaml
 apiVersion: v1
@@ -239,7 +241,7 @@ metadata:
 spec:
   containers:
   - name: goproxy
-    image: k8s.gcr.io/goproxy:0.1
+    image: registry.k8s.io/goproxy:0.1
     ports:
     - containerPort: 8080
     readinessProbe:
@@ -262,13 +264,13 @@ spec:
 
 **什么时候启用 readinessProbe**
 
-就绪探针决定的是容器是否已经启动就绪并可以接收外部的流量，因此如果某个需要接收外部流量的的容器进程启动较慢，可以设置 readinessProbe 来确认容器是否已经就绪。
+就绪探针决定的是容器是否已经启动就绪并可以接收外部的流量，因此如果某个需要接收外部流量的容器进程启动较慢，可以设置 readinessProbe 来确认容器是否已经就绪。
 
-比如对于 Java/Spring 应用，其启动往往较慢，为了实现滚动更新，可以设置通过设置 HTTP GET 形式的就绪探针探活 ``/actuator/health`` 接口来确认容器是否已经就绪，只有检测到就绪后 Kubernetes 才会杀死旧的 Pod，这样可以防止旧的 Pod 被杀掉，新服务还没启动起来导致的服务不可用。
+比如对于 Java/Spring 应用，其启动往往较慢，为了实现滚动更新，可以通过设置 HTTP GET 形式的就绪探针探活 ``/actuator/health`` 接口来确认容器是否已经就绪，只有检测到就绪后 Kubernetes 才会杀死旧的 Pod，这样可以防止旧的 Pod 被杀掉，新服务还没启动起来导致的服务不可用。
 
 **什么时候启用 startupProbe**
 
-针对容器进程启动较慢的情况，可以设置启动指针。避免因为长时间未启动引发 livenessProbe 探测失败导致重启，陷入不断重启的“死循环”中。
+针对容器进程启动较慢的情况，可以设置启动探针。避免因为长时间未启动引发 livenessProbe 探测失败导致重启，陷入不断重启的“死循环”中。
 
 ### 4. Init container
 
@@ -289,7 +291,7 @@ metadata:
 spec:
  initContainers:
  - name: download
-   image: execlb/git
+   image: alpine/git
    command:
    - git
    - clone
@@ -314,11 +316,11 @@ spec:
 
 **注意事项**
 
-1. InitContainer 不支持 lifecycle、livenessProbe、readinessProbe 和 startupProbe， 因为它们必须在 Pod 就绪之前运行完成。
+1. 普通的 InitContainer 不支持 lifecycle、livenessProbe、readinessProbe 和 startupProbe， 因为它们必须在 Pod 就绪之前运行完成。
 2. 只有所有 InitContainer 都执行成功， Pod才能切换到Ready condition；只要任意一个失败就会触发 Pod 的 restartPolicy。
 3. Pod 重新启动时，所有的 InitContainer 会重新执行一遍，因此 InitContainer 的执行结果应该是幂等的。
 4. InitContainer 执行时， Pod 的 condition 会标识 Initialized  为 false, 但是 Phase 是Pending。
-6. 在 Container上设置 livenessProbe 和在Pod上 activeDeadlineSeconds可以避免 init container 死循环失败，activeDeadlineSeconds 将会作用于所有的Init 容器。
+5. 在 Container上设置 livenessProbe 和在Pod上 activeDeadlineSeconds可以避免 init container 死循环失败，activeDeadlineSeconds 将会作用于所有的Init 容器。
 
 **资源计算**
 
@@ -331,7 +333,7 @@ InitContainer 中可以设置对CPU/内存资源的 request/limit ，因此会�
 
 ### 5. Sidecar Container
 
-Sidecar Container 是一种辅助容器，通常用于扩展主容器的能力，比如日志收集、监控、数据处理等，是 Kubernetes 中常见的一种设计模式。K8s 在 1.28 版本引入了原生的 SideCar 容器支持，通过在 InitContainer 中设置 ``restartPolicy: Always`` 将特定 InitContainer 转为 Sidecar container。
+Sidecar Container 是一种辅助容器，通常用于扩展主容器的能力，比如日志收集、监控、数据处理等，是 Kubernetes 中常见的一种设计模式。K8s 在 1.28 版本引入了原生的 SideCar 容器支持，并在 1.33 版本达到稳定，通过在 InitContainer 中设置 ``restartPolicy: Always`` 将特定 InitContainer 转为 Sidecar container。
 
 ```yml
 apiVersion: apps/v1
@@ -373,13 +375,13 @@ spec:
 
 ### 6. Disruption
 
-PDB (Pod disruption budgets) 用来设置 Pod 的最小可用副本数和最大不可用副本数。比如一个Deployment 有 ``.spec.replicas:5`` 表示在任何时间他将有5个副本。如果设置最小可用数为 2，最大不可用数为 1，那么在进行滚动更新时，Kubernetes 至少会保留 2 个可用副本，同时最多只会有 1 个副本不可用。
+PDB (Pod disruption budgets) 用来设置主动驱逐 Pod 时的最小可用副本数或者最大不可用副本数，两者只能设置一个。比如一个 StatefulSet 有 5 个副本，如果设置最小可用数为 4，那么在执行 `kubectl drain` 维护节点时，Kubernetes 至少会保留 4 个可用副本，同时最多只会有 1 个副本被驱逐。需要注意的是，Deployment 等控制器的滚动更新不受 PDB 限制，而是由其自身的更新策略控制。
 
 PDB 主要是为了在计划宕机时保护某些关键服务，防止误操作导致不可用，但无法保证计划外的宕机。
 
 
 ```yaml
-apiVersion: policy/v1beta1
+apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: zk-pdb
@@ -388,7 +390,6 @@ spec:
     matchLabels:
       app: zk
   minAvailable: 4
-  maxUnavailable: 1
 ```
 
 ### 7. Pod 容器命令与参数
@@ -422,7 +423,7 @@ Pod 中定义的 command 和 args 会覆盖掉 Dockerfile 中定义的启动命�
 ### 8. Pod 的启动与终止
 
 
-当创建一个 Pod 创建时，K8s 各个组件启动 Pod 的工作作过程如下：
+当创建一个 Pod 时，K8s 各个组件启动 Pod 的工作过程如下：
 
 1. 创建 Pod：
    1. 如果是外部发起请求创建 Pod，api-server 会执行检查，检查无误后 Pod 会被存储到 etcd。
@@ -431,10 +432,10 @@ Pod 中定义的 command 和 args 会覆盖掉 Dockerfile 中定义的启动命�
 2. Scheduler 调度器发现新的未调度 Pod 后，基于资源需求、节点亲和、污点容忍等规则，计算出其调度节点，然后修改 Pod 的 `.spec.nodeName` 字段为对应的节点名，然后存回 etcd。
    
 3. 对应节点上的 kubelet 检测到有新的 Pod 调度到该节点，执行如下操作：
-   1. 向容器运行时比如 contained 发送请求，创建 infra 容器。
+   1. 向容器运行时比如 containerd 发送请求，创建 infra 容器。
    2. 容器运行时调用 CNI 网络插件初始化 Pod 的网络命名空间。
    3. 如果存在 initContainer，kubelet 会请求运行时按顺序创建 init container。
-   4. kubelet 并发请求 CRI 创建 ``spec.containers`` 下定义的容器。
+   4. kubelet 依次请求 CRI 创建 ``spec.containers`` 下定义的容器。
    
 4. kubelet 监控容器，收集容器数据并上报给 api-server。
    
@@ -448,7 +449,7 @@ Pod 中定义的 command 和 args 会覆盖掉 Dockerfile 中定义的启动命�
 1. 用户/controller 提交删除请求，默认会有 30s 的宽限期。
 2. api-server 根据宽限期计算终止时间，将 Pod 标记为 terminating。
 3. kubelet 监控到 Pod 被标记为 terminating 后，开始终止 Pod 中的容器。
-   1. api-server 从 Service 的 endpoint 中移除 Pod 的 endpoint，从而不在接收请求。
+   1. 与此同时，EndpointSlice 控制器将该 Pod 标记为未就绪，Service 不再向其转发新的请求。
    2. 如果有 preStop hook，此时会开始执行
    3. kubelet 向容器发送 TERM 信号
 4. 如果超过宽限期后，Pod 中的容器还没有终止，kubelet 会向容器发送 KILL 信号强制终止。
@@ -492,7 +493,7 @@ spec:
     - mountPath: /var/www/html       
       name: git
   - name: poll
-    image: axeclbr/git               
+    image: alpine/git               
     volumeMounts:
     - mountPath: /var/lib/data       
       name: git
@@ -522,7 +523,7 @@ Ambassador 大使模式，是一种特殊的 SideCar，用于代理容器对外�
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/sidecar-ambassador-01.png)
 
 图片来自：[Kubernetes Patterns](https://learning.oreilly.com/library/view/kubernetes-patterns/9781492050278/ch17.html)
-下面是一个简单的示例，主容器产生的日志会经由 localhost:8080 的路径发送给 Ambassador 容器，然后经由 Ambassador 发送给不同的存储媒介。
+下面是一个简单的示例，主容器产生的日志会经由 localhost:9009 的路径发送给 Ambassador 容器，然后经由 Ambassador 发送给不同的存储媒介。
 
 ```yaml
 apiVersion: v1
@@ -556,7 +557,7 @@ spec:
 
 图片来自：[Kubernetes Patterns](https://learning.oreilly.com/library/view/kubernetes-patterns/9781492050278/ch16.html)
 
-下面是一个 Adapter 的示例，Adapter用到了一个 `nginx/nginx-prometheus-exporter` 的一个镜像，该适配器会把 Nginx 的 stub staus 页转成 Prometheus 的 metrics，并放了9113端口和默认的 `/mterics` 的访问路径。
+下面是一个 Adapter 的示例，Adapter用到了一个 `nginx/nginx-prometheus-exporter` 的一个镜像，该适配器会把 Nginx 的 stub status 页转成 Prometheus 的 metrics，并开放了 9113 端口和默认的 `/metrics` 的访问路径。
 
 ```yaml
 apiVersion: apps/v1

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="672" height="287" role="img" aria-labelledby="title desc">
+  <title id="title">直接路由、IPIP 和 VXLAN 的报文结构</title>
+  <desc id="desc">从外层 IP 头开始对比。IPIP 在原始 IP 包外增加节点 IP 头。VXLAN 还包含 UDP 头、VXLAN 头和内层以太网头。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:32px; font-weight:600 }
+      .code { font:600 26px Menlo,Consolas,monospace }
+      .note { font-size:25px }
+    </style>
+  </defs>
+  <rect width="960" height="410" rx="16" fill="#070b11"/>
+  <rect width="960" height="410" rx="16" fill="url(#grid)"/>
+  <g fill="#e6edf6">
+    <text x="237" y="54" fill="#aebdcc">从最外层 IP 头开始</text>
+    <text x="783" y="54" class="major" fill="#58c4dd">原始 IP 包</text>
+    <path d="M642 72V345M924 72V345" stroke="#657689" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
+    <text x="103" y="135">直接路由</text>
+    <rect x="642" y="96" width="282" height="60" rx="5" fill="#070b11" stroke="#58c4dd" stroke-width="2.5"/>
+    <path d="M794 96v60" stroke="#58c4dd" stroke-width="2" fill="none"/>
+    <text x="718" y="135" fill="#58c4dd">Pod IP 头</text>
+    <text x="859" y="135" fill="#58c4dd">数据</text>
+    <text x="103" y="229">IPIP</text>
+    <rect x="457" y="190" width="174" height="60" rx="5" fill="#070b11" stroke="#ff9966" stroke-width="2.5"/>
+    <text x="544" y="229" class="note" fill="#ff9966">节点 IP 头</text>
+    <rect x="642" y="190" width="282" height="60" rx="5" fill="#070b11" stroke="#58c4dd" stroke-width="2.5"/>
+    <path d="M794 190v60" stroke="#58c4dd" stroke-width="2" fill="none"/>
+    <text x="718" y="229" fill="#58c4dd">Pod IP 头</text>
+    <text x="859" y="229" fill="#58c4dd">数据</text>
+    <text x="103" y="323">VXLAN</text>
+    <rect x="189" y="284" width="134" height="60" rx="5" fill="#070b11" stroke="#ff9966" stroke-width="2.5"/>
+    <text x="256" y="323" class="note" fill="#ff9966">节点 IP 头</text>
+    <rect x="326" y="284" width="84" height="60" rx="5" fill="#070b11" stroke="#cba6f7" stroke-width="2.5"/>
+    <text x="368" y="323" class="note" fill="#cba6f7">UDP</text>
+    <rect x="413" y="284" width="97" height="60" rx="5" fill="#070b11" stroke="#cba6f7" stroke-width="2.5"/>
+    <text x="461.5" y="323" class="note" fill="#cba6f7">VXLAN</text>
+    <rect x="513" y="284" width="118" height="60" rx="5" fill="#070b11" stroke="#83c167" stroke-width="2.5"/>
+    <text x="572" y="323" class="note" fill="#83c167">以太网头</text>
+    <rect x="642" y="284" width="282" height="60" rx="5" fill="#070b11" stroke="#58c4dd" stroke-width="2.5"/>
+    <path d="M794 284v60" stroke="#58c4dd" stroke-width="2" fill="none"/>
+    <text x="718" y="323" fill="#58c4dd">Pod IP 头</text>
+    <text x="859" y="323" fill="#58c4dd">数据</text>
+    <text x="480" y="387" class="note" fill="#aebdcc">外层地址用于节点间转发，内层地址属于通信双方的 Pod</text>
+  </g>
+</svg>

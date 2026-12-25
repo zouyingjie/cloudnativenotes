@@ -124,7 +124,7 @@ apiserver 收到外部请求时，首先要需要经过一系列的验证后才�
 - **Service Account**：集群内部进行身份认证和授权的服务账户。
 - **普通用户**：外部访问集群的用户。
 #### 2.1 ServiceAccount
-ServiceAccount 是 Kubernetes 内部通信使用的账户信息，每个 namesapce 下都会有一个名为 `default` 的默认 Service Account，在没有单独设置时 Pod 默认使用该 ServiceAccout 作为服务账户。Service Account 会生成对应的 Secret 存储其 token。
+ServiceAccount 是 Kubernetes 内部通信使用的账户信息，每个 namespace 下都会有一个名为 `default` 的默认 Service Account，在没有单独设置时 Pod 默认使用该 ServiceAccount 作为服务账户。在 1.24 之前的版本中，Service Account 会生成对应的 Secret 存储其 token，如下所示。从 1.24 版本开始不再自动生成该 Secret，Pod 中使用的是由 kubelet 申请并自动更新的短期 token，如果需要手动获取 token，可以使用 `kubectl create token <name>` 命令。
 
 ```bash
 $ kubectl get serviceaccounts
@@ -148,16 +148,10 @@ Data
 ====
 ca.crt:     1099 bytes
 namespace:  7 bytes
-token:      eyJhbGciOiJSUzI1NiIsImtpZCI6IjFLMkVMNm5mMkFhYmQyMUdCVXp3OGdiZEs1dkdRQ3NNR0JWT0RZblIzYkkifQ.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9uYW1lc3BhY2UiOiJkZWZhdWx0Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9zZWNyZXQubmFtZSI6ImRlZmF1bHQtdG9rZW4tYzdidjkiLCJrdWJlcm5ldGVzLmlvL3NlcnZpY2VhY2NvdW50L3NlcnZpY2UtYWNjb3VudC5uYW1lIjoiZGVmYXVsdCIsImt1YmVybmV0ZXMuaW8vc2VydmljZWFjY291bnQvc2VydmljZS1hY2NvdW50LnVpZCI6IjUxN2ZkNmIxLTY0NDEtNDgxNy1iZjE2LTE0ZWYzNzE3NWRhMiIsInN1YiI6InN5c3RlbTpzZXJ2aWNlYWNjb3VudDpkZWZhdWx0OmRlZmF1bHQifQ.C2gGaqrF1effQy_9e48VGh06Ks1ihwR3Q6gHezBBZ51WmD2Sg4Pt0WASZEpJ8swPLXUCo13UaL_y2b3dXOwcjWDOApFsPttDZQtfjiIDn_Wt0RMCKTUNr9ft8_GcM2Xjt8Bnz_mev-NZFwBBJC1vhJn2u-XQLfsp0XiHVTsls0JlPdtZjBOAvlxTQtM9LbMb2o5flEXLCHEGiKNkrYczS7SDNFfrOUNcdDbJHUhifAynOm0bSFIWTG9R0CYHvM3oTJyLSLHuSjqZjpMfNev_4V27AWfSTWg1rwC3Bhj3FNzQSEriQCg1rt9t-Bq58AbJR4vrj2dQa6vT5FP6xQVULA
-
-
-
-CA_CERT=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt 
-TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token) 
-NAMESPACE=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)
+token:      eyJhbGciOiJSUzI1NiIs...
 ```
 
-Pod 会将 Secret 作为卷挂在进来，Service Account 的 Secrets 的 token 文件会被 mount 到 pod 里的下面这个位置。 在 pod 里可以使他们来访问 API，为便于操作可以先在 Pod 里设置几个环境变量。
+Service Account 的 token 会作为卷挂载进来，token 文件会被 mount 到 pod 里的下面这个位置。 在 pod 里可以使他们来访问 API，为便于操作可以先在 Pod 里设置几个环境变量。
 
 
 ```bash
@@ -166,6 +160,10 @@ $ ls -l /var/run/secrets/kubernetes.io/serviceaccount/
 lrwxrwxrwx    1 root  root 13 Aug 31 03:24 ca.crt -> ..data/ca.crt
 lrwxrwxrwx    1 root  root 16 Aug 31 03:24 namespace -> ..data/namespace
 lrwxrwxrwx    1 root  root 12 Aug 31 03:24 token -> ..data/token
+
+$ CA_CERT=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+$ TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+$ NAMESPACE=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)
 ```
 
 我们也可以直接使用该 token 与 apiserver 通信。
@@ -188,7 +186,7 @@ $ curl -k https://172.19.0.7:6443/api
   "code": 403
 }
 
-$ curl -k https://172.19.0.7:6443/api -H "Authorization: Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IjFLMkVMNm5mMkFhYmQyMUdCVXp3OGdiZEs1dkdRQ3NNR0JWT0RZblIzYkkifQ.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9uYW1lc3BhY2UiOiJkZWZhdWx0Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9zZWNyZXQubmFtZSI6ImRlZmF1bHQtdG9rZW4tYzdidjkiLCJrdWJlcm5ldGVzLmlvL3NlcnZpY2VhY2NvdW50L3NlcnZpY2UtYWNjb3VudC5uYW1lIjoiZGVmYXVsdCIsImt1YmVybmV0ZXMuaW8vc2VydmljZWFjY291bnQvc2VydmljZS1hY2NvdW50LnVpZCI6IjUxN2ZkNmIxLTY0NDEtNDgxNy1iZjE2LTE0ZWYzNzE3NWRhMiIsInN1YiI6InN5c3RlbTpzZXJ2aWNlYWNjb3VudDpkZWZhdWx0OmRlZmF1bHQifQ.C2gGaqrF1effQy_9e48VGh06Ks1ihwR3Q6gHezBBZ51WmD2Sg4Pt0WASZEpJ8swPLXUCo13UaL_y2b3dXOwcjWDOApFsPttDZQtfjiIDn_Wt0RMCKTUNr9ft8_GcM2Xjt8Bnz_mev-NZFwBBJC1vhJn2u-XQLfsp0XiHVTsls0JlPdtZjBOAvlxTQtM9LbMb2o5flEXLCHEGiKNkrYczS7SDNFfrOUNcdDbJHUhifAynOm0bSFIWTG9R0CYHvM3oTJyLSLHuSjqZjpMfNev_4V27AWfSTWg1rwC3Bhj3FNzQSEriQCg1rt9t-Bq58AbJR4vrj2dQa6vT5FP6xQVULA"
+$ curl -k https://172.19.0.7:6443/api -H "Authorization: Bearer eyJhbGciOiJSUzI1NiIs..."
 {
   "kind": "APIVersions",
   "versions": [
@@ -206,7 +204,7 @@ $ curl -k https://172.19.0.7:6443/api -H "Authorization: Bearer eyJhbGciOiJSUzI1
 除了每个 namespace 默认的服务账户外，我们可以自己创建 Service Account。
 
 ```bash
-​​$ kubectl create serviceaccount build-robot
+$ kubectl create serviceaccount build-robot
 serviceaccount/build-robot created
 
 # ubuntu @ VM-0-7-ubuntu in ~ [9:45:08]
@@ -221,10 +219,11 @@ metadata:
   uid: 0160e851-cae1-4927-a524-58c3a379ee05
 secrets:
 - name: build-robot-token-d9p58
-
+```
 
 创建完成后我们可以在创建 Pod 时通过修改 spec.serviceAccountName 属性来指定 ServiceAccount。通过自己创建 ServiceAccount 并结合 RBAC 授权可以针对特殊的 Pod 进行单独的权限控制。
 
+```yaml
 apiVersion: v1
 kind: Pod
 metadata:
@@ -233,9 +232,6 @@ spec:
   containers:
   - image: nginx
     name: nginx
-    volumeMounts:
-    - mountPath: /var/run/secrets/tokens
-      name: vault-token
   serviceAccountName: build-robot
 ```
 
@@ -247,15 +243,15 @@ Kubernetes 虽然有用户的概念，但它认为用户是由集群无关的服
 当外部访问 apiserver 时，Kubernetes 可以使用的认证方式有：
 
 - 客户端证书认证
-- 静态的用户密码或 token 文件（Departed）
+- 静态的 token 文件（静态用户密码的方式已在 1.19 版本移除）
 - Bootstrap tokens
 - [OpenID Connect (OIDC)](https://openid.net/connect/)
-- [Authenticating proxy](http://bit.ly/2xNS77W)
-- [Webhook token authentication](http://bit.ly/2Oh6DPS)
+- [Authenticating proxy](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#authenticating-proxy)
+- [Webhook token authentication](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#webhook-token-authentication)
 
-这里比较常用的方式是客户端证书，其他方式使用可以参考这份索引 [文档](https://kubernetes-security.info/#authentication)。
+这里比较常用的方式是客户端证书，其他方式使用可以参考这份索引 [文档](https://kubernetes.io/docs/reference/access-authn-authz/authentication/)。
 
-Kubernetes 内置了 `Certificate Signing Request` 对象来执行证书签名。当外部用户想请求 Kubernetes 时，可以使用私钥来生成 CSR 证书签名请求，然后交给 Kuberetes 签发。流程如下
+Kubernetes 内置了 `Certificate Signing Request` 对象来执行证书签名。当外部用户想请求 Kubernetes 时，可以使用私钥来生成 CSR 证书签名请求，然后交给 Kubernetes 签发。流程如下
 
 ##### 生成私钥与 CSR
 
@@ -368,10 +364,10 @@ status:
 
 
 
-我们可以通过 base64 将 CSR 中的证书解码导出然后在 作为登陆凭证配合在 kubeconfig 或者 RBAC 授权中。
+我们可以通过 base64 将 CSR 中的证书解码导出然后作为登录凭证配置在 kubeconfig 中，并配合 RBAC 进行授权。
 
 ```bash
-​​$ kubectl get csr Jane -o jsonpath='{.status.certificate}' | base64 -d > Jane.crt
+$ kubectl get csr Jane -o jsonpath='{.status.certificate}' | base64 -d > Jane.crt
 ```
 
 
@@ -380,7 +376,7 @@ status:
 有了用户信息后，我们可以通过 curl 或者 kubectl 访问集群了，我们可以在发起请求时配置证书或者在请求头中设置 token 进行验证。
 
 ```bash
-curl -k https://172.19.0.7:6443/api -H "Authorization: Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IjFLMkVMNm5mMkFhYmQyMUdCVXp3OGdiZEs1dkdRQ3NNR0JWT0RZblIzYkkifQ..."
+curl -k https://172.19.0.7:6443/api -H "Authorization: Bearer eyJhbGciOiJSUzI1NiIs..."
 
 $ kubectl get pods --server https://172.19.0.7:6443 \
 > --client-key admin.key \
@@ -474,7 +470,7 @@ Usage:
   kubectl config SUBCOMMAND [options]
 ```
 
-比如我每次查看 order 命名空间下的资源对象都需要加 -n 指定 namespace 比较麻烦，我可以新加一个 context 使得每次默认访问 easemesh 命名空间下的对象。
+比如我每次查看 order 命名空间下的资源对象都需要加 -n 指定 namespace 比较麻烦，我可以新加一个 context 使得每次默认访问 order 命名空间下的对象。
 
 ```bash
 1. 新建 context
@@ -510,10 +506,10 @@ order-checker
 |认证方式  |实现方式  | 使用方式|
 |--|--|--|
 | Node 授权 | apiserver 内置 | 内部使用（kubelet）|
-| ABAC | 静态文件 | 已弃用|
-| RBAC | Kuberetes 对象 | 用户/管理员授权|
+| ABAC | 静态文件 | 修改策略需要重启 apiserver，已很少使用|
+| RBAC | Kubernetes 对象 | 用户/管理员授权|
 | WebHook | 外部服务 | |
-| Always Dency/Always Allow | apiserver 内置 | 测试时使用|
+| Always Deny/Always Allow | apiserver 内置 | 测试时使用|
 
 
 
@@ -527,7 +523,7 @@ order-checker
 
 基于角色的访问控制（Role-Based Access Control, 即”RBAC”）使用`rbac.authorization.k8s.io` API Group 实现授权决策，允许管理员通过 Kubernetes API 动态配置策略。要启用 RBAC，需使用 `--authorization-mode=RBAC`  启动 API Server。
 
-Kubernetes 中 RBAC 的核心是通过 Role/ClusterRole、RoleBinding/ClusterRoleBind 来完成授权策略的定义：
+Kubernetes 中 RBAC 的核心是通过 Role/ClusterRole、RoleBinding/ClusterRoleBinding 来完成授权策略的定义：
 
 - **Role/ClusterRole**: 在 namespace 或者集群层面定义针对资源的权限集合
 - **RoleBinding/ClusterRoleBinding**: 将 Role/ClusterRole 绑定到目标对象完成授权，目前 Kubernetes 支持给 User、Group、ServiceAccount 三种对象授权。
@@ -540,14 +536,14 @@ Role 代表对某个单一命名空间下的访问权限，而如果相对整个
 
 ```yaml
 kind: Role
-apiVersion: rbac.authorization.k8s.io/v1beta1
+apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   namespace: default
   name: pod-reader
 rules:
 - apiGroups: [""] # 空字符串"" 表明使用 core API group
   resources: ["pods"]
-  verbs: ["get", "watch", "list", “”]
+  verbs: ["get", "watch", "list"]
 ```
 
 
@@ -555,7 +551,7 @@ rules:
 
 ```yaml
 kind: ClusterRole
-apiVersion: rbac.authorization.k8s.io/v1beta1
+apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   # 鉴于 ClusterRole 是集群范围对象，所以这里不需要定义 "namespace" 字段
   name: secret-reader
@@ -571,7 +567,7 @@ rules:
 
 **apiGroups**
 
-API 组，资源所在的组，比如 Job 对象在 batch 组，Deploymet 在 app 组。可以通过 kubectl api-resources 命令查看其 apiversion 中的组。如果是空字符串代表 core 组。
+API 组，资源所在的组，比如 Job 对象在 batch 组，Deployment 在 apps 组。可以通过 kubectl api-resources 命令查看其 apiversion 中的组。如果是空字符串代表 core 组。
 
 **resources**
 
@@ -586,7 +582,7 @@ GET /api/v1/namespaces/{namespace}/pods/{name}/log
 
 ```yaml
 kind: Role
-apiVersion: rbac.authorization.k8s.io/v1beta1
+apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   namespace: default
   name: pod-and-pod-logs-reader
@@ -597,7 +593,7 @@ rules:
 ```
 
 
-另外可以通过设置 `resourceNames` 表示针对某个特定的对象的操作权限，此时请求所使用的动词不能是 list、watch、create 或者 deletecollection，因为资源名不会出现在 create、list、watch 和 deletecollection 等的 API 请求中。
+另外可以通过设置 `resourceNames` 表示针对某个特定的对象的操作权限，此时请求所使用的动词不能是 create 或者 deletecollection，因为鉴权时无法从这类请求中获取到资源名。如果是 list 和 watch，则请求时必须通过 `--field-selector=metadata.name=<name>` 指定资源名才能通过授权。
 
 除了针对 API Object 这些资源外，我们还需要对其他非资源类的 API 进行授权，此时需要通过 nonResourceURLs 资源来指定 URL 进行授权。下面是一个示例，表示对 “/healthz” 及其所有子路径有”GET” 和”POST” 的请求权限。
 
@@ -618,16 +614,16 @@ rules:
 |--|--|--|
 | get |获取单个资源  | GET，HEAD| 
 | list |获取一组资源  | GET，HEAD| 
-| watch |获取单个资源  | GET，HEAD| 
+| watch |监听资源的变化  | GET，HEAD| 
 | create |创建资源  | POST| 
 | update |更新资源  | PUT| 
-| patch |更新资源  | PATCH| 
-| delete |局部更新资源  | DELETE| 
+| patch |局部更新资源  | PATCH| 
+| delete |删除资源  | DELETE| 
 | deletecollection |删除一组资源  | DELETE| 
 
 
 
-通过 `kubectl get clusterrole`  或 `kubectl get role --all-namespace` 可以查出 K8s 的所有的 ClusterRole 和 Role。通过 `kubectl describe clusterrole <role>` 可以看到这些role在哪些资源上有什么样的权限。
+通过 `kubectl get clusterrole`  或 `kubectl get role --all-namespaces` 可以查出 K8s 的所有的 ClusterRole 和 Role。通过 `kubectl describe clusterrole <role>` 可以看到这些role在哪些资源上有什么样的权限。
 
 下面是一些示例：
 
@@ -648,7 +644,7 @@ rules:
 - apiGroups: ["extensions", "apps"]
   resources: ["deployments"]
   verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  ··`
+```
 
 
 - 允许读取”pods” 以及读写”jobs”：
@@ -697,7 +693,7 @@ ClusterRole 可以通过 RoleBinding 进行角色绑定，但仅对  RoleBinding
 
 ```yaml
 kind: RoleBinding
-apiVersion: rbac.authorization.k8s.io/v1beta1
+apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   name: read-pods
   namespace: default
@@ -716,7 +712,7 @@ roleRef:
 
 ```yaml
 kind: ClusterRoleBinding
-apiVersion: rbac.authorization.k8s.io/v1beta1
+apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   name: read-secrets-global
 subjects:
@@ -732,7 +728,7 @@ roleRef:
 
 ##### 4.1.3 命令行工具
 
-除了定义 yaml 文武兼外，对于  rolebinding 的操作可以通过命令行方便的完成，下面是一些示例：
+除了定义 yaml 文件外，对于  rolebinding 的操作可以通过命令行方便的完成，下面是一些示例：
 
 在某一特定命名空间内授予 Role 或者 ClusterRole。示例如下：
 
@@ -760,7 +756,7 @@ kubectl create clusterrolebinding myapp-view-binding --clusterrole=view --servic
 
 
 ### 5. 准入控制
-请求在完成认证和授权之后，对象在被持久化到 etcd 之前，还需要通过一系列的准入控制器进行验证。如同我们业务系统一样，除了需要验证登陆用户的身份、操作权限外，还需要验证用户的操作对不对，比如提交一个表单，要看下必填项是否都填了，手机号码的格式是否正确等，甚至还可能要拦截请求做额外的处理，比如注入请求头做流量着色。
+请求在完成认证和授权之后，对象在被持久化到 etcd 之前，还需要通过一系列的准入控制器进行验证。如同我们业务系统一样，除了需要验证登录用户的身份、操作权限外，还需要验证用户的操作对不对，比如提交一个表单，要看下必填项是否都填了，手机号码的格式是否正确等，甚至还可能要拦截请求做额外的处理，比如注入请求头做流量着色。
 
 Kubernetes 也一样，需要对外部提交的请求做校验、拦截修改等操作。所谓准入控制器就是一系列的插件，每个插件都有其特定的功能，比如允许哪些请求进入，限定对资源的使用，设定 Pod 的安全策略等。它们作为看门人（gatekeeper）来对发送到 Kubernetes 做拦截验证，从而实现对集群使用方式的管理，
 
@@ -774,7 +770,7 @@ Kubernetes 也一样，需要对外部提交的请求做校验、拦截修改等
 - **mutating** ：拦截并修改请求
 - **validating**：验证请求的合法性
 
-一个准入控制器可以是只执行 mutating 或者 validating ，也可以两个都执行，先执行 mutating 在执行  validating。
+一个准入控制器可以是只执行 mutating 或者 validating ，也可以两个都执行，先执行 mutating 再执行  validating。
 
  Kubernetes 本身已经提供了很多的准入控制器插件，可以通过以下命令查看：
 
@@ -783,7 +779,7 @@ $ kube-apiserver -h | grep enable-admission-plugins
 CertificateApproval, CertificateSigning, CertificateSubjectRestriction, DefaultIngressClass, DefaultStorageClass, DefaultTolerationSeconds, LimitRanger, MutatingAdmissionWebhook, NamespaceLifecycle, PersistentVolumeClaimResize, Priority, ResourceQuota, RuntimeClass, ServiceAccount, StorageObjectInUseProtection, TaintNodesByCondition, ValidatingAdmissionWebhook
 ```
 
-每个准入控制器插件基本都是实现了某一特定的功能，在启动 kube-apiserver 时可以通过设置 `--enable-admission-plugins，--disable-admission-plugins` 参数来启动或者禁用某些注入控制器。已有的控制器类型可以参考 [文档](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#what-does-each-admission-controller-do)。
+每个准入控制器插件基本都是实现了某一特定的功能，在启动 kube-apiserver 时可以通过设置 `--enable-admission-plugins`、`--disable-admission-plugins` 参数来启动或者禁用某些准入控制器。已有的控制器类型可以参考 [文档](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#what-does-each-admission-controller-do)。
 
 #### 5.1 动态准入控制
 
@@ -798,11 +794,13 @@ CertificateApproval, CertificateSigning, CertificateSubjectRestriction, DefaultI
 
 `ValidatingAdmissionWebhook` 则只能用来做校验，比如检查命名规范，检查镜像的使用。 MutatingAdmissionWebhook 会在  ValidatingAdmissionWebhook 前执行。
 
-想要自定义准入控制策略，集群需要满足以下条件：
+除了 WebHook，Kubernetes 现在还提供了 [ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) 和 [MutatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/mutating-admission-policy/)，分别在 1.30 和 1.36 版本达到稳定。它们使用 CEL 表达式直接在 apiserver 中执行校验和修改，不需要额外部署服务。比如要求 Deployment 的副本数不能超过 5 个，写一条 `object.spec.replicas <= 5` 的规则就可以了。如果逻辑比较复杂，或者需要访问外部系统，则还是要使用 WebHook。
 
-- 确保 Kubernetes 集群版本至少为 v1.16（以便使用 admissionregistration.k8s.io/v1 API） 或者 v1.9 （以便使用 admissionregistration.k8s.io/v1beta1 API）。
+下面我们看下 WebHook 的使用，集群需要满足以下条件：
+
+- 确保 Kubernetes 集群版本至少为 v1.16，以便使用 admissionregistration.k8s.io/v1 API，早期的 v1beta1 版本已经在 1.22 版本移除。
 - 确保启用 MutatingAdmissionWebhook 和 ValidatingAdmissionWebhook 控制器。 
-- 确保启用了 admissionregistration.k8s.io/v1 或者 admissionregistration.k8s.io/v1beta1 API。
+- 确保启用了 admissionregistration.k8s.io/v1 API。
 
 为了实现自定义的 WebHook，我们主要需要两步操作：
 - 创建 webhook server
@@ -813,7 +811,7 @@ CertificateApproval, CertificateSigning, CertificateSubjectRestriction, DefaultI
 所谓 WebHook Server 就是 在  webhook 触发时的响应服务：
 
 - 本质上是一个 HTTP 服务，接收 POST + JSON 请求
-- 请求和响应都是一个 [AdmissionReview](https://github.com/kubernetes/api/blob/master/admission/v1beta1/types.go) 对象，其内部包含 request 和 response 两个对象。
+- 请求和响应都是一个 [AdmissionReview](https://github.com/kubernetes/api/blob/master/admission/v1/types.go) 对象，其内部包含 request 和 response 两个对象。
 - 每个请求都有 uid 字段；而响应则必须含有如下字段：
 	- uid 字段：从请求中拷贝的 uid。
 	- allowed: true 或者 false，表示是否允许请求执行
@@ -851,7 +849,7 @@ webhooks:
     service:
       namespace: "example-namespace"
       name: "example-service"
-    caBundle: "Ci0tLS0tQk...<`caButLS0K"
+    caBundle: "Ci0tLS0tQk...tLS0K"
   admissionReviewVersions: ["v1", "v1beta1"]
   sideEffects: None
   timeoutSeconds: 5
@@ -978,7 +976,7 @@ clientConfig:
 下面是官方文档中提供的一个例子 [admission-controller-webhook-demo](https://github.com/stackrox/admission-controller-webhook-demo) ，
 该应用的目的是要限制 Pod 的权限，尽量避免以 root 用户的身份运行：
 - 如果 Pod 没有明确设置 runAsNonRoot，则默认添加 runAsNonRoot: true ；如果没有设置 runAsUser 则默认添加 runAsUser: 1234 配置。
-- 如果设置 runAsNonRoot 为 true，则校验 runAsUser 是否等于 0（root)，不等于的话 Pod 会创建失败。
+- 如果设置 runAsNonRoot 为 true，则校验 runAsUser 是否等于 0（root），等于的话 Pod 会创建失败。
 
 ```go
 var runAsNonRoot *bool
@@ -1016,20 +1014,6 @@ if runAsNonRoot == nil {
 上面是主要的 mutating 逻辑代码，下面是启动一个 http server 来处理请求，将上面的方法传进去作为 handler 。
 
 ```go
-func main() {
-  certPath := filepath.Join(tlsDir, tlsCertFile)
-  keyPath := filepath.Join(tlsDir, tlsKeyFile)
-
-  mux := http.NewServeMux()
-  mux.Handle("/mutate", admitFuncHandler(applySecurityDefaults))
-  server := &http.Server{
-     // We listen on port 8443 such that we do not need root privileges or extra capabilities for this server.
-     // The Service object will take care of mapping this port to the HTTPS port 443.
-     Addr:    ":8443",
-     Handler: mux,
-  }
-  log.Fatal(server.ListenAndServeTLS(certPath, keyPath))
-}
 func main() {
   certPath := filepath.Join(tlsDir, tlsCertFile)
   keyPath := filepath.Join(tlsDir, tlsKeyFile)
@@ -1104,7 +1088,7 @@ Events:             <none>
 
  
 可以看到其 Rule 是当收到 Pod 的创建请求时，会将发送请求到我们的 Webhook Server。
-下面测试 Pod 的创建，首先是默认情况下，如果不设置会自动配置 runAsNoneRoot 和 runAsUser
+下面测试 Pod 的创建，首先是默认情况下，如果不设置会自动配置 runAsNonRoot 和 runAsUser
  
 
 ```bash
@@ -1146,7 +1130,7 @@ spec:
 ```
 
  
-如果是 runAsNonRoot 如果设置为 true，但是 runAsUser 设置 设置为 0，请求会被拦截并报错：
+如果 runAsNonRoot 设置为 true，但是 runAsUser 设置为 0，请求会被拦截并报错：
 
 ```yaml
 apiVersion: v1
@@ -1182,10 +1166,9 @@ Error from server: error when creating "examples/pod-with-conflict.yaml": admiss
 
 #### 6.1 宿主机命名空间
 
- Pod 有自己的网络、PID、IPC 命名空间，因此同一 Pod 中的容器可以共享网络，可以进行进程间通信以及只看到自己的进程树。如果某些 Pod 需要使用宿主机默认的命令空间，则需要额外进行设置。
-网络命名空间
+ Pod 有自己的网络、PID、IPC 命名空间，因此同一 Pod 中的容器可以共享网络，可以进行进程间通信以及只看到自己的进程树。如果某些 Pod 需要使用宿主机默认的命名空间，则需要额外进行设置。
 
-可以通过 hostNetwork: true 配置来使 Pod 直接使用网络的命名空间。
+可以通过 hostNetwork: true 配置来使 Pod 直接使用宿主机的网络命名空间。
 
 ```yaml
 apiVersion: v1
@@ -1291,8 +1274,8 @@ spec:
 
 #### 6.3 Pod Security Context
 
-除了使用宿主机的命名空间，还是设置安全上下文来定义 Pod 或者容器的特权和访问控制设置。包含但不限于一下配置：
-- 指定容器中运行进程的用户和用户组，从而简介判定对对象、文件的操作权限。
+除了使用宿主机的命名空间，还可以设置安全上下文来定义 Pod 或者容器的特权和访问控制设置。包含但不限于以下配置：
+- 指定容器中运行进程的用户和用户组，从而间接判定对对象、文件的操作权限。
 - 设置 SELinux 选项，加强对容器的限制
 - 以特权模式或者非特权模式运行，特权模式下容器对宿主机节点内核具有完整的访问权限
 - 配置内核功能，以细粒度的方式配置内核访问权限
@@ -1304,7 +1287,7 @@ spec:
  
 **设置容器的安全上下文**
 
--- 设置非 root 用户执行
+- 设置非 root 用户执行
 
 容器运行的用户可以在构建镜像时指定，如果攻击者获取到 Dockerfile 并设置的 root 用户，如果 Pod 挂载了宿主机目录，此时就会对宿主机的目录有完整的访问权限。如果是非 root 用户则不会有完整的权限。
 
@@ -1351,7 +1334,8 @@ metadata:
   name: kube-proxy-fschm
   namespace: kube-system
 spec:
-    image: k8s.gcr.io/kube-proxy:v1.22.3
+  containers:
+  - image: k8s.gcr.io/kube-proxy:v1.22.3
     imagePullPolicy: IfNotPresent
     name: kube-proxy
     securityContext:
@@ -1381,47 +1365,13 @@ spec:
 ```
 
 
-除了为容器单独设置上下文，一部分配置可以在 Pod 层面设置，表示对 Pod 中所有的容器生效，如果容器也设置了则会覆盖掉 Pod 的设置，另外 Pod 也要独有的上下文配置，可以参考 官方文档，这里就不做赘述了。
+除了为容器单独设置上下文，一部分配置可以在 Pod 层面设置，表示对 Pod 中所有的容器生效，如果容器也设置了则会覆盖掉 Pod 的设置，另外 Pod 也有独有的上下文配置，可以参考 [官方文档](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)，这里就不做赘述了。
 
 ### 7. Pod Security
 
-安全上下文是创建 Pod 的用户指定的，除此之外我们还需要在集群层面来保证用户不能滥用相关的权限。因此之前 Kubernetes 提供了集群层面 PSP（PodSecurityPolicy）对象来让集群员来定义用户的 Pod 能否使用各种安全相关的特性。
+安全上下文是创建 Pod 的用户指定的，除此之外我们还需要在集群层面来保证用户不能滥用相关的权限。因此之前 Kubernetes 提供了集群层面 PSP（PodSecurityPolicy）对象来让集群管理员定义用户的 Pod 能否使用各种安全相关的特性。
 
-可以通过 PSP 来统一批量设置相关的安全设置，然后通过 RBAC 为不同的用户赋予不同 PSP，然后在创建 Pod 时指定用户，就可以实现针对不用的 Pod 应用不同的安全策略了。下面是一个例子：
-
-通过创建一个 PSP 同时指定用户、是否使用宿主机命名空间、启用和禁用内核权限等。
-
-```yaml
-apiVersion: extensions/v1beta1
-kind: PodSecurityPolicy
-metadata:
-  name: default
-spec:
-  hostIPC: false                 
-  hostPID: false                 
-  hostNetwork: false             
-  hostPorts:                     
-  - min: 10000                   
-    max: 11000                   
-  - min: 13000                   
-    max: 14000                   
-  privileged: false              
-  readOnlyRootFilesystem: true   
-  runAsUser:                     
-    rule: RunAsAny               
-  fsGroup:                       
-    rule: RunAsAny   
-  allowedCapabilities:            
-  - SYS_TIME                      
-  defaultAddCapabilities:         
-  - CHOWN                         
-  requiredDropCapabilities:       
-  - SYS_ADMIN                     
-  - SYS_MODULE       
-```
-
-             
-然后可以通过 RBAC 进行设置，鉴于 PSP 已经被弃用，并将在 1.25 版本移除，这里就不多做讲解了。取而代之的是使用新的 PodSecurity 进行安全相关的设置，截止到 1.23 该特性处于 beta 阶段。下面简单看一下
+PSP 可以统一设置是否允许特权模式、能否使用宿主机命名空间等，再通过 RBAC 控制不同的用户可以使用哪些 PSP。但其授权方式比较复杂，容易误配，因此从 1.21 版本开始被弃用，并在 1.25 版本移除。取而代之的是使用新的 PodSecurity 进行安全相关的设置，该特性在 1.25 版本进入稳定阶段。下面简单看一下。
 
 PodSecurity 是一个准入控制器，其由松到紧定义了三种安全级别的策略：
 
@@ -1431,22 +1381,22 @@ PodSecurity 是一个准入控制器，其由松到紧定义了三种安全级�
 
 - **Restricted**：限制性最强的策略，遵循保护 Pod 针对最佳实践。
 
-策略具体关联都的权限控制可以查看 [pod-security-standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) 文档。有了策略后，我们可以在命名空间上声明针对各个安全策略的处理方式。具体处理方式也有三种：
+策略具体关联的权限控制可以查看 [pod-security-standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) 文档。有了策略后，我们可以在命名空间上声明针对各个安全策略的处理方式。具体处理方式也有三种：
 
-- **enforce**：强制执行，如果违反策略，则 od 创建请求会被拒绝。
-- **audit**：执行监听，如果违反策略，则会触发记录监听日志，但 Pod 可以被创建成功。
-- **warn**: 执行警告，如果违反策略，Pod 创建时会提示用户，但依然可以被创建成成功。
+- **enforce**：强制执行，如果违反策略，则 Pod 创建请求会被拒绝。
+- **audit**：执行审计，如果违反策略，则会记录到审计日志，但 Pod 可以被创建成功。
+- **warn**: 执行警告，如果违反策略，Pod 创建时会提示用户，但依然可以被创建成功。
 
 针对每种方式，Kubernetes 提供了两个标签来指定处理的安全级别和 Kubernetes minor 版本：
 
-- `pod-security.kubernetes.io/<MODE>: <LEVEL>`，model 必须是 enforce、audit、warn 之一，level 必须是 privileged、baseline、restricted 之一。
+- `pod-security.kubernetes.io/<MODE>: <LEVEL>`，mode 必须是 enforce、audit、warn 之一，level 必须是 privileged、baseline、restricted 之一。
 
 - `pod-security.kubernetes.io/<MODE>-version: <VERSION>`：表示策略执行的版本，必须是 Kubernetes minor 版本或者 latest。
 
-然后就可以在 namespace 上添加标签来进行安全限制了，下面的例子表示，在 `my-baseline-namespace` 来命名空间创建的 Pod:
+然后就可以在 namespace 上添加标签来进行安全限制了，下面的例子表示，在 `my-baseline-namespace` 命名空间创建的 Pod:
 
 - 如果不满足 baseline 策略，会被拒绝创建。
-- 如果不满足 restricted 策略，则会记录监听日志以及向用户发出经过。其策略版本是 1.23 版本。
+- 如果不满足 restricted 策略，则会记录审计日志以及向用户发出警告。其策略版本是 1.38 版本。
 
 ```yaml
 apiVersion: v1
@@ -1455,13 +1405,13 @@ metadata:
   name: my-baseline-namespace
   labels:
     pod-security.kubernetes.io/enforce: baseline
-    pod-security.kubernetes.io/enforce-version: v1.23
+    pod-security.kubernetes.io/enforce-version: v1.38
 
     # We are setting these to our _desired_ `enforce` level.
     pod-security.kubernetes.io/audit: restricted
-    pod-security.kubernetes.io/audit-version: v1.23
+    pod-security.kubernetes.io/audit-version: v1.38
     pod-security.kubernetes.io/warn: restricted
-    pod-security.kubernetes.io/warn-version: v1.23
+    pod-security.kubernetes.io/warn-version: v1.38
 ```
 
 
@@ -1523,7 +1473,7 @@ spec:
 
 **podSelector**
 
-每个 NetworkPolicy 都包括一个 podSelector ，它根据标签选安定一组 Pod 以应用其所定义的规则。示例中表示选择带有 "role=db" 标签的 Pod。如果 podSelector 为空，表示选择namespace下的所有 Pod。
+每个 NetworkPolicy 都包括一个 podSelector ，它根据标签选定一组 Pod 以应用其所定义的规则。示例中表示选择带有 "role=db" 标签的 Pod。如果 podSelector 为空，表示选择namespace下的所有 Pod。
 
 **policyTypes**
 
@@ -1539,9 +1489,8 @@ Ingress / Egress 下用来限定规则的方式有四种：
 - **namespaceSelector**：选择特定命名空间下的所有 Pod 。
 - **podSelector** 与 **namespaceSelector**：选择特定命名空间下的特定 Pod。定义时注意和之上两者的区别
 - **ipBlock**：IP CIDR 范围，一般都是外部地址，因为 Pod 地址是临时性、经常变化的。
-ports
 
-同时指定 namespaceSelector 和 podSelector 时，请求需要同时满足任意两个条件。
+同时指定 namespaceSelector 和 podSelector 时，请求需要同时满足两个条件。
 
 ```yaml
 ingress:
@@ -1598,9 +1547,9 @@ spec:
 
 
 
-从 1.20 版本开始默认也支持 SCTP 协议，如果想关掉需要修改 apiserver 的启动配置 --feature-`gates=SCTPSupport=false`。
+从 1.20 版本开始也支持 SCTP 协议，前提是网络插件支持该协议。
 
-另外现在可以指定一组端口，该特性在 1.22 版本处于 beta 状态，使用示例如下：
+另外现在可以指定一组端口，该特性在 1.25 版本进入稳定阶段，使用示例如下：
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -1711,7 +1660,7 @@ spec:
   - Egress
 ```
 
-最后需要注意的是 Network Policy 的功能是由网络插件实现的，因此是否可以使用该特性取决于我们使用的网络插件。像 Calico、Weave 都对该功能做了支持，但 Flannel 本身不支持，需要结合 Calico 使用才性能，参考文档  Installing Calico for policy and flannel (aka Canal) for networking。
+最后需要注意的是 Network Policy 的功能是由网络插件实现的，因此是否可以使用该特性取决于我们使用的网络插件。像 Calico、Weave 都对该功能做了支持，但 Flannel 本身不支持，需要结合 Calico 使用才行，参考文档 [Installing Calico for policy and flannel (aka Canal) for networking](https://docs.tigera.io/calico/latest/getting-started/kubernetes/flannel/install-for-flannel)。
 
 
 以上是对 Kubernetes 安全相关的简单概述，在实际云原生环境里，其安全性按层分需要从所谓的 4C（Cloud, Clusters, Containers, and Code.）四个层面来保证。Kubernetes 只是其中的一层而已。

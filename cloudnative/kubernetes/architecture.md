@@ -41,13 +41,13 @@ Kubernetes 最核心的是 4 个运行在 ControlPlane 节点的控制组件。�
 
 - **kubelet**：这是一个运行在每个节点上的代理，向上与 kube-apiserver 交互同步 Pod 相关的信息。向下与容器运行时通信，根据实际的 Pod 信息来创建或销毁容器，并收集容器的状态、指标。
 
-- **kube-proxy**：这是一个运行在每个节点上的网络代理，管理在节点上的网络规则，用来允许集群中的 Pod 进行集群内外的网络通讯。一般情况 kube-proxy 会直接使用操作系统提供的网络包过滤层的能力（比如iptable，ipvs）来进行网络流量的分发。
+- **kube-proxy**：这是一个运行在每个节点上的网络代理，管理在节点上的网络规则，用来允许集群中的 Pod 进行集群内外的网络通讯。一般情况 kube-proxy 会直接使用操作系统提供的网络包过滤层的能力（比如 iptables、IPVS、nftables）来进行网络流量的分发。
 
 ### 容器运行时 containerd
 
 Kubernetes 是一个容器编排系统，其本身并不负责容器具体的创建、销毁等操作,所有容器操作都是通过每个节点的 kubelet 调用容器运行时来实现。
 
-最开始 Kubernetes 使用 Docker 来操作具体的容器，后来引入了 [CRI（Container Runtime Interface）](https://kubernetes.io/docs/concepts/architecture/cri/)接口。只要实现了 CRI 接口，就可以与 kubelet 交互从而被 Kubernetes 编排，这也符合 IOC 和面向接口编程的原则。
+最开始 Kubernetes 使用 Docker 来操作具体的容器，后来引入了 [CRI（Container Runtime Interface）](https://kubernetes.io/docs/concepts/containers/cri/)接口。只要实现了 CRI 接口，就可以与 kubelet 交互从而被 Kubernetes 编排，这也符合 IOC 和面向接口编程的原则。
 
 容器运行时又可以分为低级容器运行时和高级容器运行时。
 
@@ -68,9 +68,9 @@ Kubernetes 是一个容器编排系统，其本身并不负责容器具体的创
 处于低级容器运行时之上，提供了更加丰富的功能和工具，比如镜像管理、存储、网络管理等。常见的有：
 
 - `containerd`：最流行的高级容器运行时，最初是 Docker 的一部分，后来独立出来成为一个独立的项目。它实现了 CRI 接口，并且默认使用 runc 作为其低级运行时。
-- `CRI-O`：专门为 Kubernetes 设计的轻量级容器运行时，实现了 CRI 接口，并且默认使用 runc 作为其低级运行时。
-- `Docker`：虽然 Docker 本身不是一个符合 CRI 的容器运行时，但是 Kubernetes 通过 `dockershim` 来支持 Docker。需要注意的是，从 Kubernetes 1.20 开始，`dockershim` 被弃用，建议使用 containerd 或 CRI-O 等符合 CRI 的容器运行时。
-- `Podman`：Podman 是一个无守护进程的容器引擎，支持运行和管理 OCI 容器。虽然 Podman 本身不直接实现 CRI 接口，但可以通过 `cri-o` 或其他适配器与 Kubernetes 集成。
+- `CRI-O`：专门为 Kubernetes 设计的轻量级容器运行时，实现了 CRI 接口，早期默认使用 runc 作为其低级运行时，新版本默认使用 crun。
+- `Docker`：虽然 Docker 本身不是一个符合 CRI 的容器运行时，但是 Kubernetes 早期通过 `dockershim` 来支持 Docker。需要注意的是，`dockershim` 从 Kubernetes 1.20 开始被弃用，并在 1.24 版本中移除，建议使用 containerd 或 CRI-O 等符合 CRI 的容器运行时。
+- `Podman`：Podman 是一个无守护进程的容器引擎，支持运行和管理 OCI 容器。Podman 没有实现 CRI 接口，不能作为 Kubernetes 的容器运行时，一般用来在本地构建和运行容器。
 
 
 ### 其他组件
@@ -79,7 +79,7 @@ Kubernetes 是一个容器编排系统，其本身并不负责容器具体的创
 
 - **Ingress网关**：在我们的传统 IT 环境中，经常会用 Nginx 做请求代理和路由、负载均衡，将我们的服务暴露给外界访问。在 Kubernetes 中也一样，我们需要一个类似的代理将部署在 Kubernetes 中的服务对外暴露，这是由 Ingress Controller 来做。
 
-  该组件基于 Ingress 对象对外部请求做路由，将服务暴露给外界访问，最常用的一般是 [NGINX Ingress Controller](https://docs.nginx.com/nginx-ingress-controller/)。
+  该组件基于 Ingress 对象对外部请求做路由，将服务暴露给外界访问，比如 [NGINX Ingress Controller](https://docs.nginx.com/nginx-ingress-controller/)、[Traefik](https://doc.traefik.io/traefik/) 等。现在 Kubernetes 更推荐使用功能更丰富的 Gateway API，具体可以参考[网络原理](./network.md#ingress-与-gateway)一篇。
 
 ## Kubernetes 资源对象
 
@@ -87,7 +87,7 @@ Kubernetes 是一个容器编排系统，其本身并不负责容器具体的创
 
 **Kubernetes 将一切视为资源。** 在Kubernetes 中，资源对象是持久化的实体，表现形式就是 YAML 文件。我们使用 Kubernetes 部署服务时基本就是编写各种资源对象的 yaml 文件，然后通过 kubectl 命令来操作这些资源对象。
 
-下面是一个 yaml 文件示例，：
+下面是一个 yaml 文件示例：
 
 ```yaml
 apiVersion: apps/v1 
@@ -98,7 +98,7 @@ spec:
   selector:
     matchLabels:
       app: nginx
-  replicas: 
+  replicas: 3
   template:
     metadata:
       labels:
@@ -123,7 +123,7 @@ spec:
 使用 `kubectl get [objectType] [objectName] -o yaml` 可以在命令行上查看资源对象完整的 yaml。比如：
 
 ```yaml
-$ kubectl get pod nginx -o yaml
+$ kubectl get pod nginx-deployment-96b9d695-47trr -o yaml
 apiVersion: v1
 kind: Pod
 metadata:

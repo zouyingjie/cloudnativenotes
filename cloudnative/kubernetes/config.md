@@ -3,7 +3,7 @@
 Kubernetes 中配置管理对象主要包含 ConfigMap 和 Secret 两种，分别用来管理普通配置和敏感信息。
 ### 1. ConfigMap
 
-ConfigMap 是一种 API 对象，用来将非机密性的数据保存到健值对中。使用时可以用作环境变量、命令行参数或者存储卷中的配置文件。ConfigMap 可以让配置信息和容器镜像解耦，便于应用配置的修改。每次应用需要修改配置时，只需要修改 ConfigMap 然后按需重启应用 Pod 即可，不用像修改代码那样还需要重新编译打包、制作镜像等操作。
+ConfigMap 是一种 API 对象，用来将非机密性的数据保存到键值对中。使用时可以用作环境变量、命令行参数或者存储卷中的配置文件。ConfigMap 可以让配置信息和容器镜像解耦，便于应用配置的修改。每次应用需要修改配置时，只需要修改 ConfigMap 然后按需重启应用 Pod 即可，不用像修改代码那样还需要重新编译打包、制作镜像等操作。
 
 Kubernetes 支持基于字面量、文件、目录等方式创建 ConfigMap，下面是基于字面量创建一个示例：
 
@@ -26,7 +26,7 @@ data:
 ```
 
 
-ConfigMap 创建后可以在可以作为卷直接挂载到 Pod ，也可以用来声明环境变量：
+ConfigMap 创建后可以作为卷直接挂载到 Pod ，也可以用来声明环境变量：
 
 **作为环境变量使用**
 
@@ -36,7 +36,7 @@ ConfigMap 创建后可以在可以作为卷直接挂载到 Pod ，也可以用�
 spec:
   containers:
     - name: test-container
-      image: k8s.gcr.io/busybox
+      image: registry.k8s.io/busybox
       command: [ "/bin/sh", "-c", "env" ]
       env:
         - name: SPECIAL_LEVEL_KEY
@@ -61,7 +61,7 @@ metadata:
 spec:
   containers:
     - name: test-container
-      image: k8s.gcr.io/busybox
+      image: registry.k8s.io/busybox
       command: [ "/bin/sh", "-c", "ls /etc/config/" ]
       volumeMounts:
       - name: config-volume
@@ -103,25 +103,6 @@ spec:
     image: <your-private-image>
   imagePullSecrets:
   - name: regcred
-
----
-
-apiVersion: v1
-kind: Pod
-metadata:
-  name: mypod
-spec:
-  containers:
-  - name: mypod
-    image: redis
-    volumeMounts:
-    - name: foo
-      mountPath: "/etc/foo"
-  volumes:
-  - name: foo
-    secret:
-      secretName: mysecret
-      defaultMode: 0400
 ```
 
 对于普通的 Secret，可以像 ConfigMap 作为环境变量或者卷在 Pod 中使用。
@@ -152,7 +133,6 @@ $ kubectl create secret generic prod-db-secret \
   --from-literal=username=produser \
   --from-literal=password=Y4nys7f11
 secret/prod-db-secret created
-username:  8 bytes
 
 $ kubectl get secrets prod-db-secret -o yaml
 apiVersion: v1
@@ -166,7 +146,7 @@ metadata:
 type: Opaque
 ```
 
-Secret 中存储的值都是经过 base64 编码后的值，可以通过 base64 解码获取到实际的值：
+拿到编码后的值，可以通过 base64 解码获取到实际的值：
 
 ```bash
 $ echo "WTRueXM3ZjEx" | base64 -d
@@ -177,11 +157,11 @@ produser%
 ```
 
 
-可以看到 Secret 本身提供的安全性是有限的，如果能拿到 Secret 中的数据是可以通过 Base64 解码来获取实际的信息的。日常使用更多的是围绕 Secret 的安全实践，比如避免将敏感数据直接写到代码仓库，因此抽取到 Secret。
+可以看到 Secret 本身提供的安全性是有限的，如果能拿到 Secret 中的数据是可以通过 Base64 解码来获取实际的信息的。日常使用更多的是围绕 Secret 的安全实践，比如避免将敏感数据直接写到代码仓库，因此抽取到 Secret。另外 Secret 在 etcd 中默认是不加密的，如果有更高的安全要求，可以开启[静态加密](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/)。
 
-另外只有某节点的 Pod 用到 Secret 时其才会被发送到对应节点，可以设置 Secret 写到内存而不是磁盘，这样 Pod 停止后 Secret 数据也会被删除。
+另外只有某节点的 Pod 用到 Secret 时其才会被发送到对应节点，并且挂载时默认保存在内存（tmpfs）而不是磁盘中，这样 Pod 停止后 Secret 数据也会被删除。
 
-Kubernetes 组件与 api-server 之间的通信一般都是受 TLS 保护的，因此 Secret 在组件之间传输时也是安全的，Pod 之间无法共享 Secret，可以在 Pod 级别构建安全分区来保证只有需要的容器才能访问到 Secret。
+Kubernetes 组件与 api-server 之间的通信一般都是受 TLS 保护的，因此 Secret 在组件之间传输时也是安全的，Secret 只能被同一命名空间下的 Pod 引用，在 Pod 内也只有挂载或引用了该 Secret 的容器才能访问到。
 
 
 

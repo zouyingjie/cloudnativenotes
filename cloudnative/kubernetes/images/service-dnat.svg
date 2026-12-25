@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="672" height="273" role="img" aria-labelledby="title desc">
+  <title id="title">iptables 为新连接选择后端</title>
+  <desc id="desc">客户端访问 10.233.40.88:80。节点上的 iptables 规则为这条连接选中第二个 Nginx Pod，通过 DNAT 将目的地址改为 10.233.65.3:80。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:32px; font-weight:600 }
+      .code { font:600 26px Menlo,Consolas,monospace }
+      .note { font-size:25px }
+    </style>
+    <g id="pod" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -32L32 -15V17L0 34l-32 -17v-32Z"/><path d="M-32 -15L0 2l32 -17M0 2v32M-16 -23l32 17v14" stroke="currentColor"/></g>
+  </defs>
+  <rect width="960" height="390" rx="16" fill="#070b11"/>
+  <rect width="960" height="390" rx="16" fill="url(#grid)"/>
+  <g fill="#e6edf6">
+    <text x="180" y="59" class="major" fill="#58c4dd">访问 Service</text>
+    <text x="752" y="59" class="major" fill="#83c167">Nginx Pod</text>
+    <use href="#pod" x="85" y="203" color="#58c4dd"/>
+    <text x="85" y="281" fill="#58c4dd">客户端</text>
+    <g transform="translate(138 204)" fill="#58c4dd"><circle r="5"/><path d="M0 0H255" stroke="#58c4dd" stroke-width="3" fill="none"/><path d="M267 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="268" y="176" class="code" fill="#58c4dd">10.233.40.88:80</text>
+    <text x="270" y="247" class="note" fill="#aebdcc">目的地址</text>
+    <rect x="407" y="157" width="144" height="94" rx="10" fill="#070b11" stroke="#ff9966" stroke-width="2.5"/>
+    <text x="479" y="214" class="major" fill="#ff9966">DNAT</text>
+    <g transform="translate(552 185) rotate(-35.28)" fill="#657689"><path d="M0 0H118" stroke="#657689" stroke-width="3" fill="none" stroke-dasharray="6 8"/><path d="M130 0l-21 -9 5 9 -5 9Z"/></g>
+    <g transform="translate(552 223) rotate(35.28)" fill="#657689"><path d="M0 0H118" stroke="#657689" stroke-width="3" fill="none" stroke-dasharray="6 8"/><path d="M130 0l-21 -9 5 9 -5 9Z"/></g>
+    <g transform="translate(552 204)" fill="#83c167"><circle r="5"/><path d="M0 0H94" stroke="#83c167" stroke-width="3" fill="none"/><path d="M106 0l-21 -9 5 9 -5 9Z"/></g>
+    <rect x="662" y="77" width="264" height="66" rx="10" fill="#070b11" stroke="#657689" stroke-width="2.5"/>
+    <text x="794" y="119" class="code" fill="#aebdcc">10.233.64.4:80</text>
+    <rect x="662" y="171" width="264" height="66" rx="10" fill="#070b11" stroke="#83c167" stroke-width="2.5"/>
+    <text x="794" y="213" class="code" fill="#ffff74">10.233.65.3:80</text>
+    <rect x="662" y="265" width="264" height="66" rx="10" fill="#070b11" stroke="#657689" stroke-width="2.5"/>
+    <text x="794" y="307" class="code" fill="#aebdcc">10.233.66.2:80</text>
+    <text x="316" y="341" class="note" fill="#aebdcc">同一条 TCP 连接沿用这次选择的后端</text>
+  </g>
+</svg>

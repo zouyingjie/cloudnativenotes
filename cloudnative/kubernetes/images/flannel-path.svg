@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="672" height="322" role="img" aria-labelledby="title desc">
+  <title id="title">Flannel 的 VXLAN 与 host-gw</title>
+  <desc id="desc">node1 上的 Pod 访问 node2 上的 10.233.65.3。VXLAN 以 node2 的 IP 封装报文。host-gw 直接以 node2 为下一跳，帧内只有原来的 IP 包。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:32px; font-weight:600 }
+      .code { font:600 26px Menlo,Consolas,monospace }
+      .note { font-size:25px }
+    </style>
+    <g id="node" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-38" y="-29" width="76" height="24" rx="4"/><rect x="-38" y="5" width="76" height="24" rx="4"/><path stroke="currentColor" d="M-28 -17h4m7 0h4M-28 17h4m7 0h4M10 -17h17M10 17h17"/></g>
+  </defs>
+  <rect width="960" height="460" rx="16" fill="#070b11"/>
+  <rect width="960" height="460" rx="16" fill="url(#grid)"/>
+  <g fill="#e6edf6">
+    <use href="#node" x="125" y="58" color="#58c4dd"/>
+    <text x="125" y="124" class="major" fill="#58c4dd">node1</text>
+    <text x="125" y="160" class="code" fill="#aebdcc">172.19.0.8</text>
+    <path d="M125 183V414" stroke="#657689" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
+    <use href="#node" x="835" y="58" color="#83c167"/>
+    <text x="835" y="124" class="major" fill="#83c167">node2</text>
+    <text x="835" y="160" class="code" fill="#aebdcc">172.19.0.13</text>
+    <path d="M835 183V414" stroke="#657689" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
+    <text x="480" y="55" class="major" fill="#ff9966">VXLAN</text>
+    <rect x="248" y="79" width="464" height="120" rx="10" fill="#070b11" stroke="#ff9966" stroke-width="2.5"/>
+    <text x="480" y="118" fill="#ff9966">外层目的 IP  172.19.0.13</text>
+    <rect x="263" y="137" width="434" height="49" rx="5" fill="#070b11" stroke="#58c4dd" stroke-width="2.5"/>
+    <text x="480" y="171" fill="#58c4dd">内层目的 IP  10.233.65.3</text>
+    <g transform="translate(125 225)" fill="#ff9966"><circle r="5"/><path d="M0 0H698" stroke="#ff9966" stroke-width="3" fill="none"/><path d="M710 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="480" y="287" class="major" fill="#cba6f7">host-gw</text>
+    <text x="480" y="331" fill="#cba6f7">下一跳  172.19.0.13</text>
+    <rect x="263" y="350" width="434" height="49" rx="5" fill="#070b11" stroke="#58c4dd" stroke-width="2.5"/>
+    <text x="480" y="384" fill="#58c4dd">目的 IP  10.233.65.3</text>
+    <g transform="translate(125 420)" fill="#cba6f7"><circle r="5"/><path d="M0 0H698" stroke="#cba6f7" stroke-width="3" fill="none"/><path d="M710 0l-21 -9 5 9 -5 9Z"/></g>
+  </g>
+</svg>

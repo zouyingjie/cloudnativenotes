@@ -6,6 +6,8 @@
 
 CKA 和 CKAD 是 CNCF 官方认证的 Kubernetes 管理员和开发者认证。CKA 考察对 Kubernetes 集群的能力，而 CKAD 则需要具备开发 Kubernetes 应用的能力。就整体难度不大，把 CKA 和 CKAD 考过之后，就算是对 Kubernetes 入门了。
 
+> 本文是基于 1.19 版本时的考试经历整理的，考试环境、考纲、报名优惠等都可能已经变化，请以[官方说明](https://www.cncf.io/training/certification/cka/)为准。
+
 
 之前把 CKA/CKAD 认证考过了，简单总结下考试经验，希望对需要的同学有所帮助。
 
@@ -49,9 +51,9 @@ CKA 考试主要包括下面几项内容：
 ![在这里插入图片描述](https://i-blog.csdnimg.cn/blog_migrate/c6a31af0b22b377e38471f300834da3c.png#pic_center)
 
 
-详细考纲考纲参见 [CKA_Curriculum](https://github.com/cncf/curriculum/blob/master/CKA_Curriculum_v1.19.pdf)。
+最新考纲参见 [CKA_Curriculum](https://github.com/cncf/curriculum/blob/master/CKA_Curriculum.pdf)。
 
-- 注：2020 年 9 月 1 号之后，考试集群版本变为 1.19，并且减少了安全相关的内容，将其移到了即将上线的 [CKS](https://github.com/cncf/curriculum/blob/master/CKS_Curriculum_%20v1.19%20Coming%20Soon%20November%202020.pdf) 考试中，但依然会考察 RBAC 相关的内容。
+- 注：2020 年 9 月 1 号之后，考试集群版本变为 1.19，并且减少了安全相关的内容，将其移到了 [CKS](https://github.com/cncf/curriculum/blob/master/CKS_Curriculum.pdf) 考试中，但依然会考察 RBAC 相关的内容。
 
 
 #### 2. 考官检查事项
@@ -127,9 +129,9 @@ CKA 考试主要包括下面几项内容：
 
 **2 . etcd 数据的备份与恢复**
 
-- 参考文档: [kubernetes-the-hard-way](https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/practice-questions-answers/cluster-maintenance/backup-etcd/etcd-backup-and-restore.md)
+- 参考文档: [Operating etcd clusters for Kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/)
 
-**3 . Deployment 的的水平扩展**
+**3 . Deployment 的水平扩展**
 
 - 参考文档[Scaling a Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#scaling-a-deployment)
 
@@ -142,7 +144,7 @@ CKA 考试主要包括下面几项内容：
 题目很简单，一般是查看某个 Pod 的指定内容的日志然后输出到某个文件中：
 
 ```
-kubectl logs -f PodNmae [containerName]| grep "" > file
+kubectl logs -f PodName [containerName]| grep "" > file
  ```
  
 
@@ -155,11 +157,11 @@ kubectl logs -f PodNmae [containerName]| grep "" > file
 
 
 
-**8. 为 Pod 创建 NodeType 类型的 Service**
+**8. 为 Pod 创建 NodePort 类型的 Service**
 
 - 参考文档：[Service](https://kubernetes.io/docs/concepts/services-networking/service/)
 
-**9. 根据指定的的路径和 Service 创建 Ingress**
+**9. 根据指定的路径和 Service 创建 Ingress**
 
 - 参考文档：[Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)
 
@@ -169,7 +171,7 @@ kubectl logs -f PodNmae [containerName]| grep "" > file
 
 **11. 根据指定条件创建 PV、PVC 并挂载到 Pod，之后修改 PVC 的容量**
 
-- 参考文档：[Configure a Pod to Use a PersistentVolume for Storage](https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/)
+- 参考文档：[Configure a Pod to Use a PersistentVolume for Storage](https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/)
 - 参考文档：[Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)
 
 **12 . 给已有的 Pod 添加 sidecar 容器来收集日志**
@@ -185,7 +187,7 @@ kubectl logs -f PodNmae [containerName]| grep "" > file
 - 执行集群升级
     - 升级主节点 ``kubeadm upgrade apply v1.19.3``
     - 升级 worker 节点：``kubeadm upgrade node``
-- 升级 kubelet: ``apt-get install kubeamd=1.19.0-00``
+- 升级 kubelet: ``apt-get install kubelet=1.19.0-00``
 - 完成后重新启用节点 ``kubectl uncordon nodeName``
 
 
@@ -200,7 +202,7 @@ kubectl logs -f PodNmae [containerName]| grep "" > file
 
 **16. 集群排错，某个 worker 节点处于 NotReady，找出原因并恢复**
 
-这是我考试时候的最后一道题目，权重 13%，但题目不难，原因是 worker 节点的 kubelet 没有启动，ssh 登陆到 worker 节点使用 ``systemctl`` 启动就好了。
+这是我考试时候的最后一道题目，权重 13%，但题目不难，原因是 worker 节点的 kubelet 没有启动，ssh 登录到 worker 节点使用 ``systemctl`` 启动就好了。
 
 下面是一些 tip:
 

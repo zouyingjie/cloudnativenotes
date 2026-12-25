@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="672" height="343" role="img" aria-labelledby="title desc">
+  <title id="title">Calico 的路由通告和数据转发</title>
+  <desc id="desc">node2 将 10.233.65.0/26 网段的路由通告给 node1。node1 将发往 10.233.65.3 的数据包交给 node2，由 node2 交给本机的 Pod。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:32px; font-weight:600 }
+      .code { font:600 26px Menlo,Consolas,monospace }
+      .note { font-size:25px }
+    </style>
+    <g id="node" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-38" y="-29" width="76" height="24" rx="4"/><rect x="-38" y="5" width="76" height="24" rx="4"/><path stroke="currentColor" d="M-28 -17h4m7 0h4M-28 17h4m7 0h4M10 -17h17M10 17h17"/></g>
+    <g id="pod" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -32L32 -15V17L0 34l-32 -17v-32Z"/><path d="M-32 -15L0 2l32 -17M0 2v32M-16 -23l32 17v14" stroke="currentColor"/></g>
+  </defs>
+  <rect width="960" height="490" rx="16" fill="#070b11"/>
+  <rect width="960" height="490" rx="16" fill="url(#grid)"/>
+  <g fill="#e6edf6">
+    <use href="#node" x="132" y="55" color="#58c4dd"/>
+    <text x="132" y="117" class="major" fill="#58c4dd">node1</text>
+    <text x="132" y="154" class="code" fill="#aebdcc">172.19.0.8</text>
+    <path d="M132 172V260" stroke="#657689" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
+    <use href="#pod" x="132" y="383" color="#58c4dd"/>
+    <text x="132" y="461" class="code" fill="#58c4dd">10.233.64.4</text>
+    <use href="#node" x="828" y="55" color="#83c167"/>
+    <text x="828" y="117" class="major" fill="#83c167">node2</text>
+    <text x="828" y="154" class="code" fill="#aebdcc">172.19.0.13</text>
+    <path d="M828 172V260" stroke="#657689" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
+    <use href="#pod" x="828" y="383" color="#83c167"/>
+    <text x="828" y="461" class="code" fill="#83c167">10.233.65.3</text>
+    <text x="480" y="80" class="major" fill="#ff9966">BGP 路由通告</text>
+    <text x="480" y="128" class="code" fill="#ff9966">10.233.65.0/26</text>
+    <g transform="translate(828 186) rotate(180)" fill="#ff9966"><circle r="5"/><path d="M0 0H684" stroke="#ff9966" stroke-width="3" fill="none" stroke-dasharray="6 8"/><path d="M696 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="480" y="248" class="major" fill="#58c4dd">IP 数据包</text>
+    <g transform="translate(132 278)" fill="#58c4dd"><circle r="5"/><path d="M0 0H684" stroke="#58c4dd" stroke-width="3" fill="none"/><path d="M696 0l-21 -9 5 9 -5 9Z"/></g>
+    <g transform="translate(132 340) rotate(-90)" fill="#58c4dd"><circle r="5"/><path d="M0 0H50" stroke="#58c4dd" stroke-width="3" fill="none"/><path d="M62 0l-21 -9 5 9 -5 9Z"/></g>
+    <g transform="translate(828 278) rotate(90)" fill="#83c167"><circle r="5"/><path d="M0 0H50" stroke="#83c167" stroke-width="3" fill="none"/><path d="M62 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="480" y="338" fill="#aebdcc">下一跳   172.19.0.13</text>
+    <text x="480" y="387" fill="#ffff74">目的 IP   10.233.65.3</text>
+    <text x="202" y="322" class="note" fill="#aebdcc">veth</text>
+    <text x="758" y="322" class="note" fill="#aebdcc">veth</text>
+  </g>
+</svg>
