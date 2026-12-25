@@ -34,6 +34,7 @@ export const sidebar = [
         link: '/common-design/testing/unit-test',
         children: [
           '/common-design/testing/unit-test',
+          '/common-design/testing/integration',
           '/common-design/testing/function',
           '/common-design/testing/contract',
           '/common-design/testing/load',

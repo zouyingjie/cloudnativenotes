@@ -14,6 +14,13 @@ export default defineUserConfig({
   title: '云原生架构笔记',
   description: '构建大规模高可用的分布式系统',
   base: "/cloudnativenotes/",
+  pagePatterns: [
+    '**/*.md',
+    '!.vuepress',
+    '!node_modules',
+    // 尚未完成的草稿，暂不发布
+    '!common-design/testing/spring-boot-unit-testing.md',
+  ],
   extendsMarkdown: (md) => {
       md.use(imsize)
   },

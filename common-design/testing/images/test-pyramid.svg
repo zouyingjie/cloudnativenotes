@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 454" width="1000" height="454">
+  <title id="title">测试金字塔</title>
+  <desc id="desc">以计费为例，大量单元测试验证各项计费规则，集成测试验证数据库读写，少量端到端测试覆盖提交任务到生成账单的完整流程。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" stroke="#172432" fill="none"/>
+    </pattern>
+    <style>
+      text { font: 25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; fill: #e6edf6 }
+      .heading { font-size:31px; font-weight:600; fill:currentColor }
+      .layer { fill:currentColor; fill-opacity:.15; stroke:currentColor; stroke-width:3; stroke-linejoin:round }
+      .lead { stroke-width:2; stroke:currentColor; fill:none }
+    </style>
+  </defs>
+  <rect width="1000" height="454" rx="16" fill="#070b11"/>
+  <rect width="1000" height="454" rx="16" fill="url(#grid)"/>
+  <g color="#ffff74">
+    <path class="layer" d="M260 39L195 147H325Z"/>
+    <path d="M242 108H278M251 97l-11 11 11 11M269 97l11 11-11 11" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="299" cy="104" r="5.5" fill="currentColor"/>
+    <path class="lead" d="M299 104H555"/>
+    <text x="585" y="98" class="heading">端到端测试</text>
+    <text x="585" y="139">从用户提交任务到生成账单</text>
+  </g>
+  <g color="#58c4dd">
+    <path class="layer" d="M188 159H332L400 272H120Z"/>
+    <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M229 201v30m20-30v30m-10-15h43"/>
+      <rect x="217" y="199" width="44" height="34" rx="5" fill="#0e1e29"/>
+      <rect x="278" y="199" width="25" height="34" rx="5"/>
+      <path d="M226 209h13m-13 9h24"/>
+    </g>
+    <circle cx="367" cy="217" r="5.5" fill="currentColor"/>
+    <path class="lead" d="M367 217H555"/>
+    <text x="585" y="211" class="heading">集成测试</text>
+    <text x="585" y="252">验证账单的写入和查询</text>
+  </g>
+  <g color="#83c167">
+    <path class="layer" d="M113 284H407L481 407H39Z"/>
+    <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="208" cy="346" r="18"/><circle cx="260" cy="346" r="18"/><circle cx="312" cy="346" r="18"/>
+      <path d="M200 346l6 6 10-12M252 346l6 6 10-12M304 346l6 6 10-12"/>
+    </g>
+    <circle cx="444" cy="346" r="5.5" fill="currentColor"/>
+    <path class="lead" d="M444 346H555"/>
+    <text x="585" y="340" class="heading">单元测试</text>
+    <text x="585" y="381">验证各种规格和时长的计费规则</text>
+  </g>
+</svg>
