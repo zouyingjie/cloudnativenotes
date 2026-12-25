@@ -17,8 +17,8 @@ export const sidebar = [
         children: [
           '/common-design/modeling/history.md',
           '/common-design/modeling/innodb.md',
-          '/common-design/modeling/index.md',
           '/common-design/modeling/newsql.md',
+          '/common-design/modeling/index.md',
         ],
       },
       {
@@ -58,9 +58,9 @@ export const sidebar = [
       '/distributed-system-theory/overview.md',
       '/distributed-system-theory/sharding.md',
       '/distributed-system-theory/replication.md',
-      '/distributed-system-theory/transaction.md',
       '/distributed-system-theory/clock.md',
       '/distributed-system-theory/consistency-consensus.md',
+      '/distributed-system-theory/transaction.md',
     ],
   },
   {

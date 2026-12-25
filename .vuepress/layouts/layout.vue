@@ -13,11 +13,11 @@
     <aside id="book-sidebar" ref="sidebar" class="sidebar" :inert="isMobile && !sidebarOpen" :aria-hidden="isMobile && !sidebarOpen ? true : undefined">
       <NavbarItems />
       <div class="sidebar-caption"><span>阅读导航</span><span aria-hidden="true">CONTENTS</span></div>
-      <nav aria-label="全书章节"><ul class="chapter-tree"><BookSidebarItem v-for="item in sidebarItems" :key="item.link || item.text" :item="item" /></ul></nav>
+      <nav aria-label="全书章节" @click="onSidebarClick"><ul class="chapter-tree"><BookSidebarItem v-for="item in sidebarItems" :key="item.link || item.text" :item="item" /></ul></nav>
       <div class="sidebar-note">从工程实践出发，<br>理解系统背后的设计。<a href="https://github.com/zouyingjie/cloudnativenotes" target="_blank" rel="noopener noreferrer">GitHub · 交流与勘误 ↗</a></div>
     </aside>
     <main id="main-content" class="page reading-main" tabindex="-1">
-      <div class="theme-default-content">
+      <div class="theme-default-content" :data-page="page.path">
         <div v-if="isIndex" class="book-kicker"><span>云原生架构笔记</span><span aria-hidden="true">CLOUD NATIVE NOTES</span></div>
         <Content :key="page.path" />
         <div v-if="!isIndex" class="page-info"><GithubButton data-icon="octicon-star" href="https://github.com/zouyingjie/cloudnativenotes">Star 关注</GithubButton><span v-if="pageWords">{{ pageWords.toLocaleString('zh-CN') }} 字</span></div>
@@ -31,7 +31,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { usePageData, usePageFrontmatter } from '@vuepress/client'
 import { useRoute } from 'vue-router'
 import { useDarkMode, useSidebarItems } from '@vuepress/theme-default/lib/client/composables/index.js'
@@ -65,7 +65,7 @@ const revealCurrentChapter = () => {
   cancelAnimationFrame(sidebarFrame)
   sidebarFrame = requestAnimationFrame(() => {
     const container = sidebar.value
-    const current = container?.querySelector('[aria-current="page"]')
+    const current = container?.querySelector('[aria-current="location"]') ?? container?.querySelector('[aria-current="page"]')
     if (!current || (isMobile.value && !sidebarOpen.value)) return
     const bounds = container.getBoundingClientRect()
     const item = current.getBoundingClientRect()
@@ -74,10 +74,14 @@ const revealCurrentChapter = () => {
     }
   })
 }
+provide('revealCurrentChapter', revealCurrentChapter)
 const syncMobile = () => {
   isMobile.value = mobileQuery.matches
   if (!isMobile.value) sidebarOpen.value = false
   revealCurrentChapter()
+}
+const onSidebarClick = (event) => {
+  if (isMobile.value && event.target.closest('a')) sidebarOpen.value = false
 }
 const closeOnEscape = (event) => {
   if (event.key === 'Escape' && sidebarOpen.value) {

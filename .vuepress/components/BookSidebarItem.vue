@@ -10,17 +10,22 @@
       <ul class="chapter-children">
         <li v-if="hasOwnPage">
           <RouterLink :to="item.link" class="chapter-link" :class="{ active: isCurrent(item.link) }" :aria-current="isCurrent(item.link) ? 'page' : undefined">总览</RouterLink>
+          <PageOutline v-if="isCurrent(item.link)" sidebar />
         </li>
         <BookSidebarItem v-for="child in item.children" :key="child.link || child.text" :item="child" :depth="depth + 1" />
       </ul>
     </template>
-    <RouterLink v-else-if="item.link" :to="item.link" class="chapter-link" :class="{ active: isCurrent(item.link) }" :aria-current="isCurrent(item.link) ? 'page' : undefined">{{ item.text }}</RouterLink>
+    <template v-else-if="item.link">
+      <RouterLink :to="item.link" class="chapter-link" :class="{ active: isCurrent(item.link) }" :aria-current="isCurrent(item.link) ? 'page' : undefined">{{ item.text }}</RouterLink>
+      <PageOutline v-if="isCurrent(item.link)" sidebar />
+    </template>
   </li>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import PageOutline from './PageOutline.vue'
 
 const props = defineProps({ item: { type: Object, required: true }, depth: { type: Number, default: 0 } })
 const route = useRoute()
