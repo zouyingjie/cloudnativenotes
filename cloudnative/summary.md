@@ -45,10 +45,11 @@
   - Kubernetes
   - 服务网格
 - 服务治理
-  - 服务依赖管理
-  - 服务生命周期管理
-  - 服务注册与发现
-  - 服务弹力设计
+  - [服务依赖管理](service/dependency.md)
+  - [服务注册与发现](service/discovery.md)
+  - [服务生命周期管理](service/lifecycle.md)
+  - [弹性伸缩与故障自愈](service/scale.md)
+  - [服务整栈编排](service/stack.md)
 - 流量治理
   - [多级分流](traffic/overview.md)
   - [流量路由](traffic/routing.md)

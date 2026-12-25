@@ -137,9 +137,10 @@ export const sidebar = [
         link: '/cloudnative/service/dependency',
         children: [
           '/cloudnative/service/dependency',
-          '/cloudnative/service/stack',
           '/cloudnative/service/discovery',
           '/cloudnative/service/lifecycle',
+          '/cloudnative/service/scale',
+          '/cloudnative/service/stack',
         ],
       },
       {
