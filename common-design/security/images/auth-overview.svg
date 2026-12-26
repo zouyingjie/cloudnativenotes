@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 490" width="1000" height="490" role="img" aria-labelledby="title desc">
+  <title id="title">云原生架构下的认证与授权</title>
+  <desc id="desc">客户端登录后，身份服务签发 JWT。入口网关校验 JWT 并检查接口访问权限，通过 mTLS 与业务服务相互认证。业务服务校验数据访问权限。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+    </style>
+  </defs>
+  <rect width="1000" height="490" rx="16" fill="#070b11"/>
+  <rect width="1000" height="490" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g transform="translate(155 83)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-35" y="-27" width="70" height="54" rx="5"/><path d="M-34 -12H34M-26 -19h3m6 0h3"/><path d="M-12 -2l-9 9 9 9M12 -2l9 9-9 9M3 -3l-6 20" stroke="#58c4dd"/>
+    </g>
+    <text x="155" y="153" class="major">客户端</text>
+    <g transform="translate(845 83)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-26" y="-4" width="52" height="35" rx="5"/><path d="M-16 -4V-13a16 16 0 0 1 32 0V-4"/><circle cy="10" r="4" stroke="#cba6f7"/><path d="M0 14v8" stroke="#cba6f7"/>
+    </g>
+    <text x="845" y="153" class="major">统一身份服务</text>
+    <text x="500" y="66" fill="#ffff74">用户登录</text>
+    <g fill="#ffff74">
+      <circle cx="276" cy="83" r="5.5"/>
+      <path d="M276 83H709" stroke="#ffff74" stroke-width="3"/>
+      <path d="M724 83l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="500" y="138" fill="#58c4dd">签发访问令牌（JWT）</text>
+    <g fill="#58c4dd">
+      <circle cx="724" cy="155" r="5.5"/>
+      <path d="M724 155H291" stroke="#58c4dd" stroke-width="3"/>
+      <path d="M276 155l22 -9 -5 9 5 9Z"/>
+    </g>
+    <circle cx="155" cy="191" r="5.5" fill="#58c4dd"/>
+    <path d="M155 191V282" stroke="#58c4dd" stroke-width="3"/>
+    <path d="M155 299l-9 -22 9 5 9 -5Z" fill="#58c4dd"/>
+    <text x="290" y="251" fill="#58c4dd">携带 JWT 发起请求</text>
+    <path d="M845 191V256Q845 273 828 273H466L227 342" stroke="#aebdcc" stroke-dasharray="7 7" stroke-width="2.5" fill="none"/>
+    <path d="M211 347l19 -15 -2 10 8 7Z" fill="#aebdcc"/>
+    <text x="660" y="252" fill="#aebdcc">提供验签公钥</text>
+    <g transform="translate(155 354)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <path d="M0 -30L27 -20V0Q27 17 0 31Q-27 17-27 0V-20Z"/><path d="M-13 -1l9 9 18-19" stroke="#83c167"/>
+    </g>
+    <text x="155" y="422" class="major">入口网关</text>
+    <g transform="translate(845 354)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-33" y="-28" width="66" height="24" rx="4"/>
+      <rect x="-33" y="4" width="66" height="24" rx="4"/>
+      <path d="M-23 -16h7m-7 32h7" stroke="#83c167" stroke-width="5"/>
+    </g>
+    <text x="845" y="422" class="major">业务服务</text>
+    <text x="500" y="340" fill="#cba6f7">转发请求</text>
+    <g fill="#cba6f7">
+      <circle cx="256" cy="357" r="5.5"/>
+      <path d="M256 357H729" stroke="#cba6f7" stroke-width="3"/>
+      <path d="M744 357l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="500" y="402" fill="#aebdcc">服务网格 · mTLS 双向认证</text>
+    <text x="155" y="463" fill="#58c4dd">校验 JWT 和接口权限</text>
+    <text x="845" y="463" fill="#83c167">校验数据访问权限</text>
+  </g>
+</svg>

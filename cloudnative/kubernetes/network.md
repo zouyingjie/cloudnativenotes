@@ -1,12 +1,12 @@
 # 网络原理
 
-Kubernetes 最复杂的部分应该是网络和存储，本篇我们介绍下网络的相关知识，对基于 Flannel 和 Calico 插件的网络通信原理做简要分析。
+Kubernetes 最复杂的部分应该是网络和存储。本篇我们先介绍 Linux 网络相关的知识，再以 Flannel 和 Calico 为例，看下不同节点上的 Pod 是如何通信的，最后介绍 Service、DNS 以及集群外部访问服务的过程。
 
 ## 网络基础概念
 
 ### Linux Network Stack
 
-Linux 网络栈示例如下，其符合 TCP/IP 网络模型以及 OSI 模型的理念，网络数据包在链路层、网络层、传输层、应用层之前逐层传递、
+下图是 Linux 网络栈。主机发送数据时，数据由应用层依次经过传输层、网络层和链路层，接收数据时则相反。
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/250827-network-stack.png)
 
@@ -18,7 +18,7 @@ Linux 网络栈示例如下，其符合 TCP/IP 网络模型以及 OSI 模型的�
 
 简单来说，netfilter 在网络层提供了 5 个钩子（hook），当网络包在网络层传输时，可以通过 hook 注册回调函数来对网络包做相应的处理，hook 如图所示：
 
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/n8s-network-01.png)
+![Netfilter 处理数据包的 5 个 hook](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/n8s-network-01.png)
 
 图片来自 [Connecting some of the dots between Nftables, Iptables and Netfilter](https://www.teldat.com/blog/en/nftables-and-netfilter-hooks-via-linux-kernel/)
 
@@ -72,12 +72,12 @@ Tables 里列有由上到下代表的 table 的执行顺序，由此我们可以
 - **本机路由到其他机器的包：** `PREROUTING(raw, mangle, dnat) -> FORWARD(mangle, filter, security) -> POSTROUTING(mangle, snat)`
 - **本地发送到其他机器的包：** `OUTPUT(raw, mangle, dnat, filter, security) -> POSTROUTING（mangle, snat）`
 
-整理流程如图所示：
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/iptables-002.png)
+整体流程如图所示：
+![数据包经过 Netfilter 各条链和 iptables 规则表的顺序](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/iptables-002.png)
 
 图片来自 [Netfilter packet flow](https://commons.wikimedia.org/wiki/File:Netfilter-packet-flow.svg)
 
-netfilter 和 iptables（以后会还会引入 nfttables）是 kube-proxy 实现基础，通过 ClusterIP 实现由 Service 到 Pod 的通信就是通过 iptables 实现的，本篇后续将详细介绍其通信过程。
+在 Linux 中，kube-proxy 可以通过配置 iptables 规则实现从 Service 到 Pod 的请求转发，后面我们会结合具体的规则看一下这个过程。
 
 ### IPSet
 
@@ -96,9 +96,9 @@ netfilter 和 iptables（以后会还会引入 nfttables）是 kube-proxy 实现
 
 Linux 内核支持两种虚拟网络设备的方案 [TUN/TAP](https://en.wikipedia.org/wiki/TUN/TAP) 和 [Veth(Virtual Ethernet，虚拟以太网)](https://man7.org/linux/man-pages/man4/veth.4.html)，容器主要是基于 Veth 设备实现网络通信的，因此我们这里只对 Veth 做简单介绍。
 
-使用过网线的同学应该体验过，当我们电脑要联网时，需要将网线的一头插到电脑，另一头插到网孔上。veth 又称为虚拟以太网对（Virtual Ethernet Pair），它就像一根网线一样有两个头，从一个头进来的数据包会直接从另一个头出去。它是在 2.16 版本和网络命名空间一块引入的，旨在解决不同网络 namespace 之间的通信。
+使用过网线的同学应该体验过，当我们电脑要联网时，需要将网线的一头插到电脑，另一头插到网孔上。veth 又称为虚拟以太网对（Virtual Ethernet Pair），它就像一根网线一样有两个头，从一个头进来的数据包会直接从另一个头出去。
 
-两个不同的容器就是两个不同的网络 namespace，veth 就是那根“网线”，一头在这个容器，另一头在另一个容器中，这样两个容器就可以通过 veth 进行通信了，具体细节我们后续会分析。
+比如两个容器分别使用了不同的网络 namespace，我们就可以将 veth 的两端分别放到这两个 namespace 中，实现两个容器间的通信。
 
 #### 虚拟交换机：bridge
 
@@ -130,36 +130,25 @@ $ sudo ip link show type bridge
 
 #### 虚拟网络通信：VXLAN
 
-有了物理层的 veth 和基于二层通信的 Linux Bridge，容器网络已经能够轻松的实现本机通信。但如果想在更大规模的分布式系统中进行通信，还需要更高层级的虚拟化才行，否则依赖于物理主机的网络互联在当今时代已经变得不够灵活。
+通过 veth 和 Linux Bridge，我们可以将一台主机上的几个容器连接到同一个二层网络中。如果容器分布在不同的主机上，两台主机之间又隔着路由器，就不能直接把一台主机上的以太网帧发送给另一台主机上的容器了。
 
-为了解决远程物理网络间的灵活通信问题，人们提出了 [软件定义网络（Software Defined Network，SDN）](https://en.wikipedia.org/wiki/Software-defined_networking) 的理念，其核心思想就是在物理网络之上，通过软件构建出一层虚拟化的网络，从而实现灵活的信息通信和流量控制。被构建出来的网络结构中，位于下层的物理网络被称为 Underlay，负责基础物理网络的管理和互通（三层互通）；位于上层的虚拟逻辑网络被称为 Overlay，它用来实现满足上层需求的网络拓扑结构和通信处理。
+我们可以在已有的 IP 网络上再构建一层虚拟网络。主机之间通信使用的底层网络称为 Underlay，建立在它之上的虚拟网络称为 Overlay。
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/250829-overlay-network-CAZ55HEj.png)
 
-软件定义网络的发展已经有 10 多年的历史了，期间发展出了众多硬件和软件层面的解决方案。由于以 Kubernetes 和 Docker 代表的容器间通信会使用到 Overlay 和 VXLAN 技术，因此这里只对 VXLAN 做简要介绍。
-
-VXLAN（Virtual Extensible LAN）的前身是 VLAN（Virtual Local Area Network，虚拟局域网），其主要用来**划分广播域**，使得各个广播域实现逻辑隔离，只有域内的机器可以进行二层通信。广播域之间必须通过三层路由进行通信。
+在介绍 VXLAN 之前，我们先看下 VLAN（Virtual Local Area Network，虚拟局域网）。在交换机上划分 VLAN，可以把一个二层网络划分为多个广播域。比如一台机器通过 ARP 广播查询另一台机器的 MAC 地址时，广播只会在它所属的 VLAN 内传播。
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/280829-vlan-communication-01.gif)
 [图片来源](https://trac.gateworks.com/wiki/linux/vlan)
 
-假设我们一个物理网络环境内有非常多的机器，机器二层通信时必须携带 MAC 头，一般都是通过 ARP 广播的形式获取目标 MAC 地址。但当环境内机器过多时，就会形成广播风暴，可能会引发严重的网络拥塞，但如果通过 VLAN 实现隔离，广播就只会在虚拟域内进行，从而减少影响。
+VLAN ID 占 12 位，除去保留的取值，通常有 4094 个可用的 VLAN ID。另外，跨交换机部署同一个 VLAN 时，沿途的交换机也需要有相应的配置。
 
-VLAN 的设计存在两个问题：
+[VXLAN（Virtual eXtensible Local Area Network）](https://www.rfc-editor.org/rfc/rfc7348.html) 将原始以太网帧封装在 UDP 包中，主机之间只要能够通过 IP 网络传递这些 UDP 包，就可以在两端建立一个虚拟的二层网络。其通信过程如下。
 
-1. **VLAN ID 的限制**：传统 VLAN 使用12位的VLAN ID，最多支持 4096 个 VLAN，而在大规模数据中心环境中往往需要更多的隔离域。
-
-2. **跨物理网络的限制**：传统 VLAN 只能在同一物理网络内进行隔离，无法跨越不同的物理网络进行通信。
-
-为了解决上述问题，IETF 定义了 VXLAN 规范，虽然从名字上好像是 VLAN 的扩展协议，但和 VLAN 只能在二层工作不同，VXLAN 一开始就是为三层网络设计的，它是 [Network Virtualization over Layer 3，NVO3，三层虚拟化网络](https://datatracker.ietf.org/wg/nvo3/about/) 规范之一，也是最主流的规范。
-
-VXLAN 是典型的 Overlay 网络，通过 **MAC in UDP** 的报文形式封装数据，其大致流程如下：
-
-- 通信双方支持三层互联，两端都会创建 VETP（VXLAN Tunnel Endpoints，VXLAN 隧道端点）设备。
-- 容器发送数据时，原始的二层 Frame 被发送至 VETH，添加 VXLAN Header 封装为 VXLAN 报文。
-- VXLAN 报文被主机封装为 UDP 包走正常的 IP 路由发送至目的主机。
-- UDP 包达到目的主机，携带的数据，即 VXLAN 报文被 VETP 设备处理。
-- VETP 设备解析出原始 Frame 发送至目标容器。
+- 两台主机之间的 IP 网络互通，在两端分别创建 VTEP（VXLAN Tunnel Endpoint，VXLAN 隧道端点）。
+- 发送端的 VTEP 将原始以太网帧加上 VXLAN 头，封装到 UDP 包中。
+- 外层 IP 包的源地址和目的地址分别是两个 VTEP 的 IP 地址。底层网络根据外层 IP 地址进行转发。
+- 接收端的 VTEP 解包后，得到原始的以太网帧，再转发给目的容器。
   
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/250829-vxlan-001.png)
 
@@ -171,48 +160,21 @@ VXLAN 是典型的 Overlay 网络，通过 **MAC in UDP** 的报文形式封装�
 
 - **Outer MAC Header**：MAC 头信息，主要包含宿主机 MAC 地址以及下一站的目标 MAC 地址。
 - **Outer IP Header**：IP 包信息，这里主要封装的是宿主机的 IP 和目的主机的 IP 地址。
-- **UDP Header**：UDP 包，主要用于封装 VXLAN 报文，目标端口为 VXLAN Port，一般固定为 4789。
-- **VXLAN Header**：VXLAN 信息，主要字段是占 24 位的 VNI（VXLAN Network Identifier）字段，用于标识 VXLAN 中的不同租户，24 位理论上的最大数量为 2^24 - 1 = 16777215，约为 1677 万。
+- **UDP Header**。VXLAN 的标准 UDP 目的端口为 4789，具体实现也可以使用其他端口。比如后面介绍的 Flannel 在 Linux 上默认使用 8472。
+- **VXLAN Header**。其中的 VNI（VXLAN Network Identifier）占 24 位，可以区分约 1677 万个虚拟网络。
 - **Origin Frame**：原始帧，由容器发出的二层帧数据包。
 
-Linux 从 3.12 版本开始对 VXLAN 的支持达到完全完备的程度，其具有的高灵活性，可扩展和易于管理等特点：
-
-- VXLAN 使用 24 位的 VXLAN 网络标识符（VNI），理论最多支持 1600 万虚拟网络。
-- 完全可以在现有 IP 网络运行，无需对底层网络进行大规模改造。
-- 只要数据中心间支持三层通信，就可以通过 VXLAN 建立隧道，实现跨数据中心的灵活通信。
-
-当然，任何方案都是一种 trade-off，VXLAN 在具有上述优势的同时，也会有一些不足：
-
-- **传输效率不足**：从上面的包结构分析中我们看到，报文新增了大约 50byte（Outer MAC Header 14 byte，Outer IP Header 20 byte， UDP Header 8 byte，VXLAN Header 8 byte），在传输大量数据时 50byte 的额外消耗不算什么，但对于小包传递会造成较大的额外开销。
-
-- **传输性能下降**：这是所有需要封包解包的隧道技术的通病，和正常通信相比，传输流程多了 VXLAN 的封包与解包操作，会造成额外的资源消耗和性能损失。
+从上面的报文结构中可以看到，使用 IPv4 时，封装后通常会增加 50 个字节，分别是 14 个字节的以太网头、20 个字节的 IP 头、8 个字节的 UDP 头和 8 个字节的 VXLAN 头。所以当主机网卡的 MTU 为 1500 时，使用 VXLAN 的 Pod 网卡的 MTU 通常会设置为 1450，给封装预留出这 50 个字节。
 
 ## Kubernetes 网络通信
 
 ### Container To Container
 
-对于 Kubernetes，网络通信的面临四种情况：
+同一个 Pod 中的容器共享网络 namespace，有相同的 IP 地址，也共用一套端口。比如一个 Pod 中运行了两个容器，其中一个容器中的 Nginx 监听了 80 端口，在另一个容器中就可以通过 `localhost:80` 访问 Nginx。
 
-- 容器到容器（Container To Container）通信
-- Pod 到 Pod（Pod To Pod）通信
-- Pod 到 Service（Pod To Service）通信
-- 外部到 Service（External To Service）通信
+如果把这两个容器分别部署到两个 Pod 中，即使两个 Pod 都运行在同一台主机上，访问 `localhost:80` 也只能访问到自己所在的 Pod。下面我们先用 Docker 看下两个网络 namespace 之间的通信过程，再看下 Kubernetes 中不同节点上的 Pod 是如何通信的。
 
-熟悉了上述相关网络概念后，我们先对容器到容器（Container To Container）通信过程进行分析，后面会对其他场景进行讨论。
-
-Docker 容器的网络有 4 种类型：
-
-- **Bridge** ：默认的网络模式，使用软件桥接的模式让链接到同一个Bridge上的容器进行通讯。
-  
-- **Host**：直接使用本机的网络资源，和普通的原生进程拥有同等的网络能力。
-
-- **MacVLAN**：允许为容器分配mac地址，在有直接使用物理网络的需求下可以使用该网络类型。 
-  
-- **Overlay**：在多个 Docker 宿主机之间创建一个分布式的网络，让属于不同的宿主机的容器也能进行通讯。
-
-Bridge, Host, MacVLAN 都是本机网络，Overlay 是跨宿主机的网络。当不允许 container 使用网络时，比如生成密钥哈希计算、有相关安全性需求的场景下，可以将网络类型设置成 None，即不允许该容器有网络通讯能力。
-
-我们重点关注 Bridge 网桥模式，Docker 启动时会创建一个名为 docker0 的网桥，同主机上容器之间的通信都是通过该网桥实现的。
+前面我们介绍了 veth 和 bridge，Docker 默认的 bridge 网络就用到了这两种设备。Docker 启动时会创建一个名为 docker0 的网桥，同一台主机上接入这个网桥的容器可以通过它互相通信。
 
 ```bash
 $ ip addr
@@ -238,10 +200,7 @@ $ ip addr
        valid_lft forever preferred_lft forever
    ```
 
-可以看到有 docker0 设备，其 IP 地址为 ``172.18.0.1/16``，这样之后创建的所有容器的 IP 地址都在 ``172.18.0.0/16`` 网段下，docker0 是该网段下的第一个地址。
-
-
-当启动容器后，docker 会通过 Veth（Virtual Ethernet）对将容器和 docker0 网桥连起来，同时修改容器内的路由规则，当 container1 向 container2 发起请求时，基于路由规则会将请求路由到 docker0 网桥，然后在转发到 container2 中。我们使用如下命令创建两个 Nginx 容器，并查看其网络设备：
+可以看到 docker0 的 IP 地址为 `172.18.0.1/16`。我们在默认的 bridge 网络下启动两个 Nginx 容器，Docker 会给每个容器分配一个 `172.18.0.0/16` 网段的地址，并通过一对 veth 设备将容器和 docker0 连接起来。
 
 - 创建容器
 
@@ -264,6 +223,7 @@ d0cdb3f0af4f   nginx     "/docker-entrypoint.…"   13 seconds ago   Up 12 secon
 - 查看网络设备
 
 ```bash
+$ ip link
 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
@@ -318,7 +278,7 @@ d0cdb3f0af4f  ~  ip addr
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/container-network.png)
 
-知道了容器内网的网络情况，我们在看下数据是怎样传输的。首先看下容器内部的路由表信息
+下面我们看下第一个容器中的路由表。
 
 ```
 d0cdb3f0af4f  ~  route -n
@@ -328,9 +288,9 @@ Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
 172.18.0.0      0.0.0.0         255.255.0.0     U     0      0        0 eth0
 ```
 
-所有请求 `172.1.0.0/16` 网段的都会走 eth0 网卡，我们知道这个网卡是与 docker0 相连的，因此网络包会被发送给 docker0 网桥，最终由网桥进行地址转发，将网络包发送给对应的容器或者主机。
+访问同一网段 `172.18.0.0/16` 的另一个容器时，数据包通过 eth0 发出，经由与它配对的 veth 设备到达 docker0 网桥，再由网桥根据目的 MAC 地址转发给对应的容器。
 
-我们在来看下主机的路由表：
+我们再看下主机的路由表。
 
 ```
 $ route -n
@@ -410,43 +370,11 @@ PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.
 
 ### CNI 规范
 
-鉴于网络通信的复杂性与专业性，Kubernetes 本身并没有提供网络相关的功能。业界的做法是将网络功能从容器运行时以及容器编排工具中剥离出去，形成容器网络标准，具体实现以插件的形式接入，从而具有更好的扩展性，
+前面的例子中，我们创建了网络 namespace 和 veth 设备，又给网卡分配了 IP 地址。Kubernetes 在创建 Pod 时，也需要做类似的工作。
 
-在早期 Docker 提出过 CNM 规范（Container Network Model，容器网络模型），但被后来 Kubernetes 提出的 [CNI（Container Network Interface，容器网络接口）规范](https://github.com/containernetworking/cni) 代替，两者功能基本一致。CNI 主要定义了两种能力：
+[CNI（Container Network Interface）](https://www.cni.dev/docs/spec/) 规定了容器运行时调用网络插件的方式。比如添加网络时，容器运行时会将网络 namespace 的路径、网卡名称等信息传递给插件，由插件负责配置网络。IP 地址的分配与回收还可以交给专门的 IPAM（IP Address Management）插件来完成。
 
-- **网络生命周期管理**：主要负责网络的创建、删除等操作。
-- **IP 地址管理**：主要包括 IP 地址的分配与回收，这里要求 Pod 的 IP 在集群内具有唯一性。
-
-下面是 [cni](https://github.com/containernetworking/cni/blob/260917dab05ca7352c90c97a3537f8c808aa56b2/libcni/api.go#L103C1-L125C2) 定义的接口，可以看到操作类只有 Add 和 Del 两种方法。
-```go
-type CNI interface {
-	AddNetworkList(ctx context.Context, net *NetworkConfigList, rt *RuntimeConf) (types.Result, error)
-	CheckNetworkList(ctx context.Context, net *NetworkConfigList, rt *RuntimeConf) error
-	DelNetworkList(ctx context.Context, net *NetworkConfigList, rt *RuntimeConf) error
-	GetNetworkListCachedResult(net *NetworkConfigList, rt *RuntimeConf) (types.Result, error)
-	GetNetworkListCachedConfig(net *NetworkConfigList, rt *RuntimeConf) ([]byte, *RuntimeConf, error)
-
-	AddNetwork(ctx context.Context, net *PluginConfig, rt *RuntimeConf) (types.Result, error)
-	CheckNetwork(ctx context.Context, net *PluginConfig, rt *RuntimeConf) error
-	DelNetwork(ctx context.Context, net *PluginConfig, rt *RuntimeConf) error
-	GetNetworkCachedResult(net *PluginConfig, rt *RuntimeConf) (types.Result, error)
-	GetNetworkCachedConfig(net *PluginConfig, rt *RuntimeConf) ([]byte, *RuntimeConf, error)
-
-	ValidateNetworkList(ctx context.Context, net *NetworkConfigList) ([]string, error)
-	ValidateNetwork(ctx context.Context, net *PluginConfig) ([]string, error)
-
-	GCNetworkList(ctx context.Context, net *NetworkConfigList, args *GCArgs) error
-	GetStatusNetworkList(ctx context.Context, net *NetworkConfigList) error
-
-	GetCachedAttachments(containerID string) ([]*NetworkAttachment, error)
-
-	GetVersionInfo(ctx context.Context, pluginType string) (version.PluginInfo, error)
-}
-```
-
-有了 CNI 规范，针对容器的网络操作就只需要面向 CNI 即可，在创建 Pod 时，由由容器运行时访问 CNI 接口，最终由网络插件完成 Pod 网络环境的设置，而 Kubernetes 不关心具体的实现细节。大致工作流程如下：
-
-1. 所有可用的插件全部位于 `/opt/cni/bin` 目录。
+我们在节点上可以看到已经安装的 CNI 插件。
 
 ```
 $ ls /opt/cni/bin/
@@ -454,9 +382,9 @@ bandwidth  calico       dhcp   firewall  host-device  ipvlan    macvlan  ptp  st
 bridge     calico-ipam  dummy  flannel   host-local   loopback  portmap  sbr  tap     vlan
 ```
 
-2. 被选定的 CNI 插件会在 `/etc/cni/net.d/` 目录下创建配置文件，以 flannel 为例配置如下：
+以 Flannel 为例，在 `/etc/cni/net.d/` 目录下可以看到如下配置。
 
-```
+```json
 {
   "cniVersion": "0.3.1",
   "name": "container-cni-list",
@@ -474,249 +402,130 @@ bridge     calico-ipam  dummy  flannel   host-local   loopback  portmap  sbr  ta
 }
 ```
 
-3. 容器运行时基于上述配置将列表的第一个插件选择为默认插件。
+创建一个普通的 Pod 时，kubelet 通过 CRI 调用容器运行时创建 Pod Sandbox。容器运行时准备好网络 namespace 后，按照上面的配置调用 flannel 插件，执行 `ADD` 操作。
 
-4. kubelet 给予 CRI 接口调用容器运行时创建 Pod。
-5. 容器运行时负责创建网络 namespace，并调用 CNI 为 Pod 分配网络。
-6. CNI 配置完成后将 IP 地址等信息返回给容器运行时，在由 kubelet 更新到 Pod 的状态字段中，完成网络配置。
+flannel 插件根据本节点分配到的子网生成配置，再调用 bridge 插件将 Pod 接入网桥，默认由 host-local 插件分配 IP 地址。网络配置完成后，容器运行时就可以将 Pod 的 IP 地址等信息返回给 kubelet。同一个 Pod 中的业务容器都使用这个网络 namespace。删除 Pod、清理网络时，容器运行时会调用插件执行 `DEL` 操作，释放相应的资源。
 
-通过 CNI 这种开放性设计，Kubernetes 不需要在关心复杂的网络实现，转而交给社区去实现，从而打造出了丰富的 Kubernetes 网络插件形态。下面是一些常见的 CNI 插件：
+下面是一些常用的 CNI 插件。
 
-
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/k8s-network-02.png)
+![常用的 CNI 插件](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/k8s-network-02.png)
 
 ### 跨主机的网络通信
 
-Docker 是单机的，而 Kubernetes 通常是多节点的集群，因此不同节点的 Pod 需要进行跨主机的网络通信。跨主机的网络通信方案目前主要有三种方式：
+同一台主机上的两个 Pod 可以通过网桥互相通信，也可以由主机直接路由转发。两个 Pod 分别部署在两台主机上时，主机之间的网络通常只知道主机的 IP 地址，给 Pod 分配的地址在这个网络中未必能路由。
 
-**Overlay 模式**
+比如我们在使用 Flannel 的集群中部署了 3 个 Nginx Pod，分别运行在 3 个节点上。将节点和 Pod 的 IP 地址整理如下。
 
-在基础物理网络之上，在虚拟化一层网络来进行网络通信。像 Flannel 的 VXLAN 、Calico 的 IPIP 模式、Weave 等 CNI 插件都采用的了该模式。
+| 节点 | 节点 IP | Pod 所在网段 | Pod IP |
+| --- | --- | --- | --- |
+| node1 | 172.19.0.8 | 10.233.64.0/24 | 10.233.64.4 |
+| node2 | 172.19.0.13 | 10.233.65.0/24 | 10.233.65.3 |
+| node3 | 172.19.0.15 | 10.233.66.0/24 | 10.233.66.2 |
 
-**路由模式**
+node1 能访问 node2 的 `172.19.0.13`，并不表示它知道发往 `10.233.65.3` 的数据包应该交给 node2。常见的处理方式有两种。
 
-该模式下跨主机的网络通信是直接通过宿主机的路由转发实现的，和 Overlay 相比其优势在于无需额外的封包解包，性能会有所提升，但坏处是路由转发依赖网络底层环境的支持，要么支持二层连通，要么支持 BGP 协议实现三层互通。Flannel 的 HostGateway 模式、Calico 的 BGP 模式都是该模式的代表。
-
-**Underlay 模式**
-
-容器直接使用宿主机网络通信，直接依赖于虚拟化设备和底层网络设施，上面的路由模式也算是 Underlay 模式的一种。理论上该模式是性能最好的，但因为必须依赖底层，并且可能需要特定的软硬件部署，无法做到 Overlay 那样的自由灵活的使用。
+- **直接路由**。给 node1 添加一条路由，访问 `10.233.65.0/24` 网段时，下一跳为 `172.19.0.13`。如果中间还要经过其他路由器，这些路由器也需要知道如何到达相应的 Pod 网段。
+- **Overlay 网络**。在原有的数据包外面再封装一层，外层 IP 包的目的地址为 `172.19.0.13`。底层网络（Underlay）把包送到 node2 后，由 node2 解包，再交给 `10.233.65.3`。
 
 ### Pod To Pod
 
-下面以 Flannel 插件的实现为例看下最常见的 Overlay 和路由模式的具体实现。
-
-**注意：Flannel 插件的更新已经停止，实际生产中已经不再建议使用。这里只是为了方便理解选择了相对直观的 Flannel 插件做学习。**
-
-#### Flannel UDP
-
-Flannel 是 CoreOS 为 Kubernetes 设计的配置三层网络（IP层）的开源解决方案。其构建 Overlay 网络有两种模式：UDP 和 VXLAN。我们首先看下 UDP 模式。
-
-Flannel 会创建名为 kube-flannel 的 DaemonSet 对象，从而在每个节点上创建 Pod 运行 flanneld 程序。另外 Flannel 还会创建名为 flannel.0 的虚拟网络设备，在主机网络上创建另外一层扁平的 Overlay 网络。
-
-在 Overlay 网络中，每个 Pod 都有唯一的 IP，Pod 之间可以直接使用 IP 地址和其他节点的 Pod 通信。另外 Kubernetes 会在每个节点上创建一个 cni0 bridge 来实现本机容器的通讯，通信过程和我们上面提到的容器间的网络通信基本一致，这里我们只关注跨节点的网络通信。
-
-首先看一下集群内节点和 Pod 的 IP 地址：
-```shell
-$ kubectl get nodes -o wide
-NAME    STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION       CONTAINER-RUNTIME
-node1   Ready    control-plane   24h   v1.30.4   172.19.0.8    <none>        Ubuntu 22.04 LTS   5.15.0-124-generic   containerd://1.7.23
-node2   Ready    control-plane   24h   v1.30.4   172.19.0.13   <none>        Ubuntu 22.04 LTS   5.15.0-124-generic   containerd://1.7.23
-node3   Ready    <none>          24h   v1.30.4   172.19.0.15   <none>        Ubuntu 22.04 LTS   5.15.0-124-generic   containerd://1.7.23
-
-$ kubectl get pods -o wide
-NAME                               READY   STATUS    RESTARTS   AGE   IP            NODE    NOMINATED NODE   READINESS GATES
-nginx-deployment-576c6b7b6-6rdhf   1/1     Running   0          24h   10.233.66.2   node3   <none>           <none>
-nginx-deployment-576c6b7b6-jdt7x   1/1     Running   0          24h   10.233.64.4   node1   <none>           <none>
-nginx-deployment-576c6b7b6-rrgtc   1/1     Running   0          24h   10.233.65.3   node2   <none>           <none>
-```
-
-查看三个节点的 IP 信息，可以看到每个节点都有 flannel.0 设备，IP 依次是 10.233.64.0/32、10.233.65.0/32、10.233.66.0/32。
-
-```
-$ node1
-11: flannel0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8450 qdisc noqueue state UNKNOWN group default
-    link/ether 02:df:3d:63:5f:1c brd ff:ff:ff:ff:ff:ff
-    inet 10.233.64.0/32 scope global flannel0
-
-$ node2
-11: flannel.0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8450 qdisc noqueue state UNKNOWN group default
-    link/ether 02:df:3d:63:5f:1c brd ff:ff:ff:ff:ff:ff
-    inet 10.233.65.0/32 scope global flannel.0
-
-$ node3
-11: flannel.0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8450 qdisc noqueue state UNKNOWN group default
-    link/ether 02:df:3d:63:5f:1c brd ff:ff:ff:ff:ff:ff
-    inet 10.233.66.0/32 scope global flannel.0
-```
-我们在查看下 node1 节点上的路由表：
-
-```
-$ ip route
-default via 172.19.0.1 dev eth0 proto dhcp src 172.19.0.8 metric 100
-10.233.64.0/24 dev cni0 proto kernel scope link src 10.233.64.1
-10.233.65.0/24 via 10.233.65.0 dev flannel.0 onlink
-10.233.66.0/24 via 10.233.66.0 dev flannel.0 onlink
-```
-可以看到如果是发送给 10.233.64.0/24 即 node1 的 Pod 的 IP 地址，则直接通过 cni0 设备发送，如果是 10.233.65.0/24 和 10.233.66.0/24 也就是访问 node2、node3 的 Pod ，则通过 flannel.0 设备发送，下面是整体通信流程：
-
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/250829-flannel-upd-01.png)
-
-- 创建原始 IP 包，源地址为 node1 中 Pod IP，目的地址为 node2 中 Pod IP。
-- 数据包通过 veth 设备从 node1 的 Pod 发送到 cni0 bridge。
-- cni0 bridge 将数据包发送到 flannel.0 设备（根据主机路由表判断）。
-- 发给 flannel.0 的包会由 flanneld 程序处理，它会将 IP 包作为数据打包到 UDP 包中，并在 etcd 中找到目标 Pod 所在节点的 IP 地址（即 Node2 的 IP 地址），最终封装为完整的 IP 包进行发送。
-- Node2 收到 IP 包后进行逆向操作，先将数据报发送给 flanneld 程序，解包后经 flannel.1、cni0 bridge 最终发送到容器。
-
-在 UDP 模式下，flanneld 程序需要将数据包打包到 UDP 包中，然后发送给目标节点，目标节点再进行解包，可以看到每次打包都需要 3 次内核态和用户态的转换，因此 UDP 模式下性能较低，已经不再推荐使用。
-
+下面我们就以 `10.233.64.4` 访问 `10.233.65.3` 为例，看下 Flannel 和 Calico 分别是如何实现跨主机通信的。
 
 #### Flannel VXLAN
 
-Flannel 默认采用 VXLAN 模式，通过 VXLAN 在主机之间建立逻辑隧道，并且直接在内核打包，从而提升性能。在 VXLAN 模式下，每个节点都会创建一个 VTEP 设备，可以通过 `ip link show type vxlan` 查看。执行命令后可以看到，我们的三个节点每个节点都有 flannel.1 的 vxlan 设备，端口为 8472，VNI 为 1。
+使用 [Flannel](https://github.com/flannel-io/flannel) 时，每个节点分配到一个子网。各个节点上都运行着 flanneld，它可以获取到其他节点的子网以及节点 IP 等信息。
 
-```
-$ node1 > ip -d addr show type vxlan
+Flannel 早期的 UDP 模式由用户空间的 flanneld 读写 TUN 设备，负责数据包的封装和解封装。现在常用的 [VXLAN 模式](https://github.com/flannel-io/flannel/blob/master/Documentation/backends.md)由 flanneld 维护路由表、邻居表和转发表，数据包的封装和解封装在内核中完成。
+
+在 node1 上查看 VXLAN 设备和路由表，摘取其中几行。
+
+```bash
+$ ip -d addr show type vxlan
 11: flannel.1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8450 qdisc noqueue state UNKNOWN group default
-    link/ether 02:df:3d:63:5f:1c brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 68 maxmtu 65535
-    vxlan id 1 local 172.19.0.8 dev eth0 srcport 0 0 dstport 8472 nolearning ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
+    vxlan id 1 local 172.19.0.8 dev eth0 srcport 0 0 dstport 8472 nolearning
     inet 10.233.64.0/32 scope global flannel.1
 
-
-$ node2 > ip -d addr show type vxlan
-10: flannel.1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8450 qdisc noqueue state UNKNOWN group default
-    link/ether aa:4d:1c:d6:b1:4a brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 68 maxmtu 65535
-    vxlan id 1 local 172.19.0.13 dev eth0 srcport 0 0 dstport 8472 nolearning ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
-    inet 10.233.65.0/32 scope global flannel.1
-
-
-$ node3 > ip -d addr show type vxlan
-10: flannel.1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8450 qdisc noqueue state UNKNOWN group default
-    link/ether 3a:71:37:9f:0f:b9 brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 68 maxmtu 65535
-    vxlan id 1 local 172.19.0.15 dev eth0 srcport 0 0 dstport 8472 nolearning ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
-    inet 10.233.66.0/32 scope global flannel.1
+$ ip route
+10.233.64.0/24 dev cni0 proto kernel scope link src 10.233.64.1
+10.233.65.0/24 via 10.233.65.0 dev flannel.1 onlink
+10.233.66.0/24 via 10.233.66.0 dev flannel.1 onlink
 ```
 
-Flannel 在 VXLAN 模式下的数据传输过程如下：
+可以看到访问本机的 Pod 走 cni0 网桥，访问 node2 上的 Pod 走 flannel.1 设备。这里的 `10.233.65.0` 是 node2 上 flannel.1 设备的 IP 地址。另外，flannel.1 的 MTU 为 8450，是因为这台主机网卡的 MTU 为 8500，同样给封装预留了 50 个字节。
 
-![flannel-vxlan](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/flannel-vxlan.png)
+1. 数据包从 Pod 的 eth0 经 veth 和 cni0 到达 node1。node1 查找路由表，将发往 `10.233.65.3` 的数据包交给 flannel.1。
+2. node1 根据邻居表找到对端 flannel.1 的 MAC 地址，再根据 VXLAN 转发表找到对端节点的 IP 地址 `172.19.0.13`，封装后通过主机的 eth0 发出。
+3. node2 收到 UDP 包后，由 VXLAN 设备解包，再经本机路由和 cni0 网桥将数据包交给目的 Pod。
 
-1. Pod 发送请求，IP 包的源地址和目的地址是源 Pod IP 和目的 Pod IP。
-2. 数据报经由 cni0 bridge 传输到 flannel.1 设备进行 VXLAN 封包，然后作为 UDP 包发出。
-3. node1 将 UDP 包发送到 node2
-4. node2 收到 UDP 包后，flannel.1 设备接收进行解包，获取内部的数据包。
-5. 数据包发送到 cni0 bridge 设备，然后转发到目标 Pod。
+我们用 tcpdump 抓包后，用 Wireshark 打开看下 UDP 包中 VXLAN 的信息。
 
-我们用 tcpdump 抓包后用 wireshark 打开看下 UDP 包中 VXLAN 的信息如下：
+![Flannel VXLAN 抓包，外层是节点 IP，内层是 Pod IP](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/flannel-vxlan-wireshark.png)
 
-- 外层包目的地址是 node2 的 IP 地址：172.19.0.13。
-- 外层包目的端口为 8472，对应 flannel.1 的端口
-- VNI 为 1，表示 flannel.1 对应的 VNI
-- VXLAN 内部封装的 IP 包源地址和目的地址就是源 Pod 和目标 Pod 的 IP 地址。
-
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/flannel-vxlan-wireshark.png)
-
+外层 IP 包的目的地址为 `172.19.0.13`，UDP 目的端口为 8472，VNI 为 1，和上面 flannel.1 的配置一致。展开 VXLAN 报文可以看到，里面 IP 包的目的地址仍然是 `10.233.65.3`。
 
 #### Flannel host-gw
 
-Flannel 的 host-gw 模式是基于路由的网络方案，和 VXLAN 模式不同，host-gw 模式下，Flannel 会直接将数据包发送给目标节点，无需经过中间的 VXLAN 隧道。可以通过修改其配置设置为 `host-gw` 来设置。
-
-```yaml
-net-conf.json:
-----
-{
-  "Network": "10.233.64.0/18",
-  "EnableIPv4": true,
-  "Backend": {
-    "Type": "host-gw"      
-  }
-}
-```
-
-在 host-gw 模式下，当 Pod 创建并分配 IP 时，Flannel 会在主机创建路由规则，Pod 之间的通信是通过 IP 路由实现的。我们在创建一个三实例的 Nginx Deployment 并查看主机的路由规则。
+将 Flannel 的后端改为 `host-gw` 后，再看下 node1 的路由表。
 
 ```bash
-$ ip link show type vxlan
-
-
-$ ip -d addr
-1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
-    inet 127.0.0.1/8 scope host lo
-
-2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8500 qdisc mq state UP group default qlen 1000
-    inet 172.19.0.8/20 metric 100 brd 172.19.15.255 scope global eth0
-
-
-23: cni0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8500 qdisc noqueue state UP group default qlen 1000
-
-    inet 10.233.64.1/24 brd 10.233.64.255 scope global cni0
-       valid_lft forever preferred_lft forever
-
-24: veth36c11991@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8500 qdisc noqueue master cni0 state UP group default
-
-25: vethf7cb8841@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8500 qdisc noqueue master cni0 state UP group default
-
-26: nodelocaldns: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default
-  
-27: vethadfffbd3@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8500 qdisc noqueue master cni0 state UP group default
-  
-
 $ ip -d route
-unicast default via 172.19.0.1 dev eth0 proto dhcp scope global src 172.19.0.8 metric 100
 unicast 10.233.64.0/24 dev cni0 proto kernel scope link src 10.233.64.1
 unicast 10.233.65.0/24 via 172.19.0.13 dev eth0 proto boot scope global
 unicast 10.233.66.0/24 via 172.19.0.15 dev eth0 proto boot scope global
-unicast 172.19.0.0/20 dev eth0 proto kernel scope link src 172.19.0.8 metric 100
-unicast 172.19.0.1 dev eth0 proto dhcp scope link src 172.19.0.8 metric 100
-unicast 183.60.82.98 via 172.19.0.1 dev eth0 proto dhcp scope global src 172.19.0.8 metric 100
-unicast 183.60.83.19 via 172.19.0.1 dev eth0 proto dhcp scope global src 172.19.0.8 metric 100
-```
-可以看到主机上没有创建 vxlan 设备，而是建好了 3 条路由规则：
-
-```bash
-$ ip -d route
-unicast 10.233.64.0/24 via 172.19.0.8 dev eth0 proto boot scope global
-unicast 10.233.65.0/24 dev cni0 proto kernel scope link src 10.233.65.1
-unicast 10.233.66.0/24 via 172.19.0.15 dev eth0 proto boot scope global
-
-$ kubectl get nodes -o wide
-NAME    STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION       CONTAINER-RUNTIME
-node1   Ready    control-plane   12m   v1.30.4   172.19.0.8    <none>        Ubuntu 22.04 LTS   5.15.0-124-generic   containerd://1.7.23
-node2   Ready    control-plane   12m   v1.30.4   172.19.0.13   <none>        Ubuntu 22.04 LTS   5.15.0-124-generic   containerd://1.7.23
-node3   Ready    <none>          11m   v1.30.4   172.19.0.15   <none>        Ubuntu 22.04 LTS   5.15.0-124-generic   containerd://1.7.23
-
-
-$ kubectl get pods -o wide
-NAME                               READY   STATUS    RESTARTS   AGE    IP            NODE    NOMINATED NODE   READINESS GATES
-nginx-deployment-576c6b7b6-8snps   1/1     Running   0          104s   10.233.65.3   node2   <none>           <none>
-nginx-deployment-576c6b7b6-8t282   1/1     Running   0          104s   10.233.66.2   node3   <none>           <none>
-nginx-deployment-576c6b7b6-ttn9g   1/1     Running   0          104s   10.233.64.4   node1   <none>           <none>
 ```
 
-我们以 node02 节点看到的 `unicast 10.233.64.0/24 via 172.19.0.8 dev eth0 proto boot scope global` 这条规则为例，其含义是**对 10.233.64.0/24 网段的数据包，通过 eth0 网卡，发往 172.19.0.8 这个 IP 地址**。
+同样是访问 `10.233.65.0/24` 网段，这次的下一跳变成了 node2 的 IP 地址 `172.19.0.13`，数据包直接通过主机的 eth0 发出。
 
-因此如果我们访问位于 Node01 的 nginx-deployment-576c6b7b6-ttn9g（IP：10.233.64.4），那么数据包会通过 eth0 网卡，发往 172.19.0.8 这个 IP 地址，然后通过 172.19.0.8 这个 IP 地址，发往 10.233.64.4 这个 IP 地址。
+![Flannel 使用 VXLAN 和 host-gw 时，node1 发往 node2 的数据包](./images/flannel-path.svg)
 
-![host-gw](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/flannel-hostgw.png)
+node1 通过 ARP 获取的是 `172.19.0.13` 对应的 MAC 地址，发送的以太网帧的目的 MAC 地址是 node2 网卡的 MAC 地址，而 IP 包的目的地址还是 `10.233.65.3`。node2 收到后查找本机路由表，就可以把数据包转发给对应的 Pod。
 
-host-gw 有几个特点：
-
-- 省去了 overlay 网络的封包解包过程，性能上会有所提升。host-gw 的性能损失大约在 10% 左右，而其他所有基于 VXLAN 隧道机制的网络方案，性能损失在 20%~30% 左右。
-  
-- 通过路由规则可以看到，当在 node02 访问 node01 的 Pod 时，数据包是直接路由到了 node01，node02 需要通过 ARP 协议获取 node01 的 Mac 地址后发送数据包，因此 node02 需要和 node01 二层互通。也就是说 host-gw 模式下，K8s 集群节点必须都是二层互通的。
+host-gw 省去了封包、解包的过程，代价是两个节点需要二层互通。
 
 #### Calico BGP 模式
 
+在 host-gw 的例子中，flanneld 根据各节点分配到的子网，在本机添加了到其他节点的路由。[Calico](https://docs.tigera.io/calico/latest/reference/architecture/overview) 也可以通过路由实现 Pod 之间的通信。下面我们以 Linux 上使用 BGP（Border Gateway Protocol，边界网关协议）交换路由、数据包不做封装的情况为例。
 
+为了方便比较，我们沿用上面两个 Pod 的 IP 地址。Calico IPAM 默认以 [64 个 IPv4 地址为一组](https://docs.tigera.io/calico/latest/networking/ipam/change-block-size)给节点分配地址块。假设 node2 分配到的地址块为 `10.233.65.0/26`，其中的 `10.233.65.3` 分配给了 Nginx Pod。
+
+- 创建 Pod 时，Calico 的 CNI 插件为 Pod 创建一对 veth 设备，一端放到 Pod 中，另一端留在主机上。我们在主机上看到的名称以 `cali` 开头的网卡，就是 veth 在主机上的一端。
+- node2 上的 Felix 负责维护到本机 Pod 的路由和网络策略。访问 `10.233.65.3` 时，通过对应的 cali 网卡就可以把数据包送给 Pod，中间无需再接一个 cni0 网桥。
+- node2 上的 BGP 客户端 BIRD 将本节点负责的网段通告给 node1。node1 学习到这条路由后，就知道访问 `10.233.65.0/26` 网段的下一跳是 `172.19.0.13`。
+
+![node2 通过 BGP 向 node1 通告路由，node1 根据路由将数据包转发给 node2 上的 Pod](./images/calico-bgp.svg)
+
+图中两条箭头的方向刚好相反。node2 告诉 node1 哪些地址可以经由它访问，实际通信时数据包由 node1 发往 node2。路由建立后，[数据包由 Linux 内核转发](https://docs.tigera.io/calico/latest/reference/architecture/data-path)，不需要每次通信都向 BIRD 查询路由。
+
+节点比较少时，各个节点之间可以两两建立 BGP 连接。假设有 100 个节点，就需要建立 `100 × 99 / 2 = 4950` 个连接。节点较多时，可以使用 [Route Reflector](https://docs.tigera.io/calico/latest/networking/configuring/bgp) 转发路由信息，Pod 之间的流量仍然可以直接在两个节点之间传递。
+
+#### Calico IPIP 与 VXLAN
+
+上面的例子中，两个节点在同一个子网内。如果两个节点分别位于不同的子网，中间的路由器又没有到 Pod 网段的路由，直接发送目的地址为 `10.233.65.3` 的 IP 包，路由器就不知道该往哪里转发了。
+
+这种情况下，可以让底层网络只负责转发两个节点之间的数据包。Calico 支持 [IPIP 和 VXLAN](https://docs.tigera.io/calico/latest/networking/configuring/vxlan-ipip) 两种封装方式。
+
+- **IPIP**（IP in IP）直接在原始 IP 包外面再加一个 IP 头。发送端的主机将数据包交给 `tunl0` 设备封装，接收端的主机解包后，根据内层 IP 包的目的地址将其转发给 Pod。
+- **VXLAN** 和前面介绍的 Flannel VXLAN 原理一样，将以太网帧封装到 UDP 包中，Calico 在 Linux 上使用的 VXLAN 设备通常叫 `vxlan.calico`。
+
+![同一个 Pod 的 IP 包直接发送、采用 IPIP 和 VXLAN 封装时的报文结构](./images/calico-encapsulation.svg)
+
+**BGP 解决的是路由信息如何传递的问题，IPIP 和 VXLAN 解决的是数据包如何封装的问题。** 比如使用 IPIP 时，Calico 默认仍通过 BGP 分发路由。使用 VXLAN 时，默认由 Felix 根据集群中的节点和地址分配信息设置路由，可以不使用 BGP。
+
+如果只希望跨子网通信时封装数据包，可以配置 `CrossSubnet`。比如上面 node1 和 node2 都在 `172.19.0.0/20` 网段内，两个节点之间就可以直接路由转发，访问其他子网中节点上的 Pod 时才需要封装。
+
+和 Flannel 的 host-gw 相比，使用 BGP 时还可以将 Pod 网段的路由通告给支持 BGP 的路由器。这样即使两个节点不在同一个子网中，只要沿途的路由器都能正确转发 Pod 的数据包，也可以省去隧道封装。
+
+除了提供 Pod 之间的网络通信，Calico 还可以根据 [NetworkPolicy](./security.md#_8-network-policy) 限制哪些 Pod 可以互相访问。这部分我们在安全机制一篇中介绍。
 
 ### Service To Pod
 
 #### Service 简介
 
-Kuberetes 通过抽象的 Service 来组织对集群内 pod 的访问，因为 pod 是可以被动态创建和销毁的，其 IP 地址也会随之变化，所以需要一个抽象的资源来做稳定的服务发现和负载均衡，Service 就是这样一个资源对象。Service 通过 `Label Selector` 来选定一组 Pod，然后为这组 Pod 提供一个稳定的访问入口。
+前面我们直接使用 Pod 的 IP 地址访问 Nginx。如果删除其中一个 Pod，Deployment 会重新创建一个 Pod，新创建的 Pod 可能被调度到其他节点上，IP 地址也会随之变化。
 
-我们使用如下 yaml 文件创建一个有 3 个副本的 nginx deployment 并创建 Service。
+Kubernetes 通过 [Service](https://kubernetes.io/zh-cn/docs/concepts/services-networking/service/) 给这组 Pod 提供一个固定的访问入口。我们在创建 Nginx Deployment 的同时，给它创建一个名为 `nginx-service` 的 Service。
 
-```bash
+```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -735,7 +544,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: nginx:latest  # 使用最新的 NGINX 镜像
+        image: nginx:latest
         ports:
         - containerPort: 80
 ---
@@ -753,143 +562,203 @@ spec:
   - protocol: TCP
     port: 80          # Service 的端口
     targetPort: 80    # Pod 内容器的端口
-
 ```
 
-虽然 Service 是对 Pod 的代理和负载均衡，但 Service 和 Pod 并不直接发生关联，而是通过 Endpoints 对象关联。处于 Running 状态，并且通过 readinessProbe 检查的 Pod 会出现在 Service 的 Endpoints 列表里，当某一个 Pod 出现问题时，Kubernetes 会自动把它从 Endpoints 列表里摘除掉。
-
-在早期版本中， Service 只会包含一个 Endpoints 对象，当 Pod 的 IP 发生变化时，Endpoints 对象的 IP 也会随之变化，但这样可能会导致 Endpoints 对象的 IP 列表频繁变化，比如某个 Pod 有 3000 个副本需要滚动升级，这样会导致 Endpoints 至少变动 3000 次，同时也会导致 iptables 规则频繁更新，从而导致性能问题。
-
-为了解决这个问题，Kubernetes 在 1.14 版本引入了 EndpointSlice 并在 1.19 版本默认启用，其思路非常简单：将一个 Endpoints 对象分成多个 EndpointSlice 对象。每次变更只更新部分 EndpointSlice 对象，从而减少 Endpoints 对象的变动。
-
-![EndpointSlice](https://miro.medium.com/v2/resize:fit:720/format:webp/1*6qbSvRldvpgPIExIq8fiGw.png)
-
-图片来自：[A Hands-On Guide to Kubernetes Endpoints & EndpointSlices](https://medium.com/@muppedaanvesh/a-hands-on-guide-to-kubernetes-endpoints-endpointslices-%EF%B8%8F-1375dfc9075c)
-
-下面是使用上述 yaml 创建的 nginx 的 Pod、Service、Endpoints 对象，可以看到有一个和 Service 同名的 Endpoints 对象，包含了3 个 Pod 的 IP。
+Service 通过 `selector` 选择同一命名空间下标签为 `app: nginx` 的 Pod。我们看下创建的 Service 以及它对应的后端地址。
 
 ```bash
-$ kubectl get svc
-NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
-kubernetes      ClusterIP   10.233.0.1      <none>        443/TCP   44h
-nginx-service   ClusterIP   10.233.32.140   <none>        80/TCP    24h
+$ kubectl get svc nginx-service
+NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+nginx-service   ClusterIP   10.233.40.88   <none>        80/TCP    98s
 
-$ kubectl get endpoints
-NAME            ENDPOINTS                                         AGE
-nginx-service   10.233.102.131:80,10.233.71.2:80,10.233.75.2:80   24h
-
-
-$ kubectl get endpointslices
-NAME                   ADDRESSTYPE   PORTS   ENDPOINTS                                AGE
-nginx-service-zsrzj    IPv4          80      10.233.102.131,10.233.75.2,10.233.71.2   25h
-
-$ kubectl get pods  -o wide
-NAME                                READY   STATUS    RESTARTS   AGE   IP               NODE    NOMINATED NODE   READINESS GATES
-nginx-deployment-54b9c68f67-cfpgf   1/1     Running   0          24h   10.233.75.2      node2   <none>           <none>
-nginx-deployment-54b9c68f67-kldjf   1/1     Running   0          24h   10.233.71.2      node3   <none>           <none>
-nginx-deployment-54b9c68f67-q4ggs   1/1     Running   0          24h   10.233.102.131   node1   <none>           <none>
+$ kubectl get endpointslices -l kubernetes.io/service-name=nginx-service -o yaml
 ```
 
-Service 是通过 `Label Selector` 来选定要代理的 Pod 的，但其可以分为有 `Label Selector` 和没有 `Label Selector` 的Service， 两者的差别在于：
+[EndpointSlice](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/) 中记录了后端的 IP 地址、端口以及就绪状态等信息。以上面的 3 个 Pod 为例，摘取其中的一部分，内容如下。
 
-- 有 `Label Selector` 的 Service 用来代理一组 Pod，主要是为集群内 Pod 提供服务发现、负载均衡。
-  
-- 没有 `Label Selector` 的 Service 通常用来代理集群外部的服务，主要应用于如下的场景:
-	- 访问的 Service 在生产中是一个集群外服务，比如云数据库。服务不在集群内但是需要通过集群内部访问。
-	- 所访问的服务不在同一个命名空间。
-	- 正在迁移服务到 Kubernetes，并只有部分backend服务移到K8s中。
+```yaml
+ports:
+- port: 80
+  protocol: TCP
+endpoints:
+- addresses: ["10.233.64.4"]
+  conditions:
+    ready: true
+- addresses: ["10.233.65.3"]
+  conditions:
+    ready: true
+- addresses: ["10.233.66.2"]
+  conditions:
+    ready: true
+```
 
-因为 Service 是基于通过 Endpoints 进行代理，所以 Endpoints 内的 IP 地址并不一定都是 Pod 的 IP，完全可以是 K8s 集群外的服务。比如我们的 ElasticSearch 集群是部署在主机上的，可以通过下面的方式创建 Service，这样在应用内部就可以配置固定域名来对 ElasticSearch 进行访问，如果 ElasticSearch 服务的 IP 发生变化，只需要修改 EndPoints 即可无需修改应用配置。
+如果 node2 上的 Pod 就绪探针检查失败，对应的地址还可以保留在 EndpointSlice 中，只是 `ready` 变成了 `false`。等节点上的转发规则更新后，新的连接就会转发给另外两个就绪的 Pod。这期间应用程序访问的地址一直是 `10.233.40.88:80`。
+
+早期 Kubernetes 使用一个 Endpoints 对象记录一个 Service 所有的后端地址。比如一个 Service 有 3000 个后端，其中一个 Pod 的 IP 地址发生变化，也需要更新整个对象。使用 EndpointSlice 后，默认每个对象最多记录 100 个后端，只需要更新涉及的那部分对象。原来的 [Endpoints API](https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/) 从 Kubernetes 1.33 开始被弃用。
+
+Service 也可以不设置 `selector`。比如我们将 Elasticsearch 部署在集群外的几台主机上，希望集群内的应用程序也能通过 Service 访问它，就可以自己维护相应的 EndpointSlice，通过 `kubernetes.io/service-name` 标签将它和同一命名空间内的 Service 关联起来。
 
 ```yaml
 apiVersion: v1
 kind: Service
 metadata:
   name: elasticsearch
-  namespace: default
 spec:
   ports:
-  - port: 9200
-    protocol: TCP
-    targetPort: 9200
-
+  - name: http
+    port: 9200
 ---
-
-apiVersion: v1
-kind: Endpoints
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
 metadata:
-  name: elasticsearch
-  namespace: default
-subsets:
-- addresses:
-  - ip: 192.168.24.14
-  - ip: 192.168.24.15
-  - ip: 192.168.24.16
-  ports:
-    - port: 9200
+  name: elasticsearch-1
+  labels:
+    kubernetes.io/service-name: elasticsearch
+    endpointslice.kubernetes.io/managed-by: manual
+addressType: IPv4
+ports:
+- name: http
+  protocol: TCP
+  port: 9200
+endpoints:
+- addresses: ["192.168.24.14"]
+- addresses: ["192.168.24.15"]
 ```
 
 #### Service 分类
 
-Service 主要有下面 5 种类型（ServiceType）：
+Service 的 `spec.type` 有下面 4 种取值。
 
-##### 5.2.1 ClusterIP
+- **ClusterIP**。默认类型，Kubernetes 给 Service 分配一个集群内使用的虚拟 IP，前面的 `nginx-service` 就是这种类型。
+- **NodePort**。除了可以通过 ClusterIP 访问外，还可以通过节点的 IP 地址和分配的端口访问 Service。默认的端口分配范围为 30000～32767。
+- **LoadBalancer**。由云厂商或 [MetalLB](https://metallb.io/) 等实现提供负载均衡器，集群外部的客户端可以通过负载均衡器对外提供的地址访问 Service。
+- **ExternalName**。给已有的域名起一个别名。比如将 `db-service` 映射到云数据库的域名，DNS 查询会返回一条 CNAME 记录，客户端解析出地址后直接连接数据库，Kubernetes 不参与这次连接的转发。
 
-这是 Service 的默认模式，使用集群内部 IP 进行 Pod 的访问，对集群外不可见。ClusterIP 其实是一条 iptables 规则，不是一个真实的 IP，不能被路由到。kubernetes通过 iptables 把对 ClusterIP:Port 的访问重定向到 kube-proxy 或者具体的 pod 上。
-
-##### 5.2.2 NodePort
-
-NodePort 与 Cluster IP不一样的是，它会集群中的每个节点开一个稳定的端口（范围 30000 - 32767 ）给外部访问。
-
-当 Service 以 NodePort 的方式 expose 的时候，此时该服务会有三个端口：port，targetPort，nodePort。
+我们以 NodePort 为例，看下 Service 中几个端口的区别。
 
 ```yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: hello-world
+  name: nginx-nodeport
 spec:
   type: NodePort
   selector:
-    app: hello-world
+    app: nginx
   ports:
     - protocol: TCP
       port: 8080
       targetPort: 80
       nodePort: 30036
 ```
-- nodePort: 30036 是搭配 NodeIP 提供给集群外部访问的端口。
-- port:8080 是集群内访问该服务的端口。
-- targetPort:80 是Pod 内容器服务监听的端口。
 
-##### 5.2.3 LoadBalancer
+在集群外可以通过 `172.19.0.8:30036` 访问这个 Service，在集群内还可以通过它的 ClusterIP 和 8080 端口访问。两种方式最终访问的都是 Nginx 在 Pod 中监听的 80 端口。这里的 30036、8080 和 80 分别对应 `nodePort`、`port` 和 `targetPort`。
 
-负载均衡器，一般都是在使用云厂商提供的 Kubernetes 服务时，使用各种云厂商提供的负载均衡能力，使我们的服务能在集群外被访问。
+还有一种常用的 Service 叫 Headless Service。它的 `type` 仍然是 `ClusterIP`，只是将 `clusterIP` 设置为 `None`，Kubernetes 就不会给它分配虚拟 IP。我们在下面介绍 DNS 时再看它的用法。
 
-如果是自己部署的集群，Kubernetes 本身没有提供类似功能，可以使用 [MetalLB](https://metallb.universe.tf/) 来部署。
+#### kube-proxy 实现原理
 
-##### 5.2.4 ExternalName Service
+以 Linux 上的 [kube-proxy](https://kubernetes.io/docs/reference/networking/virtual-ips/) 为例，每个节点上的 kube-proxy 都会监听 Service 和 EndpointSlice 的变化，更新本机的转发规则。早期的 userspace 模式会由 kube-proxy 在用户空间代理连接，后来使用的 iptables、IPVS 和 nftables 模式都由内核转发数据包。
 
-ExternalName Service 用来映射集群外服务的 DNS，意思是这个服务不在 Kubernetes 里，但是可以由 Kubernetes 的 Service 进行转发。
+##### iptables 模式
 
-比如：我们有一个AWS RDS 的服务，其地址是 `test.database.aws-cn-northeast1b.com`，但为了屏蔽细节以及为了方便日后的迁移，但我们应用内配置的 URL 是 `db-service`。这时就可以创建一个名为 `db-service` 的 ExternalName Service 将其映射到外部的 DNS 地址。集群内的 pod 访问 db-service 时，Kubernetes DNS 服务器将返回带有 CNAME 记录的 test.database.aws-cn-norheast1b.com。
+假设 node1 上的一个 Pod 访问 `10.233.40.88:80`，这次选中的是 node2 上的 `10.233.65.3:80`。我们结合前面介绍的 Netfilter，看下目的地址是在哪一步发生变化的。
 
+![节点上的 iptables 为新连接选择后端，DNAT 将 Service 地址转换成选中的 Pod 地址](./images/service-dnat.svg)
 
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: db-service
-spec:
-  type: ExternalName
-  externalName: test.database.aws-cn-northeast1b.com
-  ports:
-  - port: 80
+从普通 Pod 发出的数据包经 veth 进入宿主机，经过宿主机的 PREROUTING 链。如果在宿主机上直接执行 `curl http://10.233.40.88`，数据包由本机进程发出，经过 OUTPUT 链。查看 nat 表可以看到，两条链上都有跳转到 KUBE-SERVICES 的规则。
+
+```bash
+$ sudo iptables -t nat -S PREROUTING
+-A PREROUTING -m comment --comment "kubernetes service portals" -j KUBE-SERVICES
+
+$ sudo iptables -t nat -S OUTPUT
+-A OUTPUT -m comment --comment "kubernetes service portals" -j KUBE-SERVICES
 ```
 
-##### 5.2.5 Headless Service
+我们再看下和 `nginx-service` 有关的几条规则。为了方便阅读，这里省略了计数器、注释等信息。
 
-有时候如果我们不需要 Service 作为负载均衡转发请求，我们可以把 ClusterIP 设置成 None，从而创建一个 HeadlessService。示例如下：
+```text
+KUBE-SERVICES
+  10.233.40.88:80  → KUBE-SVC-V2OKYYMBY3REGZOG
+
+KUBE-SVC-V2OKYYMBY3REGZOG
+  probability 0.33333333349  → KUBE-SEP-FOSYNTRPSERVNODE
+  probability 0.50000000000  → KUBE-SEP-2H4DDHMGXF2HFD2H
+                             → KUBE-SEP-76F2POANROK2TCTZ
+
+KUBE-SEP-2H4DDHMGXF2HFD2H
+  DNAT  → 10.233.65.3:80
+```
+
+KUBE-SERVICES 根据目的 IP、协议和端口，找到这个 Service 对应的 KUBE-SVC 链。KUBE-SVC 链中的 3 条规则分别对应 3 个 Pod。
+
+这里第一条规则的匹配概率是 1/3，第二条是 1/2，第三条没有设置概率。因为只有第一条规则没有匹配上时才会匹配第二条，所以选中第二个 Pod 的概率是 `2/3 × 1/2 = 1/3`。剩下的连接匹配第三条规则，3 个 Pod 被选中的概率也就相同了。
+
+假设匹配到第二条规则，数据包会进入 `KUBE-SEP-2H4DDHMGXF2HFD2H` 链，通过 DNAT 将目的地址由 `10.233.40.88:80` 改为 `10.233.65.3:80`。接下来就是前面介绍的 Pod 之间的通信过程了。
+
+Linux 通过 conntrack 记录这次地址转换，响应包返回时会做相反的转换。对客户端来说，它连接的仍是 `10.233.40.88:80`。如果我们使用 HTTP 长连接，同一条 TCP 连接上的多次请求都会到达同一个 Pod。只有新建连接时才会重新选择后端。
+
+有些场景还需要做源地址转换。比如在这个集群中，kube-proxy 给源地址不属于 Pod 网段 `10.233.64.0/18`、访问这个 ClusterIP 的包打上标记，随后在 POSTROUTING 链上通过 MASQUERADE 将请求的源地址改为出口网卡的 IP 地址。这样响应包就会经由做地址转换的节点返回。
+
+##### IPVS 模式
+
+上面我们在 KUBE-SERVICES 链中看到，每个 Service 的 IP 和端口都有相应的匹配规则。随着 Service 数量的增加，顺序匹配的规则也越来越多。IPVS 使用哈希表查找虚拟服务，再根据调度算法选择后端。
+
+在 IPVS 模式下，kube-proxy 会将 ClusterIP 绑定到 `kube-ipvs0` 虚拟网卡上，通过 IPVS 配置虚拟服务和后端地址，同时还会用到 IPSet 和 iptables 处理端口匹配、地址转换等工作。
+
+下面是原来使用 IPVS 模式时执行 `ipvsadm -Ln` 看到的部分信息。
+
+```bash
+$ sudo ipvsadm -Ln
+Prot LocalAddress:Port Scheduler Flags
+  -> RemoteAddress:Port           Forward Weight ActiveConn InActConn
+TCP  10.233.29.12:80 rr
+  -> 10.233.71.2:80               Masq    1      0          0
+  -> 10.233.75.2:80               Masq    1      0          0
+  -> 10.233.102.131:80            Masq    1      0          0
+```
+
+可以看到 `10.233.29.12:80` 对应 3 个后端，调度算法是 `rr`（Round Robin），即轮流将新连接分配给这 3 个 Pod。
+
+##### nftables 模式
+
+nftables 也使用 Linux 内核的 Netfilter。比如我们可以将协议、目的 IP 和端口作为一个组合，在映射表中直接查找对应的 Service 规则，省去逐条匹配的过程。某个 Service 的后端发生变化时，也只需要更新相应的规则。
+
+[nftables 模式](https://kubernetes.io/docs/reference/networking/virtual-ips/#nftables-proxy-mode)在 Kubernetes 1.33 中已进入稳定阶段，需要 Linux 5.13 或以上版本的内核。IPVS 模式从 Kubernetes 1.35 开始被弃用，并[计划在 1.40 版本移除](https://kubernetes.io/blog/2026/11/16/ipvs-removal/)。
+
+### <span id="dns-for-service">DNS 与服务发现</span>
+
+前面我们在访问 Nginx 时使用的是 `10.233.40.88:80`。实际上，在同一个命名空间下的另外一个 Pod 中，我们直接执行 `curl http://nginx-service` 就可以访问 Nginx。
+
+#### Pod 中的域名解析
+
+我们进入 default 命名空间下的一个 Pod，看下它的 DNS 配置。假设集群使用的域名为 `cluster.local`，DNS 服务的 ClusterIP 为 `10.233.0.3`。
+
+```bash
+$ cat /etc/resolv.conf
+nameserver 10.233.0.3
+search default.svc.cluster.local svc.cluster.local cluster.local
+options ndots:5
+```
+
+这部分配置由 kubelet 根据 Pod 的 DNS 策略等信息生成，通过容器运行时提供给 Pod。上面是使用默认的 `ClusterFirst` 策略时常见的配置。
+
+- `nameserver` 指定 DNS 服务器的地址。
+- `search` 指定解析域名时可以依次补上的后缀。
+- `ndots:5` 表示对于没有以点结尾的域名，如果其中的点少于 5 个，解析器通常会先尝试加上 `search` 中的后缀，否则优先按原域名查询。
+
+比如访问 `nginx-service` 时，解析器先尝试查询 `nginx-service.default.svc.cluster.local`，查到对应的 IP 地址后就不用再往下找了。
+
+如果应用程序部署在 test 命名空间下，`search` 中的第一项就变成了 `test.svc.cluster.local`。这时我们可以用 `nginx-service.default` 访问 default 下的服务。加上第二个后缀 `svc.cluster.local` 后，得到的还是上面的域名。
+
+![Pod 查询 nginx-service，CoreDNS 返回 ClusterIP，客户端再访问 Nginx](./images/service-dns.svg)
+
+Kubernetes 中常用 [CoreDNS](https://coredns.io/plugins/kubernetes/) 提供域名解析服务。CoreDNS 的 kubernetes 插件通过 API Server 监听 Service、EndpointSlice 等资源的变化，在本地维护域名解析所需要的信息。查询到 Service 的 IP 地址后，应用程序会向 `10.233.40.88:80` 发起连接，后面的请求转发过程我们在上一节已经介绍过了。
+
+#### 普通 Service 与 Headless Service
+
+我们给前面 3 个 Nginx Pod 再创建一个 Headless Service，使用相同的标签选择器。
 
 ```yaml
 apiVersion: v1
@@ -898,763 +767,159 @@ metadata:
   name: nginx-headless
 spec:
   clusterIP: None
-  ports:
-  - port: 80
   selector:
     app: nginx
+  ports:
+  - port: 80
 ```
 
-下面是相关信息
+在安装了 dig 的容器中分别查询这两个 Service 的 A 记录，结果如下。
 
 ```bash
-$ kubectl get svc
-NAME             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
-nginx-headless   ClusterIP   None            <none>        80/TCP    3s
+$ dig +short nginx-service.default.svc.cluster.local.
+10.233.40.88
 
-
-# ubuntu @ node1 in ~/kubespec [13:54:58]
-$ kubectl get endpoints
-NAME             ENDPOINTS                                         AGE
-nginx-headless   10.233.102.131:80,10.233.71.2:80,10.233.75.2:80   13s
+$ dig +short nginx-headless.default.svc.cluster.local.
+10.233.64.4
+10.233.65.3
+10.233.66.2
 ```
 
-可以看到 Headless Service 自身没有 IP 地址，当 Pod 通过该服务访问时，不会走 kube-proxy 将请求转发到某个 Pod 或外部节点，而是其会返会 Endpoints 列表里的 IP 地址，Pod 拿到 IP 自行决定去访问哪些地址。
-在部署有状态应用经常会用到 HeadlessService 以减少节点之间的通信时间。
+同样是 3 个 Pod，查询普通 Service 得到的是一个 ClusterIP，查询 Headless Service 得到的则是 3 个就绪 Pod 的 IP 地址。后一种情况下，客户端自己选择一个地址建立连接，也就没有了通过 Service 的虚拟 IP 做负载均衡的过程。
 
-这里我们只是简单介绍 Service 的相关定义，更多的使用还请参考官方文档，我们重点来看下 Service 的请求转发是如何实现的。
+如果 node2 上的 Pod 重建后 IP 地址变了，第一条命令的结果仍然是 `10.233.40.88`。等 EndpointSlice 和 DNS 记录更新、缓存过期后，第二条命令就可以查到新地址了。
 
-#### kube-proxy 实现原理
+前面在介绍 [StatefulSet](./controller.md#_4-statefulset) 时，我们给它配置了一个名为 `nginx` 的 Headless Service。假设 StatefulSet 的名称为 `web`，我们还可以通过 `web-1.nginx.default.svc.cluster.local` 单独访问 web-1。即使 web-1 被调度到其他节点上，重新分配了 IP 地址，访问它的域名也没变。
 
-Service 相关的请求转发是由 kube-proxy 组件实现的，每个节点上都会运行该组件。kube-proxy 会监听集群中 Service 和 Endpoints 的变化，并基于此更新每台节点的 iptables 或 ipvs 等规则，从而完成请求的转发。鉴于篇幅原因，我们这里只对最常用的 ClusterIP 类型的 Service 做介绍。
+#### 集群外的域名解析
 
-kube-proxy 的代理模式有下面几种：
+Pod 也经常需要访问集群外的服务。比如访问 `www.example.com`，这个域名中只有两个点，按上面的配置，解析器可能会先查询 `www.example.com.default.svc.cluster.local` 等几个域名，最后才查询 `www.example.com`。前面使用 dig 时在域名末尾加了一个点，表示给出的是完整域名，无需再补后缀。
 
-- UserSpace 模式（已废弃）
-- iptables 模式（默认）
-- ipvs 模式
-- nftables 模式（实验性）
+对于集群域名以外的查询，CoreDNS 通常通过 [forward 插件](https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/)转发给上游 DNS 服务器。如果使用前面介绍的 ExternalName，查询 `db-service.default.svc.cluster.local` 得到的是一条指向云数据库域名的 CNAME 记录，还需要解析这个域名才能得到数据库的 IP 地址。
 
-我们来分别看下这几种模式的工作原理。
-
-##### UserSpace 模式
-
-这是早期使用的一种模式。该模式下，对 Service 的访问会通过 iptables 转到 kube-proxy 程序，再由 kube-proxy 程序转发到对应的 Pod 中。
-
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/kube-proxy-userspace.png)
-
-这种模式的转发是在用户空间的 kube-proxy 程序中进行到，涉及到用户态和内核态的转换，性能较低，已经不再使用。
-
-##### iptables 模式
-
-该模式下，kube-proxy 仅负责设置 iptables 转发规则，对于 Service 的访问通过 iptables 规则做 NAT 地址转换，最终随机访问到某个 Pod。该方式避免了用户态到内核态的转换，提升了性能和可靠性。
-
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/kube-proxy-iptables.png)
-
-需要注意的是，kube-proxy 在 iptables 模式下运行时，如果所选的第一个 Pod 没有响应， 则连接失败。
-
-这与 userspace 模式不同，在 userspace 模式下，kube-proxy 如果检测到第一个 Pod 连接失败，其会自动选择其他 Pod 重试。
-
-可以通过设置 readiness 就绪探针，保证只有正常使用 Pod 可以作为 endpoint 使用，保证 iptables 模式下的 kube-proxy 能访问的都是正常的 Pod，避免将流量通过 kube-proxy 发送到已经发生故障的 Pod 中。
-
-我们设置 kube-proxy 的 mode 为 `iptables` 后看下是如何工作的。
-
-```yml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  labels:
-    app: kube-proxy
-  name: kube-proxy
-  namespace: kube-system
-data:
-  config.conf: |-
-    . . . 
-    mode: iptables
-    . . . 
-```
-首先创建一个 Service 代理三个 Nginx Pod。
-
-```bash
-$ kubectl get svc
-NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
-nginx-service   ClusterIP   10.233.40.88   <none>        80/TCP    98s
-
-$ kubectl get endpoints
-NAME            ENDPOINTS                                      AGE
-nginx-service   10.233.64.4:80,10.233.65.3:80,10.233.66.2:80   102s
-
-$ kubectl get pods -o wide
-NAME                               READY   STATUS    RESTARTS   AGE    IP            NODE    NOMINATED NODE   READINESS GATES
-nginx-deployment-576c6b7b6-6rdhf   1/1     Running   0          107s   10.233.66.2   node3   <none>           <none>
-nginx-deployment-576c6b7b6-jdt7x   1/1     Running   0          107s   10.233.64.4   node1   <none>           <none>
-nginx-deployment-576c6b7b6-rrgtc   1/1     Running   0          107s   10.233.65.3   node2   <none>           <none>
-```
-
-创建完成后我们看下主机上的 iptables 规则，不妨回忆下数据包在 netfilter 中 HOOK 点:
-
-- 本机 or Kubernetes 集群内访问 Service，需要经过 netfilter 的 OUTPUT 点
-- 集群外访问 Service，需要经过 netfilter 的 PREROUTING 点
-
-因此 iptables 需要在上述两个点设置规则，将 Service 的 ClusterIP 进转换为 Pod IP ，需要在 nat 表的 PREROUTING 和 OUTPUT 链上设置规则。
-
-我们来验证下，首先找下 PREROUTING 和 OUTPUT 链上有没有挂载 Service 的规则，我们可以找到如下两条规则：
-
-```sh
-# 查看 NAT 表的规则
-$ sudo iptables -t nat -nvL
-Chain PREROUTING (policy ACCEPT 0 packets, 0 bytes)
- pkts bytes target     prot opt in     out     source               destination
- 6173  330K KUBE-SERVICES  all  --  *      *       0.0.0.0/0            0.0.0.0/0            /* kubernetes service portals */
-
-
-Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
- pkts bytes target     prot opt in     out     source               destination
-12764  792K KUBE-SERVICES  all  --  *      *       0.0.0.0/0            0.0.0.0/0            /* kubernetes service portals */
-
-```
-
-两条规则的 source 和 destination 都是 `0.0.0.0/0`，target 都是 `KUBE-SERVICES`，表示所有发往本机的包和集群外发往本机的包都会转到 `KUBE-SERVICES` 链上。
-
-接下来我们在看下 KUBE-SERVICES 链的规则。
-
-```sh
-$ sudo iptables -t nat -nvL KUBE-SERVICES | column -t
-Chain  KUBE-SERVICES  (2                         references)
-pkts   bytes          target                     prot         opt  in  out  source     destination
-# 将目标地址为 10.233.40.88(nginx-service 的 ClusterIP) 的包转到 KUBE-SVC-V2OKYYMBY3REGZOG 链
-0      0              KUBE-SVC-V2OKYYMBY3REGZOG  tcp          --   *   *    0.0.0.0/0  10.233.40.88  /*  default/nginx-service        cluster  IP          */
-0      0              KUBE-SVC-NPX46M4PTMTKRN6Y  tcp          --   *   *    0.0.0.0/0  10.233.0.1    /*  default/kubernetes:https     cluster  IP          */
-0      0              KUBE-SVC-ZRLRAB2E5DTUX37C  udp          --   *   *    0.0.0.0/0  10.233.0.3    /*  kube-system/coredns:dns      cluster  IP          */
-0      0              KUBE-SVC-FAITROITGXHS3QVF  tcp          --   *   *    0.0.0.0/0  10.233.0.3    /*  kube-system/coredns:dns-tcp  cluster  IP          */
-0      0              KUBE-SVC-QKJQYQZXY3DRLPVB  tcp          --   *   *    0.0.0.0/0  10.233.0.3    /*  kube-system/coredns:metrics  cluster  IP          */
-8893   493K           KUBE-NODEPORTS             all          --   *   *    0.0.0.0/0  0.0.0.0/0     /*  kubernetes                   service  nodeports;  NOTE:  this  must  be  the  last  rule  in  this  chain  */  ADDRTYPE  match  dst-type  LOCAL
-```
-
-可以看到第一条 `default/nginx-service` 的规则，这个对应到我们的刚创建的 nginx-service ，其 target 是 `KUBE-SVC-V2OKYYMBY3REGZOG`，因此该包会转到 `KUBE-SVC-V2OKYYMBY3REGZOG` 链上。继续查看 `KUBE-SVC-V2OKYYMBY3REGZOG` 链的规则。
-
-```sh
-$ sudo iptables -t nat -nvL KUBE-SVC-V2OKYYMBY3REGZOG  | column -t
-Chain  KUBE-SVC-V2OKYYMBY3REGZOG  (1                         references)
-pkts   bytes                      target                     prot         opt  in  out  source           destination
-# 对集群外的包标记设置为 0x4000
-0      0                          KUBE-MARK-MASQ             tcp          --   *   *    !10.233.64.0/18  10.233.40.88  /*  default/nginx-service  cluster  IP              */
-# 将发到该链的包随机转发到三个链中，iptables 规则是从上到下逐条匹配，因此要设置匹配概率保证每条的匹配规则相同，下面一次是 1/3，1/2 , 1。
-0      0                          KUBE-SEP-FOSYNTRPSERVNODE  all          --   *   *    0.0.0.0/0        0.0.0.0/0     /*  default/nginx-service  ->       10.233.64.4:80  */  statistic  mode  random  probability  0.33333333349
-0      0                          KUBE-SEP-2H4DDHMGXF2HFD2H  all          --   *   *    0.0.0.0/0        0.0.0.0/0     /*  default/nginx-service  ->       10.233.65.3:80  */  statistic  mode  random  probability  0.50000000000
-0      0                          KUBE-SEP-76F2POANROK2TCTZ  all          --   *   *    0.0.0.0/0        0.0.0.0/0     /*  default/nginx-service  ->       10.233.66.2:80  */
-
-```
-可以看到有 3 条规则的注释是带 IP 的，表示将包转发到 PodIP:80，其对应三条 `KUBE-SEP-` 开头的链，与此同时，其匹配的概率从上到下分别是 0.333，0.5 和 1，这是因为 iptables 规则是从上到下逐条匹配，为了保证每条规则被匹配到的概率一致，因此其概率分别是 1/3，1/2 , 1。
-
-我们选择其中一条 `KUBE-SEP-2H4DDHMGXF2HFD2H` 链，查看其规则。
-
-```sh
-$ sudo iptables -t nat -nvL KUBE-SEP-2H4DDHMGXF2HFD2H  | column -t
-Chain  KUBE-SEP-2H4DDHMGXF2HFD2H  (1              references)
-pkts   bytes                      target          prot         opt  in  out  source       destination
-0      0                          KUBE-MARK-MASQ  all          --   *   *    10.233.65.3  0.0.0.0/0    /*  default/nginx-service  */
-0      0                          DNAT            tcp          --   *   *    0.0.0.0/0    0.0.0.0/0    /*  default/nginx-service  */  tcp  to:10.233.65.3:80
-```
-
-可以看到该链的 target 是 `DNAT`，表示将包的目的地址转换为 `10.233.65.3:80`，也就是 PodIP 地址和端口。最终，网络包的 destination 是 Pod 的 IP 地址和端口，从而完成请求的转发。
-
-除了 3 条负责转发到 Pod 的规则，KUBE-SVC-V2OKYYMBY3REGZOG 下还有一条 target 为 KUBE-MARK-MASQ 的规则：
-
-```sh
-$ sudo iptables -t nat -nvL KUBE-SVC-V2OKYYMBY3REGZOG  | column -t
-Chain  KUBE-SVC-V2OKYYMBY3REGZOG  (1                         references)
-pkts   bytes                      target                     prot         opt  in  out  source           destination
-0      0                          KUBE-MARK-MASQ             tcp          --   *   *    !10.233.64.0/18  10.233.40.88  /*  default/nginx-service  cluster  IP              */
-
-
-$ sudo iptables -t nat -nvL KUBE-MARK-MASQ  | column -t
-Chain  KUBE-MARK-MASQ  (16     references)
-pkts   bytes           target  prot         opt  in  out  source     destination
-0      0               MARK    all          --   *   *    0.0.0.0/0  0.0.0.0/0    MARK  or  0x4000
-```
-
-可以看到规则匹配的 source 是 `!10.233.64.0/18`，表示匹配的源地址不是 `10.233.64.0/18` 的地址，也就是非集群内的地址。这条规则表示来自集群外的请求，并且目标 IP 是 nginx-service 的 ClusterIP 的包会转发到 KUBE-MARK-MASQ 链上，然后该链的 target 是 `MARK`，表示将包的标记设置为 `0x4000`，被标记的包后续会由 KUBE-POSTROUTING 链做 SNAT 处理，处理方式是将响应包的源地址（Pod IP）转换为主机 的 IP 地址，然后主机将响应包发送到请求的客户端。
-
-```
-$ sudo iptables -t nat -nvL KUBE-POSTROUTING  | column -t
-Chain  KUBE-POSTROUTING  (1          references)
-pkts   bytes             target      prot         opt  in  out  source     destination
-14055  859K              RETURN      all          --   *   *    0.0.0.0/0  0.0.0.0/0
-0      0                 MARK        all          --   *   *    0.0.0.0/0  0.0.0.0/0    MARK  xor         0x4000
-0      0                 MASQUERADE  all          --   *   *    0.0.0.0/0  0.0.0.0/0    /*    kubernetes  service  traffic  requiring  SNAT  */  random-fully
-```
-从上面的转发规则可以看出，Service 的 ClusterIP 本质上是 iptables 规则中的一个 IP ，在 Node 中是没有对应的网络设备的，因此在 Node 上 ping 该 IP 是 ping 不通的。
-
-##### ipvs 模式
-
-根据 K8s 官方博客 [IPVS-Based In-Cluster Load Balancing Deep Dive](https://kubernetes.io/blog/2018/07/09/ipvs-based-in-cluster-load-balancing-deep-dive/) 介绍，iptables 本质还是为了防火墙目的而设计的，其基于内核规则列表工作。这使得随着 K8s 集群的增大，kube-proxy 成为了集群扩展的瓶颈，随着节点、Pod、Service 增多，iptables 规则也越来越多，在做消息转发时的效率也就越低，因此又出现了 ipvs 模式来解决扩展性的问题。
-
-ipvs 模式基于内核的 LVS（Linux Virtual Server）模块，最早在 1998 由章文嵩博士开发，并在 2004 年在 Linux 2.4 内核中被采纳。
-
-LVS 也是基于 netfilter 框架，通过修改 MAC 层、IP 层、TCP 层的数据包，实现了交换机和网关的功能。
-
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/nf-lvs.png)
-
-图片来自 [LVS-HOWTO](http://www.austintek.com/LVS/LVS-HOWTO/HOWTO/LVS-HOWTO.filter_rules.html)
-
-关于 LVS 的更多细节可以参考相关文档，这里我们只关注 kube-proxy 的具体使用。
-
-kube-proxy 会监视 Kubernetes 服务和端点，调用 netlink 接口相应地创建 IPVS 规则， 并定期将 IPVS 规则与 Kubernetes 服务和端点同步。 该控制循环可确保 IPVS 状态与所需状态匹配。访问服务时，IPVS 默认采用轮询的方式将流量定向到后端Pod之一。
-
-与 iptables 模式相比，IPVS 模式下的 kube-proxy 重定向通信的延迟要短，并且在同步代理规则时具有更好的性能。与其他代理模式相比，IPVS 模式还支持更高的网络流量吞吐量。
-
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/kube-proxy-ipvs.png)
-
-我们将 kube-proxy 配置为 ipvs 模式后看下具体的实现细节。
-
-```bash
-$ kubectl edit configmap kube-proxy -n kube-system
-// change mode from "" to ipvs
-mode: ipvs
-```
-
-还是以上面的 Service 为例，除了 nginx-service 这里还有 coredns 和 kubernetes 两个 Service。
- 
-```shell
-$ kubectl get svc -o wide -A
-NAMESPACE   NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE     SELECTOR
-default     kubernetes      ClusterIP   10.233.0.1     <none>        443/TCP                  18h     <none>
-default     nginx-service   ClusterIP   10.233.29.12   <none>        80/TCP                   4m35s   app=nginx
-kube-system   coredns         ClusterIP   10.233.0.3     <none>        53/UDP,53/TCP,9153/TCP   18h     k8s-app=kube-dns
-
-$ kubectl get pods -o wide
-NAME                               READY   STATUS    RESTARTS   AGE    IP               NODE    NOMINATED NODE   READINESS GATES
-nginx-deployment-576c6b7b6-jzkf9   1/1     Running   0          3m3s   10.233.75.2      node2   <none>           <none>
-nginx-deployment-576c6b7b6-mxvkl   1/1     Running   0          3m3s   10.233.71.2      node3   <none>           <none>
-nginx-deployment-576c6b7b6-xcxqx   1/1     Running   0          3m3s   10.233.102.131   node1   <none>           <none>
-
-```
-
-**IPVS & IPSet**
-
-在 IPVS 模式下，kube-proxy 会做下面一些事情：
-
-- 创建一个虚拟网络设备 kube-ipvs0 ，所有 Service 的 IP 会加到该设备上。
-- 创建 ipset，将 Service 的 IP 加到 ipset 中。
-- 创建 iptables 规则，辅助流量转发。
-
-ipset 会维护 3 个列表：
-
-| set 名 | 成员信息 | 作用 |
-| --- | --- | --- |
-| KUBE-CLUSTER-IP | ClusterIP 类型的 Service 的  ClusterIP + Port |  |
-| KUBE-NODE-PORT-TCP | NodePort 类型的 Service 指定的 TCP 端口 |  |
-| KUBE-NODE-PORT-UDP | NodePort 类型的 Service 指定的 UDP 端口 | |
-
-我们看下 node1 的虚拟网卡和 ipset 信息，可以看到上面的 3 个 Service 的 IP 都加到了 kube-ipvs0 设备上，ipset 中也有对应的 IP 和端口信息。
-
-```shell
-$ ip addr
-28: kube-ipvs0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default
-    link/ether ba:2c:1d:78:ae:f5 brd ff:ff:ff:ff:ff:ff
-    inet 10.233.0.1/32 scope global kube-ipvs0
-       valid_lft forever preferred_lft forever
-    inet 10.233.0.3/32 scope global kube-ipvs0
-       valid_lft forever preferred_lft forever
-    inet 10.233.29.12/32 scope global kube-ipvs0 # nginx-service 的 ClusterIP
-       valid_lft forever preferred_lft forever
-
-$ sudo ipset list KUBE-CLUSTER-IP
-Name: KUBE-CLUSTER-IP
-Type: hash:ip,port
-Revision: 6
-Header: family inet hashsize 1024 maxelem 65536 bucketsize 12 initval 0x15dd7a3f
-Size in memory: 488
-References: 3
-Number of entries: 6
-Members:
-10.233.29.12,tcp:80 # nginx-service 的 ClusterIP:Port
-10.233.0.1,tcp:443
-10.233.32.167,tcp:80
-...
-```
-
-既然 Service 的 IP 都加到 kube-ipvs0 设备上，那么请求 Service IP 的包就会发到 kube-ipvs0 设备上，基于 IPVS 的规则进行转发。可以看到 nginx-service 的 IP 对应的 3 个 Pod 的 IP，其转发策略是 `rr`，即 Round Robin 轮询，因此请求会均匀的转发到 3 个 Pod 上。下面是对应的 ipvs 规则。
-```
-$ sudo ipvsadm -Ln
-IP Virtual Server version 1.2.1 (size=4096)
-Prot LocalAddress:Port Scheduler Flags
-  -> RemoteAddress:Port           Forward Weight ActiveConn InActConn
-
-TCP  10.233.29.12:80 rr # nginx-service 的 IP
-   # 3个 Pod 的 IP
-  -> 10.233.71.2:80               Masq    1      0          0
-  -> 10.233.75.2:80               Masq    1      0          0
-  -> 10.233.102.131:80            Masq    1      0          0
-```
-
-基于上述过程，我们发现在 IPVS 模式下好像不需要 iptables 的规则，那么 iptables 的规则是做什么用的呢？我们来看下，首先还是在 nat 表的 PREROUTING 和 OUTPUT 链上将所有请求转到 `KUBE-SERVICES` 链。
-
-```
-$ sudo iptables -t nat -nvL
-Chain PREROUTING (policy ACCEPT 0 packets, 0 bytes)
- pkts bytes target     prot opt in     out     source               destination
- 107K 5093K KUBE-SERVICES  all  --  *      *       0.0.0.0/0            0.0.0.0/0            /* kubernetes service portals */
-
-
-Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
- pkts bytes target     prot opt in     out     source               destination
- 296K   18M KUBE-SERVICES  all  --  *      *       0.0.0.0/0            0.0.0.0/0            /* kubernetes service portals */
-```
-
-然后在查看下 `KUBE-SERVICES` 链的规则：
-
-```bash
-$ sudo iptables -t nat -nvL KUBE-SERVICES | column -t
-Chain  KUBE-SERVICES  (2              references)
-pkts   bytes          target          prot         opt  in  out  source           destination
-3      180            RETURN          all          --   *   *    127.0.0.0/8      0.0.0.0/0
-0      0              KUBE-MARK-MASQ  all          --   *   *    !10.233.64.0/18  0.0.0.0/0    /*         Kubernetes       service   cluster  ip  +  port  for  masquerade  purpose  */  match-set  KUBE-CLUSTER-IP  dst,dst
-57     3068           KUBE-NODE-PORT  all          --   *   *    0.0.0.0/0        0.0.0.0/0    ADDRTYPE   match            dst-type  LOCAL
-0      0              ACCEPT          all          --   *   *    0.0.0.0/0        0.0.0.0/0    match-set  KUBE-CLUSTER-IP  dst,dst
-
-```
-可以看到这里不再像 iptables 模式下那样有每个 Service 对应的规则，而是只有几条规则：
-
-- 第一条：其匹配的源地址是 127.0.0.0/8，也就是本地的请求，target return 会直接返回到上一级链继续匹配。
-- 第二条：对非集群内的包标记设置为 `0x4000`，被标记的包后续会由 KUBE-POSTROUTING 链做 SNAT 处理，处理方式是将响应包的源地址（Pod IP）转换为主机的 IP 地址，然后主机将响应包发送到请求的客户端。
-- 第三条：表示将目标地址为本地的请求转发到 KUBE-NODE-PORT 链上。
-- 第四条：match-set 的意思是匹配某个 ipset 集合，这里表示任意匹配了 `KUBE-CLUSTER-IP` 的 set 的包，target 是 ACCEPT，表示允许转发。因此所有请求 Service 的包都会被放行。可以看到，IPVS 模式下，iptables 的规则只是用来标记和放行，不需要像 iptables 模式那样为每个 Service 创建规则并基于概率做负载均衡，真正的负载均衡是基于 IPVS 实现的。
-
-
-和 iptables 模式下需要遍历规则相比，ipvs 直接使用哈希查找，时间复杂度有 O(N)变为 O（1），由此性能得到明显的提升。下图是 iptables 与 ipvs 模式的性能对比，可以看到在 10000 节点的集群上，ipvs 模式比 iptables 模式性能几乎高一倍。因此在大规模集群中一般都会推荐使用 IPVS 模式。
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/ipvs-iptables.png)
-图片来自：[Comparing kube-proxy modes: iptables or IPVS?](https://www.tigera.io/blog/comparing-kube-proxy-modes-iptables-or-ipvs/)
-
-
-
+集群中 Pod 较多时，同一个域名可能会被反复查询。Kubernetes 提供了 [NodeLocal DNSCache](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)，通过 DaemonSet 在每个节点上运行一个 DNS 缓存。Pod 查询集群内的域名时，命中缓存就可以直接在本机返回，未命中时再向集群中的 CoreDNS 查询。
 
 ### Ingress 与 Gateway
 
-Service 只能在集群内做负载均衡，如果我们的服务需要被外部访问，Service 本身提供了 NodePort 和 LoadBalancer 两种类型的 Service 可以直接对外提供访问。
+上面的 `nginx-service.default.svc.cluster.local` 供集群内的应用程序使用。如果要让用户在集群外通过浏览器访问我们的网站，可以将 Service 的类型设置为 LoadBalancer，再将网站的域名解析到负载均衡器的地址上。
 
+比如我们把网站的静态文件放到 Nginx 中，另外部署了一组提供 API 的 Pod，对应的 Service 分别是 `nginx-service` 和 `api-service`。浏览器访问 `https://www.example.com/` 时，我们希望由 Nginx 返回首页，访问 `https://www.example.com/api/users` 时，则由提供 API 的 Pod 返回数据。
 
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/250904-ingress-003.png)
+这两次请求的目的 IP 和端口都相同，仅根据 IP 和端口无法区分它们。以前我们可以在两组服务前面放一个 Nginx，通过 `server_name` 和 `location` 配置转发规则。在 Kubernetes 中，我们可以使用 Ingress 来描述这些规则。
 
-但这种方式有一些局限性：
+#### Ingress
 
-- NodePort 方式需要在每个节点上开放端口，且端口号范围是 30000-32767 之间，端口数量有限。
-- LoadBalancer 方式需要云厂商支持，且每个 Service 都会创建一个负载均衡实例，浪费资源且成本较高。
-- 两种方式都只能基于四层（TCP/UDP）做负载均衡，无法基于七层（HTTP/HTTPS）做路由转发。
-
-因此为了解决上述问题，Kubernetes 提供了 Ingress 和 Gateway 两种方式来对外提供服务。我们首先来看下
-
-
-在 Kubernetes 中部署的服务如果想被外部访问，主要有三种方式：
-
-- NodePort Service：在每个节点上开端口供外部访问。
-
-
-
-- LoadBanlacer Service：使用云厂商提供的负载均衡对外提供服务。
-![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/250904-ingress-002.png)
-
-
-- Ingress：Kubernetes 提供的七层流量转发方案。
-
-![在这里插入图片描述](https://i-blog.csdnimg.cn/blog_migrate/00ea577fadf9d596b576a982e63fb038.png)
-
-
-图片来自 https://matthewpalmer.net/kubernetes-app-developer/articles/kubernetes-ingress-guide-nginx-example.html
-
-
-Ingress 就是“服务的服务”，本质上就是对反向代理的抽象。Ingress 的使用需要 Ingress Controller，可以安装标准的 [Nginx Ingress Controller](https://kubernetes.github.io/ingress-nginx/deploy/)，相当于在 Kubernetes 里装一个 Nginx 为业务服务做反向代理负。
-
-Ingress 示例如下：
+我们给这个网站配置一个 [Ingress](https://kubernetes.io/zh-cn/docs/concepts/services-networking/ingress/)。假设集群中已经安装了 Ingress Controller，对应的 IngressClass 名称为 `web`，两个 Service 和 Ingress 都在 default 命名空间下。
 
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: ingress-wildcard-host
+  name: website
 spec:
+  ingressClassName: web
+  tls:
+  - hosts: [www.example.com]
+    secretName: www-tls
   rules:
-  - host: "foo.bar.com"
+  - host: www.example.com
     http:
       paths:
-      - pathType: Prefix
-        path: "/bar"
-        backend:
-          service:
-            name: service1
-            port:
-              number: 80
-  - host: "*.foo.com"
-    http:
-      paths:
-      - pathType: Prefix
-        path: "/foo"
-        backend:
-          service:
-            name: service2
-            port:
-              number: 80
-```
-
-- Host: 配置的 host 信息，如果为空表示可以接收任何请求流量。如果设置，比如上面规则设置了 "foo.bar.com" 则 Ingress 规则只作用于请求 "foo.bar.com" 的请求。
-- pathType: 必填字段，表示路径匹配的类型。
-	- Exact：精确匹配 URL 路径，且区分大小写。
-	- Prefix：基于以 / 分隔的 URL 路径前缀匹配。匹配区分大小写，并且对路径中的元素逐个完成。 路径元素指的是由 / 分隔符分隔的路径中的标签列表。 如果每个 p 都是请求路径 p 的元素前缀，则请求与路径 p 匹配。
-
-![在这里插入图片描述](https://i-blog.csdnimg.cn/blog_migrate/6f079d635fb6f8dfb0b3b0c7bb915fa7.png)
-
-
-
-Ingress 创建后相当于在 Nginx Ingress Controller 里面创建配置，和我们日常使用 Nginx 添加配置没有区别。
-
-	
-```bash
-## start server *.foo.com
-	server {
-		server_name *.foo.com;
-
-		listen 80;
-
-		set $proxy_upstream_name "-";
-
-		listen 443  ssl http2;
-
-		# PEM sha: 2d165d45c7f24c8a4df64a740666f02378fc8828
-		ssl_certificate                         /etc/ingress-controller/ssl/default-fake-certificate.pem;
-		ssl_certificate_key                     /etc/ingress-controller/ssl/default-fake-certificate.pem;
-                      location ~* "^/foo" {
-```
-
-
-#### 6.1 fanout
-
-所谓 fanout 指的是在同一个域名下，基于 HTTP URL 匹配将请求发送给不同的服务。
-
-![在这里插入图片描述](https://i-blog.csdnimg.cn/blog_migrate/5aec380cb62d8f02b3734f10e00328ff.png)
-
-
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: simple-fanout-example
-spec:
-  rules:
-  - host: foo.bar.com
-    http:
-      paths:
-      - path: /foo
+      - path: /api
         pathType: Prefix
         backend:
           service:
-            name: service1
-            port:
-              number: 4200
-      - path: /bar
-        pathType: Prefix
-        backend:
-          service:
-            name: service2
+            name: api-service
             port:
               number: 8080
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nginx-service
+            port:
+              number: 80
 ```
 
+这里的端口对应 Service 的 `port`。`Prefix` 按照 `/` 分隔的路径逐段匹配，如果有多条规则都能匹配，优先选择匹配路径较长的那条。比如 `/api/users` 同时匹配 `/` 和 `/api`，最终匹配到 `/api`。而 `/apiv2` 的第一段是 `apiv2`，只能匹配到 `/`。
 
-#### 6.2 常用注解
+Ingress 创建后，Ingress Controller 会监听 Ingress、Service、EndpointSlice 等资源的变化，根据这些信息配置反向代理或负载均衡器。只创建 Ingress 对象，集群中没有相应的控制器，配置的规则也就不会生效。
 
-**rewrite-target**
+![浏览器通过同一个 HTTPS 入口访问网站，反向代理根据路径将请求转发给不同的后端](./images/ingress-routing.svg)
 
-用来重定向 URL
+图中以反向代理通过 LoadBalancer 类型的 Service 对外提供访问为例。我们将 `www.example.com` 解析到负载均衡器的地址，访问首页时，请求的转发过程如下。
+
+1. 浏览器和负载均衡器后面的反向代理建立 TLS 连接。这里负载均衡器只做四层转发。
+2. 反向代理解密后，根据请求的 Host 和路径 `/` 匹配到 `nginx-service` 的 80 端口。
+3. 反向代理根据配置选择一个 Nginx Pod，将请求转发给它，收到响应后再返回给浏览器。
+
+这里我们在 Ingress 中配置的是 Service，实际转发时，有些实现会访问 Service 的 ClusterIP，有些实现会根据 EndpointSlice 中的地址直接访问 Pod。图中采用的是后一种方式。
+
+#### HTTPS
+
+在上面的配置中，`www-tls` 是和 Ingress 位于同一命名空间下的一个 Secret，类型为 `kubernetes.io/tls`。其中 `tls.crt` 存放网站的证书和中间证书，`tls.key` 存放相应的私钥。
+
+浏览器和反向代理之间使用 HTTPS，反向代理访问后端 Nginx 时使用 HTTP，这种方式通常称为 **TLS 终止**。如果要求反向代理到后端这段通信也使用 HTTPS，还需要给后端配置证书，并让代理使用 HTTPS 访问后端、校验后端证书。
+
+#### Gateway API
+
+使用 Ingress 时，域名、路径和后端 Service 都可以在同一个对象中配置。遇到按请求头匹配、按比例分配流量等需求时，不同的 Ingress Controller 往往需要使用各自的注解来实现。更换 Ingress Controller 时，这些配置也需要跟着调整。
+
+[Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/) 将网关和路由规则分开定义。还是以上面的网站为例。
+
+- **GatewayClass** 指定由哪个控制器管理这类网关。比如集群管理员安装好网关控制器后，提供了一个名为 `public` 的 GatewayClass。
+- **Gateway** 定义网关使用的 GatewayClass、监听的端口、协议以及证书等。比如运维人员创建一个名为 `website` 的网关，监听 443 端口，使用 `www-tls` 证书。
+- **HTTPRoute** 定义 HTTP 请求的匹配和转发规则。比如开发人员将 `www.example.com` 下的 `/api` 请求转发给 `api-service`，其他请求转发给 `nginx-service`。
+
+将前面 Ingress 中的规则改为 Gateway 和 HTTPRoute，配置如下。
 
 ```yaml
-apiVersion: networking.k8s.io/v1beta1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
 metadata:
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
-  name: rewrite
-  namespace: default
+  name: website
 spec:
-  rules:
-  - host: rewrite.bar.com
-    http:
-      paths:
-      - backend:
-          serviceName: http-svc
-          servicePort: 80
-        path: /something(/|$)(.*)
-```
-
- 
-在此入口定义中，需要在 path 用正则表达式匹配字符，匹配的值会赋值给 $1、$2…$n 等占位符。在上面的表达式中 (.*) 捕获的任何字符都将分配给占位符$2，然后将其用作 rewrite-target 注释中的参数来修改 URL。
-
-例如，上面的入口定义将导致以下重写：
-- rewrite.bar.com/something 重写为 rewrite.bar.com/
-- rewrite.bar.com/something/ 重写为 rewrite.bar.com/
-- rewrite.bar.com/something/new 重写为 rewrite.bar.com/new
-
-**App Root**
-
-重定向时指定对于在 “/” 路径下的请求重定向其根路径为注解的值。示例如下，注解值为 /app1
-则请求 URL 由原来的的 / 重定向为了 /app1。
-
-```yaml
-apiVersion: networking.k8s.io/v1beta1
-kind: Ingress
+  gatewayClassName: public
+  listeners:
+  - name: https
+    protocol: HTTPS
+    port: 443
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - name: www-tls
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  annotations:
-    nginx.ingress.kubernetes.io/app-root: /app1
-  name: approot
-  namespace: default
+  name: website
 spec:
+  parentRefs:
+  - name: website
+  hostnames: [www.example.com]
   rules:
-  - host: approot.bar.com
-    http:
-      paths:
-      - backend:
-          serviceName: http-svc
-          servicePort: 80
-        path: /
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api
+    backendRefs:
+    - name: api-service
+      port: 8080
+  - backendRefs:
+    - name: nginx-service
+      port: 80
 ```
 
-检查
+HTTPRoute 通过 `parentRefs` 和 Gateway 关联，通过 `backendRefs` 指定后端 Service。第二条规则省略了 `matches`，默认匹配路径前缀 `/`。
 
-```yaml
-$ curl -I -k http://approot.bar.com/
-HTTP/1.1 302 Moved Temporarily
-Server: nginx/1.11.10
-Date: Mon, 13 Mar 2017 14:57:15 GMT
-Content-Type: text/html
-Content-Length: 162
-Location: http://stickyingress.example.com/app1
-Connection: keep-alive
-```
+![Gateway 引用 GatewayClass 和证书，HTTPRoute 关联 Gateway，并将两条路径分别指向对应的 Service](./images/gateway-api.svg)
 
+比如后来我们又增加了一个专门提供图片下载的服务，只需要添加一条 `/images` 到相应 Service 的路由规则，原来监听的端口和证书都不用改。多个应用也可以各自维护 HTTPRoute，共用同一个网关。哪些命名空间下的路由可以关联到网关，由 Gateway 的监听器通过 `allowedRoutes` 控制，默认只允许同一命名空间下的路由关联。
 
-**上传文件限制**
+目前 [Ingress API](https://kubernetes.io/docs/concepts/services-networking/ingress/) 仍然可以使用，新的功能主要在 Gateway API 中演进。Kubernetes 社区维护的 [ingress-nginx](https://kubernetes.io/blog/2026/03/30/kubernetes-v1-36-sneak-peek/#ingress-nginx-retirement) 已于 2026 年 3 月停止维护，这是 Ingress Controller 的一种实现。使用 Gateway API 也需要在集群中安装相应的资源定义和网关控制器。
 
-外部通过 Nginx 上传文件时会有上传大小限制，在 Nginx Ingress Controller 中该限制默认是 8M，由 proxy-body-size 注解控制：
+### 小结
 
-```bash
-nginx.ingress.kubernetes.io/proxy-body-size: 8m
-```
+回到前面 3 个 Nginx Pod 的例子。如果 node2 上的 Pod 被删除，新创建的 Pod 被调度到了 node3，网络插件会给它分配 IP 地址，配置好相应的网络。等新的 Pod 就绪后，EndpointSlice 控制器会更新后端信息，kube-proxy 和入口处的反向代理也会相应地调整转发规则。
 
-
-可以在创建 Ingress 时设置
-
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: 80m
-  name: gateway
-  namespace: default
-
-spec:
-  rules:
-...
-```
-
-
-
-#### 6.4 启用TLS
-
-部署好 NGINX Ingress Controller 后，它会在 Kubernetes 中开启 NodePort 类型的服务，
-
-```bash
-$ kubectl get svc -n ingress-nginx
-NAME                                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                      AGE
-ingress-nginx-controller             NodePort    10.107.127.108   <none>        80:32556/TCP,443:30692/TCP   25d
-ingress-nginx-controller-admission   ClusterIP   10.111.3.4       <none>        443/TCP                      25d
-```
-
-当我们从外部访问该端口时请求就会根据 Ingress 规则转发到对应的服务中。为了数据安全，外部到服务的请求基本上都需要进行 HTTPS 加密，和我们在没用 Kubernetes 时需要在主机上配置 Nginx 的 HTTPS 一样，我们也需要让我们的 Ingress 支持 HTTPS 。
-
-
-以自签名证书为例，配置 Ingress 支持 HTTPS 分三步：
-
-**生成证书**
-
-```bash
-$ openssl req -x509 -sha256 -nodes -days 365 -newkey rsa:2048 \
-      -keyout tls.key -out tls.crt -subj "/CN=foo.bar.com/O=httpsvc"
-```
-
-
-**创建 TLS 类型的 secret** 
-
-```bash
-$ kubectl create secret tls tls-secret --key tls.key --cert tls.crt
-secret "tls-secret" created
-```
-
-
-**创建 ingress 并设置 TLS** 
-
-```yaml
-apiVersion: networking.k8s.io/v1beta1
-kind: Ingress
-metadata:
-  name: nginx-test
-spec:
-  tls:
-    - hosts:
-      - foo.bar.com
-      # This assumes tls-secret exists and the SSL
-      # certificate contains a CN for foo.bar.com
-      secretName: tls-secret
-  rules:
-    - host: foo.bar.com
-      http:
-        paths:
-        - path: /
-          backend:
-            # This assumes http-svc exists and routes to healthy endpoints
-            serviceName: httpsvc
-            servicePort: 80
-```
-
-
-
-这样在请求 foo.bar.com 时就可以使用 HTTPS 请求了。
-
-
-```bash
-$ kubectl get ing ingress-tls
-NAME          CLASS    HOSTS         ADDRESS        PORTS     AGE
-ingress-tls   <none>   foo.bar.com   192.168.64.7   80, 443   38s
-
-
-$ kubectl get ing ingress-tls | grep -v NAME | awk '{print $4, $3}'
-192.168.64.7 foo.bar.com
-```
-
-编辑 /etc/hosts ，加入 192.168.64.7 foo.bar.com
-
-```bash
-$ curl -k https://foo.bar.com 
-<!DOCTYPE html>
-<html>
-<head>
-<title>Welcome to nginx!</title>
-<style>
-    body {
-        width: 35em;
-        margin: 0 auto;
-        font-family: Tahoma, Verdana, Arial, sans-serif;
-    }
-</style>
-</head>
-<body>
-<h1>Welcome to nginx!</h1>
-<p>If you see this page, the nginx web server is successfully installed and
-working. Further configuration is required.</p>
-
-<p>For online documentation and support please refer to
-<a href="http://nginx.org/">nginx.org</a>.<br/>
-Commercial support is available at
-<a href="http://nginx.com/">nginx.com</a>.</p>
-
-<p><em>Thank you for using nginx.</em></p>
-</body>
-</html>
-```
-
-
-
-### DNS for Service 
-
-
-
-Kubernetes 中 Service 的虚拟 IP、Port 也是会发生变化的，我们不能使用这种变化的 IP 与端口作为访问入口。K8S 内部提供了 DNS 服务，为 Service 提供域名，只要 Service 名不变，其域名就不会变。
-
-Kubernetes 目前使用 CoreDNS 来实现 DNS 功能，其包含一个内存态的 DNS，其本质也是一个 控制器。CoreDNS 监听 Service、Endpoints 的变化并配置更新 DNS 记录，Pod 在解析域名时会从 CoreDNS 中查询到 IP 地址。
-![在这里插入图片描述](https://i-blog.csdnimg.cn/blog_migrate/a123ec67f8eef868813255fb3b5a7109.png)
-
-
-
-#### 7.1 普通 Service
-
-对于 ClusterIP / NodePort / LoadBalancer 类型的 Service，Kuberetes 会创建 FQDN 格式为  `$svcname.$namespace.svc.$clusterdomain` 的 A/AAAA（域名到 IP） 记录和 PRT（IP到域名） 记录。
-
-```bash
-$ kubectl get svc kubia
-NAME    TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
-kubia   ClusterIP   10.99.166.60   <none>        80/TCP    47h
-
-
-$ kubectl get pods
-NAME                      READY   STATUS    RESTARTS   AGE
-kubia-5bb46d6998-jjlgn    1/1     Running   0          2m25s
-kubia-5bb46d6998-jtpc9    1/1     Running   0          14h
-kubia-5bb46d6998-mnlvj    1/1     Running   0          2m25s
-
-~  nslookup kubia.default
-Server:		10.96.0.10
-Address:	10.96.0.10#53
-
-Name:	kubia.default.svc.cluster.local
-Address: 10.99.166.60
-
- ~  nslookup 10.99.166.60
-60.166.99.10.in-addr.arpa	name = kubia.default.svc.cluster.local.
-```
-
-
-
-
-
-#### 7.2 Headless Service
-
-对于无头服务，没有 ClusterIP，Kubernetes 会对 Service 创建 A 记录，但返回的所有 Pod 的 IP。
-
-```bash
-~  nslookup kubia-headless.default
-Server:		10.96.0.10
-Address:	10.96.0.10#53
-
-Name:	kubia-headless.default.svc.cluster.local
-Address: 10.44.0.6
-Name:	kubia-headless.default.svc.cluster.local
-Address: 10.44.0.5
-Name:	kubia-headless.default.svc.cluster.local
-Address: 10.44.0.3
-```
-
-
-#### 7.3 Pod 
-
-对于 Pod 会创建基于地址的 DNS 记录，格式为 `pod-ip.svc-name.namespace-name.svc.cluster.local`
-
-```bash
-$ kubectl get pods -o wide
-NAME                      READY   STATUS        RESTARTS   AGE     IP           NODE            NOMINATED NODE   READINESS GATES
-
-kubia-5bb46d6998-jtpc9    1/1     Running       0          28h     10.44.0.3
-
-
-bash-5.1# nslookup 10.44.0.3
-3.0.44.10.in-addr.arpa	name = 10-44-0-3.kubia-headless.default.svc.cluster.local.
-3.0.44.10.in-addr.arpa	name = 10-44-0-3.kubia.default.svc.cluster.local.
-```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+这期间，集群内的应用程序仍然通过 `nginx-service` 访问 Nginx，集群外的用户仍然通过 `www.example.com` 访问网站。如果应用程序通过 Headless Service 直接连接 Pod，就需要在重新建立连接时留意 DNS 记录的变化。

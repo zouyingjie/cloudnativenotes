@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 516" width="984" height="516" data-generator="fireworks-tech-graph" data-quality-profile="showcase" role="img" aria-labelledby="title desc">
+  <title id="title">三种负载均衡架构</title>
+  <desc id="desc">订单服务查询库存时，分别由独立部署的 Nginx、订单服务进程内的 gRPC 客户端或同一个 Pod 内的 Envoy 选择库存服务实例。本次请求由 B 处理，A 和 C 是另外两个可用实例。</desc>
+  <style>
+    text { font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="request" viewBox="0 0 10 7" markerWidth="7" markerHeight="5" refX="10" refY="3.5" orient="auto">
+      <path d="M0 0 10 3.5 0 7Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect data-graph-role="background" width="984" height="516" fill="#fff"/>
+  <path data-graph-role="decoration" d="M334 34 V484 M650 34 V484" stroke="#e2e8f0" stroke-width="1.5"/>
+  <g id="proxy">
+  <text data-graph-role="label" x="176" y="56" text-anchor="middle" font-size="26" fill="#111827" font-weight="600">集中式代理</text>
+  <rect id="proxy-inventory" data-graph-role="container" x="32" y="362" width="288" height="126" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.7"/>
+  <g id="proxy-order" data-graph-role="node" data-node-id="proxy-order" data-graph-bounds="74 112 278 174">
+  <rect x="74" y="112" width="204" height="62" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="176" y="151" text-anchor="middle" font-size="23" fill="#111827" font-weight="500">订单服务</text>
+  </g>
+  <path id="proxy-order-to-proxy-lb" data-graph-role="edge" data-source="proxy-order" data-target="proxy-lb" d="M176 174 V238" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#request)"/>
+  <g id="proxy-lb" data-graph-role="node" data-node-id="proxy-lb" data-graph-bounds="74 238 278 300">
+  <rect x="74" y="238" width="204" height="62" rx="8" fill="#f0fdfa" stroke="#76c8ba" stroke-width="1.7"/>
+  <text x="176" y="277" text-anchor="middle" font-size="24" fill="#0f766e" font-weight="600">Nginx</text>
+  </g>
+  <path id="proxy-lb-to-proxy-b" data-graph-role="edge" data-source="proxy-lb" data-target="proxy-b" d="M176 300 V382" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#request)"/>
+  <g id="proxy-a" data-graph-role="node" data-node-id="proxy-a" data-graph-bounds="52 382 108 430">
+  <rect x="52" y="382" width="56" height="48" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="80" y="414" text-anchor="middle" font-size="23" fill="#64748b" font-weight="500">A</text>
+  </g>
+  <g id="proxy-b" data-graph-role="node" data-node-id="proxy-b" data-graph-bounds="148 382 204 430">
+  <rect x="148" y="382" width="56" height="48" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.7"/>
+  <text x="176" y="414" text-anchor="middle" font-size="23" fill="#1d4ed8" font-weight="600">B</text>
+  </g>
+  <g id="proxy-c" data-graph-role="node" data-node-id="proxy-c" data-graph-bounds="244 382 300 430">
+  <rect x="244" y="382" width="56" height="48" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="272" y="414" text-anchor="middle" font-size="23" fill="#64748b" font-weight="500">C</text>
+  </g>
+  <text data-graph-role="label" x="176" y="466" text-anchor="middle" font-size="22" fill="#111827" font-weight="500">库存服务</text>
+  </g>
+  <g id="client">
+  <text data-graph-role="label" x="492" y="56" text-anchor="middle" font-size="26" fill="#111827" font-weight="600">客户端负载均衡</text>
+  <rect id="client-inventory" data-graph-role="container" x="348" y="362" width="288" height="126" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.7"/>
+  <g id="client-order" data-graph-role="node" data-node-id="client-order" data-graph-bounds="376 112 608 242">
+  <rect x="376" y="112" width="232" height="130" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="492" y="157" text-anchor="middle" font-size="23" fill="#111827" font-weight="500">订单服务</text>
+  <rect id="grpc" data-graph-role="decoration" x="396" y="178" width="192" height="46" rx="8" fill="#f0fdfa" stroke="#99d9cc" stroke-width="1.7"/>
+  <text x="492" y="209" text-anchor="middle" font-size="22" fill="#0f766e" font-weight="600">gRPC 客户端</text>
+  </g>
+  <path id="client-order-to-client-b" data-graph-role="edge" data-source="client-order" data-target="client-b" d="M492 242 V382" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#request)"/>
+  <g id="client-a" data-graph-role="node" data-node-id="client-a" data-graph-bounds="368 382 424 430">
+  <rect x="368" y="382" width="56" height="48" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="396" y="414" text-anchor="middle" font-size="23" fill="#64748b" font-weight="500">A</text>
+  </g>
+  <g id="client-b" data-graph-role="node" data-node-id="client-b" data-graph-bounds="464 382 520 430">
+  <rect x="464" y="382" width="56" height="48" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.7"/>
+  <text x="492" y="414" text-anchor="middle" font-size="23" fill="#1d4ed8" font-weight="600">B</text>
+  </g>
+  <g id="client-c" data-graph-role="node" data-node-id="client-c" data-graph-bounds="560 382 616 430">
+  <rect x="560" y="382" width="56" height="48" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="588" y="414" text-anchor="middle" font-size="23" fill="#64748b" font-weight="500">C</text>
+  </g>
+  <text data-graph-role="label" x="492" y="466" text-anchor="middle" font-size="22" fill="#111827" font-weight="500">库存服务</text>
+  </g>
+  <g id="sidecar">
+  <text data-graph-role="label" x="808" y="56" text-anchor="middle" font-size="26" fill="#111827" font-weight="600">本地代理</text>
+  <rect id="order-pod" data-graph-role="container" x="682" y="86" width="252" height="240" rx="8" fill="#fafbfc" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="7 5"/>
+  <rect data-graph-role="decoration" x="770" y="79" width="76" height="19" fill="white"/>
+  <text data-graph-role="label" x="808" y="94" text-anchor="middle" font-size="20" fill="#475569" font-weight="500">Pod</text>
+  <rect id="sidecar-inventory" data-graph-role="container" x="664" y="362" width="288" height="126" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.7"/>
+  <g id="sidecar-order" data-graph-role="node" data-node-id="sidecar-order" data-graph-bounds="706 112 910 174">
+  <rect x="706" y="112" width="204" height="62" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="808" y="151" text-anchor="middle" font-size="23" fill="#111827" font-weight="500">订单服务</text>
+  </g>
+  <path id="sidecar-order-to-sidecar-lb" data-graph-role="edge" data-source="sidecar-order" data-target="sidecar-lb" d="M808 174 V238" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#request)"/>
+  <g id="sidecar-lb" data-graph-role="node" data-node-id="sidecar-lb" data-graph-bounds="706 238 910 300">
+  <rect x="706" y="238" width="204" height="62" rx="8" fill="#f0fdfa" stroke="#76c8ba" stroke-width="1.7"/>
+  <text x="808" y="277" text-anchor="middle" font-size="24" fill="#0f766e" font-weight="600">Envoy</text>
+  </g>
+  <path id="sidecar-lb-to-sidecar-b" data-graph-role="edge" data-source="sidecar-lb" data-target="sidecar-b" d="M808 300 V382" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#request)"/>
+  <g id="sidecar-a" data-graph-role="node" data-node-id="sidecar-a" data-graph-bounds="684 382 740 430">
+  <rect x="684" y="382" width="56" height="48" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="712" y="414" text-anchor="middle" font-size="23" fill="#64748b" font-weight="500">A</text>
+  </g>
+  <g id="sidecar-b" data-graph-role="node" data-node-id="sidecar-b" data-graph-bounds="780 382 836 430">
+  <rect x="780" y="382" width="56" height="48" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.7"/>
+  <text x="808" y="414" text-anchor="middle" font-size="23" fill="#1d4ed8" font-weight="600">B</text>
+  </g>
+  <g id="sidecar-c" data-graph-role="node" data-node-id="sidecar-c" data-graph-bounds="876 382 932 430">
+  <rect x="876" y="382" width="56" height="48" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.7"/>
+  <text x="904" y="414" text-anchor="middle" font-size="23" fill="#64748b" font-weight="500">C</text>
+  </g>
+  <text data-graph-role="label" x="808" y="466" text-anchor="middle" font-size="22" fill="#111827" font-weight="500">库存服务</text>
+  </g>
+</svg>

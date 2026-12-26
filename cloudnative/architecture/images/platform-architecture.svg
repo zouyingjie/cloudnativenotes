@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 800" width="1000" height="800">
+  <title id="title">云原生平台的分层架构</title>
+  <desc id="desc">从下到上依次为基础设施、Kubernetes、服务治理层、服务能力层和接入层。右侧的 DevOps 和可观测性贯穿服务治理层、服务能力层和接入层。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:28px; font-weight:600 }
+      .state { font:600 26px Menlo,Consolas,monospace }
+      .code { font:21px Menlo,Consolas,monospace }
+      .line { stroke-width:3; fill:none; stroke-linejoin:round }
+      .dash { stroke-dasharray:8 7 }
+    </style>
+  </defs>
+  <rect width="1000" height="800" rx="16" fill="#070b11"/>
+  <rect width="1000" height="800" rx="16" fill="url(#grid)"/>
+  <rect x="30" y="30" width="700" height="126" rx="12" fill="#0d1520" stroke="#ffff74" stroke-width="3"/>
+  <text x="380.0" y="70" fill="#ffff74" class="major">接入层</text>
+  <rect x="50.0" y="88" width="154.5" height="50" rx="8" fill="#142131" stroke="#ffff74" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="127.25" y="122" fill="#f5f6f9">域名与证书</text>
+  <rect x="218.5" y="88" width="154.5" height="50" rx="8" fill="#142131" stroke="#ffff74" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="295.75" y="122" fill="#f5f6f9">负载均衡</text>
+  <rect x="387.0" y="88" width="154.5" height="50" rx="8" fill="#142131" stroke="#ffff74" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="464.25" y="122" fill="#f5f6f9">API 网关</text>
+  <rect x="555.5" y="88" width="154.5" height="50" rx="8" fill="#142131" stroke="#ffff74" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="632.75" y="122" fill="#f5f6f9">限流与灰度</text>
+  <rect x="30" y="176" width="700" height="126" rx="12" fill="#0d1520" stroke="#ff9966" stroke-width="3"/>
+  <text x="380.0" y="216" fill="#ff9966" class="major">服务能力层</text>
+  <rect x="50.0" y="234" width="210.66666666666666" height="50" rx="8" fill="#142131" stroke="#ff9966" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="155.33333333333331" y="268" fill="#f5f6f9">中间件服务</text>
+  <rect x="274.66666666666663" y="234" width="210.66666666666666" height="50" rx="8" fill="#142131" stroke="#ff9966" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="379.99999999999994" y="268" fill="#f5f6f9">数据服务</text>
+  <rect x="499.3333333333333" y="234" width="210.66666666666666" height="50" rx="8" fill="#142131" stroke="#ff9966" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="604.6666666666666" y="268" fill="#f5f6f9">公共业务服务</text>
+  <rect x="30" y="322" width="700" height="188" rx="12" fill="#0d1520" stroke="#83c167" stroke-width="3"/>
+  <text x="380.0" y="362" fill="#83c167" class="major">服务治理层</text>
+  <rect x="50.0" y="380" width="154.5" height="50" rx="8" fill="#142131" stroke="#83c167" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="127.25" y="414" fill="#f5f6f9">服务依赖</text>
+  <rect x="218.5" y="380" width="154.5" height="50" rx="8" fill="#142131" stroke="#83c167" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="295.75" y="414" fill="#f5f6f9">注册与发现</text>
+  <rect x="387.0" y="380" width="154.5" height="50" rx="8" fill="#142131" stroke="#83c167" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="464.25" y="414" fill="#f5f6f9">配置管理</text>
+  <rect x="555.5" y="380" width="154.5" height="50" rx="8" fill="#142131" stroke="#83c167" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="632.75" y="414" fill="#f5f6f9">生命周期</text>
+  <rect x="50.0" y="442" width="154.5" height="50" rx="8" fill="#142131" stroke="#83c167" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="127.25" y="476" fill="#f5f6f9">弹性伸缩</text>
+  <rect x="218.5" y="442" width="154.5" height="50" rx="8" fill="#142131" stroke="#83c167" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="295.75" y="476" fill="#f5f6f9">故障自愈</text>
+  <rect x="387.0" y="442" width="154.5" height="50" rx="8" fill="#142131" stroke="#83c167" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="464.25" y="476" fill="#f5f6f9">整栈编排</text>
+  <rect x="555.5" y="442" width="154.5" height="50" rx="8" fill="#142131" stroke="#83c167" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="632.75" y="476" fill="#f5f6f9">高可用</text>
+  <rect x="750" y="30" width="220" height="230" rx="12" fill="#0d1520" stroke="#cba6f7" stroke-width="3"/>
+  <text x="860.0" y="70" fill="#cba6f7" class="major">DevOps</text>
+  <rect x="770" y="84" width="180" height="50" rx="8" fill="#142131" stroke="#cba6f7" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="860.0" y="118" fill="#f5f6f9">代码管理</text>
+  <rect x="770" y="141" width="180" height="50" rx="8" fill="#142131" stroke="#cba6f7" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="860.0" y="175" fill="#f5f6f9">构建与测试</text>
+  <rect x="770" y="198" width="180" height="50" rx="8" fill="#142131" stroke="#cba6f7" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="860.0" y="232" fill="#f5f6f9">发布与回滚</text>
+  <rect x="750" y="280" width="220" height="230" rx="12" fill="#0d1520" stroke="#cba6f7" stroke-width="3"/>
+  <text x="860.0" y="320" fill="#cba6f7" class="major">可观测性</text>
+  <rect x="770" y="334" width="180" height="50" rx="8" fill="#142131" stroke="#cba6f7" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="860.0" y="368" fill="#f5f6f9">指标</text>
+  <rect x="770" y="391" width="180" height="50" rx="8" fill="#142131" stroke="#cba6f7" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="860.0" y="425" fill="#f5f6f9">日志与追踪</text>
+  <rect x="770" y="448" width="180" height="50" rx="8" fill="#142131" stroke="#cba6f7" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="860.0" y="482" fill="#f5f6f9">告警</text>
+  <rect x="30" y="530" width="940" height="110" rx="10" fill="#0d1520" stroke="#58c4dd" stroke-width="3"/>
+  <text x="500.0" y="579.0" fill="#58c4dd" class="major">Kubernetes</text>
+  <text x="500.0" y="614.0" fill="#aebdcc">容器调度 · 状态拟合 · 网络 · 存储 · 权限</text>
+  <rect x="30" y="660" width="940" height="110" rx="10" fill="#0d1520" stroke="#e6edf6" stroke-width="3"/>
+  <text x="500.0" y="709.0" fill="#e6edf6" class="major">基础设施</text>
+  <text x="500.0" y="744.0" fill="#aebdcc">计算 · 存储 · 网络 · 云厂商 API</text>
+</svg>

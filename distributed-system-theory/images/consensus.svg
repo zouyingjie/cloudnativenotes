@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="830" viewBox="0 0 1000 830" role="img" aria-labelledby="title desc">
+  <title id="title">Raft 日志复制与提交</title>
+  <desc id="desc">A、B、C 上 x 的初始值为 1。A 是 Leader，C 暂时失联。A、B 持久化当前任期的 x = 2 后，A 提交并应用这条日志，向客户端返回成功。B 收到提交位置后应用日志，C 恢复通信后补齐日志并应用。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:24px Menlo,Consolas,monospace }
+      .lane { stroke:#687787; stroke-width:2; stroke-dasharray:5 7; fill:none }
+    </style>
+    <g id="server" fill="none" stroke="#e6edf6" stroke-width="3">
+      <rect x="-33" y="-27" width="66" height="23" rx="4"/>
+      <rect x="-33" y="4" width="66" height="23" rx="4"/>
+      <path d="M-23 -15h9m-9 30h9" stroke="currentColor" stroke-width="4"/>
+    </g>
+    <g id="arrow" fill="currentColor">
+      <circle r="5.5"/>
+      <path d="M0 0H241" stroke="currentColor" stroke-width="3"/>
+      <path d="M258 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <g id="back" transform="scale(-1 1)">
+      <use href="#arrow"/>
+    </g>
+  </defs>
+  <rect width="1000" height="830" rx="16" fill="#070b11"/>
+  <rect width="1000" height="830" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g transform="translate(110 55)" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round">
+      <rect x="-36" y="-27" width="72" height="46" rx="4"/>
+      <path d="M-36 -13H36M0 19V29M-12 29H12"/>
+      <path d="M-28 -20h4m5 0h4" stroke="#ffff74"/>
+    </g>
+    <use href="#server" x="370" y="55" color="#58c4dd"/>
+    <use href="#server" x="630" y="55" color="#cba6f7"/>
+    <use href="#server" x="890" y="55" color="#cba6f7"/>
+    <text x="110" y="127" class="major">客户端</text>
+    <text x="370" y="127" class="major" fill="#58c4dd">A · Leader</text>
+    <text x="630" y="127" class="major">B · Follower</text>
+    <text x="890" y="127" class="major">C · Follower</text>
+    <g fill="#aebdcc">
+      <text x="370" y="166" class="code">x = 1</text>
+      <text x="630" y="166" class="code">x = 1</text>
+      <text x="890" y="166" class="code">x = 1</text>
+    </g>
+
+    <path class="lane" d="M110 151V584M370 185V240M370 290V452M370 544V765M630 185V343M630 390V646M630 689V697M630 737V765M890 185V313M890 368V644M890 690V765"/>
+    <text x="240" y="207" fill="#ffff74">写入 <tspan class="code">x = 2</tspan></text>
+    <use href="#arrow" x="110" y="225" color="#ffff74"/>
+    <text x="370" y="271">持久化当前任期的日志</text>
+    <text x="500" y="316" fill="#58c4dd">复制日志</text>
+    <use href="#arrow" x="370" y="334" color="#58c4dd"/>
+    <text x="630" y="379">持久化日志</text>
+
+    <g stroke="#ff9966" fill="none" stroke-width="3">
+      <path d="M370 340L535 395H799" stroke-dasharray="7 6"/>
+      <path d="M808 384l22 22m0-22-22 22" stroke-width="4"/>
+    </g>
+    <text x="890" y="345" fill="#ff9966">网络中断</text>
+    <text x="500" y="428" fill="#83c167">确认写入</text>
+    <use href="#back" x="630" y="446" color="#83c167"/>
+
+    <text x="370" y="490" fill="#83c167">A、B 形成多数派</text>
+    <text x="370" y="528">提交并应用日志</text>
+    <text x="240" y="566" fill="#83c167">返回成功</text>
+    <use href="#back" x="370" y="584" color="#83c167"/>
+    <text x="500" y="623" fill="#cba6f7">通知提交位置</text>
+    <use href="#arrow" x="370" y="641" color="#cba6f7"/>
+    <text x="630" y="677">应用日志</text>
+    <text x="890" y="677" fill="#83c167">通信恢复</text>
+    <text x="630" y="725" fill="#cba6f7">补齐日志并通知提交位置</text>
+    <circle cx="370" cy="745" r="5.5" fill="#cba6f7"/>
+    <path d="M370 745H871" stroke="#cba6f7" stroke-width="3"/>
+    <path d="M888 745l-22 -9 5 9 -5 9Z" fill="#cba6f7"/>
+    <g fill="#83c167">
+      <text x="370" y="798" class="code">x = 2</text>
+      <text x="630" y="798" class="code">x = 2</text>
+      <text x="890" y="798" class="code">x = 2</text>
+    </g>
+  </g>
+</svg>

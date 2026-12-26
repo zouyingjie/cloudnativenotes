@@ -1,7 +1,7 @@
 {
-  "totalWords": 144510,
-  "articleCount": 65,
-  "readyCount": 47,
+  "totalWords": 252432,
+  "articleCount": 68,
+  "readyCount": 68,
   "topicCount": 13,
   "sections": [
     {
@@ -19,7 +19,7 @@
               "hasContent": true,
               "route": "/common-design/modeling/history.html",
               "group": "common-design",
-              "words": 2552,
+              "words": 2135,
               "order": 0,
               "trail": [
                 "通用设计",
@@ -34,23 +34,8 @@
               "hasContent": true,
               "route": "/common-design/modeling/innodb.html",
               "group": "common-design",
-              "words": 2738,
+              "words": 6552,
               "order": 1,
-              "trail": [
-                "通用设计",
-                "数据建模"
-              ],
-              "groupName": "通用设计"
-            },
-            {
-              "type": "article",
-              "filePath": "common-design/modeling/index.md",
-              "title": "索引设计与优化",
-              "hasContent": true,
-              "route": "/common-design/modeling/",
-              "group": "common-design",
-              "words": 2552,
-              "order": 2,
               "trail": [
                 "通用设计",
                 "数据建模"
@@ -64,7 +49,22 @@
               "hasContent": true,
               "route": "/common-design/modeling/newsql.html",
               "group": "common-design",
-              "words": 2530,
+              "words": 3699,
+              "order": 2,
+              "trail": [
+                "通用设计",
+                "数据建模"
+              ],
+              "groupName": "通用设计"
+            },
+            {
+              "type": "article",
+              "filePath": "common-design/modeling/index.md",
+              "title": "业务数据建模",
+              "hasContent": true,
+              "route": "/common-design/modeling/",
+              "group": "common-design",
+              "words": 1638,
               "order": 3,
               "trail": [
                 "通用设计",
@@ -74,7 +74,7 @@
             }
           ],
           "articleCount": 4,
-          "words": 10372,
+          "words": 14024,
           "firstRoute": "/common-design/modeling/history.html"
         },
         {
@@ -127,8 +127,23 @@
               "hasContent": true,
               "route": "/common-design/testing/unit-test.html",
               "group": "common-design",
-              "words": 3259,
+              "words": 3167,
               "order": 6,
+              "trail": [
+                "通用设计",
+                "软件测试"
+              ],
+              "groupName": "通用设计"
+            },
+            {
+              "type": "article",
+              "filePath": "common-design/testing/integration.md",
+              "title": "集成测试",
+              "hasContent": true,
+              "route": "/common-design/testing/integration.html",
+              "group": "common-design",
+              "words": 2354,
+              "order": 7,
               "trail": [
                 "通用设计",
                 "软件测试"
@@ -139,11 +154,11 @@
               "type": "article",
               "filePath": "common-design/testing/function.md",
               "title": "功能测试",
-              "hasContent": false,
+              "hasContent": true,
               "route": "/common-design/testing/function.html",
               "group": "common-design",
-              "words": 4,
-              "order": 7,
+              "words": 1296,
+              "order": 8,
               "trail": [
                 "通用设计",
                 "软件测试"
@@ -154,11 +169,11 @@
               "type": "article",
               "filePath": "common-design/testing/contract.md",
               "title": "契约测试",
-              "hasContent": false,
+              "hasContent": true,
               "route": "/common-design/testing/contract.html",
               "group": "common-design",
-              "words": 4,
-              "order": 8,
+              "words": 1366,
+              "order": 9,
               "trail": [
                 "通用设计",
                 "软件测试"
@@ -169,11 +184,11 @@
               "type": "article",
               "filePath": "common-design/testing/load.md",
               "title": "全链路压测",
-              "hasContent": false,
+              "hasContent": true,
               "route": "/common-design/testing/load.html",
               "group": "common-design",
-              "words": 5,
-              "order": 9,
+              "words": 5123,
+              "order": 10,
               "trail": [
                 "通用设计",
                 "软件测试"
@@ -181,8 +196,8 @@
               "groupName": "通用设计"
             }
           ],
-          "articleCount": 4,
-          "words": 3272,
+          "articleCount": 5,
+          "words": 13306,
           "firstRoute": "/common-design/testing/unit-test.html"
         },
         {
@@ -196,8 +211,8 @@
               "hasContent": true,
               "route": "/common-design/security/roadmap.html",
               "group": "common-design",
-              "words": 2930,
-              "order": 10,
+              "words": 1593,
+              "order": 11,
               "trail": [
                 "通用设计",
                 "认证与授权"
@@ -211,8 +226,8 @@
               "hasContent": true,
               "route": "/common-design/security/auth.html",
               "group": "common-design",
-              "words": 2038,
-              "order": 11,
+              "words": 3303,
+              "order": 12,
               "trail": [
                 "通用设计",
                 "认证与授权"
@@ -226,8 +241,8 @@
               "hasContent": true,
               "route": "/common-design/security/permission.html",
               "group": "common-design",
-              "words": 2319,
-              "order": 12,
+              "words": 3888,
+              "order": 13,
               "trail": [
                 "通用设计",
                 "认证与授权"
@@ -236,12 +251,12 @@
             }
           ],
           "articleCount": 3,
-          "words": 7287,
+          "words": 8784,
           "firstRoute": "/common-design/security/roadmap.html"
         }
       ],
-      "articleCount": 13,
-      "words": 29422,
+      "articleCount": 14,
+      "words": 44605,
       "firstRoute": "/common-design/modeling/history.html"
     },
     {
@@ -252,11 +267,11 @@
           "type": "article",
           "filePath": "distributed-system-theory/overview.md",
           "title": "概述",
-          "hasContent": false,
+          "hasContent": true,
           "route": "/distributed-system-theory/overview.html",
           "group": "distributed-system-theory",
-          "words": 2,
-          "order": 13,
+          "words": 3079,
+          "order": 14,
           "trail": [
             "分布式理论"
           ],
@@ -266,11 +281,11 @@
           "type": "article",
           "filePath": "distributed-system-theory/sharding.md",
           "title": "数据分区",
-          "hasContent": false,
+          "hasContent": true,
           "route": "/distributed-system-theory/sharding.html",
           "group": "distributed-system-theory",
-          "words": 4,
-          "order": 14,
+          "words": 3221,
+          "order": 15,
           "trail": [
             "分布式理论"
           ],
@@ -280,24 +295,10 @@
           "type": "article",
           "filePath": "distributed-system-theory/replication.md",
           "title": "数据复制",
-          "hasContent": false,
+          "hasContent": true,
           "route": "/distributed-system-theory/replication.html",
           "group": "distributed-system-theory",
-          "words": 4,
-          "order": 15,
-          "trail": [
-            "分布式理论"
-          ],
-          "groupName": "分布式理论"
-        },
-        {
-          "type": "article",
-          "filePath": "distributed-system-theory/transaction.md",
-          "title": "分布式事务",
-          "hasContent": false,
-          "route": "/distributed-system-theory/transaction.html",
-          "group": "distributed-system-theory",
-          "words": 5,
+          "words": 3324,
           "order": 16,
           "trail": [
             "分布式理论"
@@ -308,10 +309,10 @@
           "type": "article",
           "filePath": "distributed-system-theory/clock.md",
           "title": "分布式时钟",
-          "hasContent": false,
+          "hasContent": true,
           "route": "/distributed-system-theory/clock.html",
           "group": "distributed-system-theory",
-          "words": 5,
+          "words": 3590,
           "order": 17,
           "trail": [
             "分布式理论"
@@ -322,11 +323,25 @@
           "type": "article",
           "filePath": "distributed-system-theory/consistency-consensus.md",
           "title": "一致性与共识",
-          "hasContent": false,
+          "hasContent": true,
           "route": "/distributed-system-theory/consistency-consensus.html",
           "group": "distributed-system-theory",
-          "words": 6,
+          "words": 5255,
           "order": 18,
+          "trail": [
+            "分布式理论"
+          ],
+          "groupName": "分布式理论"
+        },
+        {
+          "type": "article",
+          "filePath": "distributed-system-theory/transaction.md",
+          "title": "分布式事务",
+          "hasContent": true,
+          "route": "/distributed-system-theory/transaction.html",
+          "group": "distributed-system-theory",
+          "words": 6697,
+          "order": 19,
           "trail": [
             "分布式理论"
           ],
@@ -334,7 +349,7 @@
         }
       ],
       "articleCount": 6,
-      "words": 26,
+      "words": 25166,
       "firstRoute": "/distributed-system-theory/overview.html"
     },
     {
@@ -348,8 +363,8 @@
           "hasContent": true,
           "route": "/distributed-system-engineering/uniqueid.html",
           "group": "distributed-system-engineering",
-          "words": 1825,
-          "order": 19,
+          "words": 2097,
+          "order": 20,
           "trail": [
             "分布式工程"
           ],
@@ -362,8 +377,8 @@
           "hasContent": true,
           "route": "/distributed-system-engineering/lock.html",
           "group": "distributed-system-engineering",
-          "words": 2904,
-          "order": 20,
+          "words": 3143,
+          "order": 21,
           "trail": [
             "分布式工程"
           ],
@@ -376,8 +391,8 @@
           "hasContent": true,
           "route": "/distributed-system-engineering/cache.html",
           "group": "distributed-system-engineering",
-          "words": 549,
-          "order": 21,
+          "words": 3014,
+          "order": 22,
           "trail": [
             "分布式工程"
           ],
@@ -387,11 +402,11 @@
           "type": "article",
           "filePath": "distributed-system-engineering/session.md",
           "title": "分布式会话",
-          "hasContent": false,
+          "hasContent": true,
           "route": "/distributed-system-engineering/session.html",
           "group": "distributed-system-engineering",
-          "words": 5,
-          "order": 22,
+          "words": 2163,
+          "order": 23,
           "trail": [
             "分布式工程"
           ],
@@ -404,8 +419,8 @@
           "hasContent": true,
           "route": "/distributed-system-engineering/cron.html",
           "group": "distributed-system-engineering",
-          "words": 379,
-          "order": 23,
+          "words": 4544,
+          "order": 24,
           "trail": [
             "分布式工程"
           ],
@@ -413,7 +428,7 @@
         }
       ],
       "articleCount": 5,
-      "words": 5662,
+      "words": 14961,
       "firstRoute": "/distributed-system-engineering/uniqueid.html"
     },
     {
@@ -427,8 +442,8 @@
           "hasContent": true,
           "route": "/cloudnative/summary.html",
           "group": "cloudnative",
-          "words": 865,
-          "order": 24,
+          "words": 1047,
+          "order": 25,
           "trail": [
             "云原生架构"
           ],
@@ -446,7 +461,7 @@
               "route": "/cloudnative/architecture/architecture.html",
               "group": "cloudnative",
               "words": 1746,
-              "order": 25,
+              "order": 26,
               "trail": [
                 "云原生架构",
                 "什么是云原生"
@@ -461,7 +476,7 @@
               "route": "/cloudnative/architecture/definition.html",
               "group": "cloudnative",
               "words": 1116,
-              "order": 26,
+              "order": 27,
               "trail": [
                 "云原生架构",
                 "什么是云原生"
@@ -475,8 +490,8 @@
               "hasContent": true,
               "route": "/cloudnative/architecture/pass.html",
               "group": "cloudnative",
-              "words": 315,
-              "order": 27,
+              "words": 7433,
+              "order": 28,
               "trail": [
                 "云原生架构",
                 "什么是云原生"
@@ -485,7 +500,7 @@
             }
           ],
           "articleCount": 3,
-          "words": 3177,
+          "words": 10295,
           "firstRoute": "/cloudnative/architecture/architecture.html"
         },
         {
@@ -503,8 +518,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/container/docker-namespace.html",
                   "group": "cloudnative",
-                  "words": 6414,
-                  "order": 28,
+                  "words": 6722,
+                  "order": 29,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -519,8 +534,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/container/docker-cgroups.html",
                   "group": "cloudnative",
-                  "words": 2305,
-                  "order": 29,
+                  "words": 3724,
+                  "order": 30,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -535,8 +550,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/container/docker-filesystem.html",
                   "group": "cloudnative",
-                  "words": 165,
-                  "order": 30,
+                  "words": 2537,
+                  "order": 31,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -548,11 +563,11 @@
                   "type": "article",
                   "filePath": "cloudnative/container/docker-devicemapper.md",
                   "title": "容器基础技术：devicemapper",
-                  "hasContent": false,
+                  "hasContent": true,
                   "route": "/cloudnative/container/docker-devicemapper.html",
                   "group": "cloudnative",
-                  "words": 7,
-                  "order": 31,
+                  "words": 1962,
+                  "order": 32,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -567,8 +582,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/container/docker.html",
                   "group": "cloudnative",
-                  "words": 1033,
-                  "order": 32,
+                  "words": 2796,
+                  "order": 33,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -578,7 +593,7 @@
                 }
               ],
               "articleCount": 5,
-              "words": 9924,
+              "words": 17741,
               "firstRoute": "/cloudnative/container/docker-namespace.html"
             },
             {
@@ -592,8 +607,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/architecture.html",
                   "group": "cloudnative",
-                  "words": 2629,
-                  "order": 33,
+                  "words": 2686,
+                  "order": 34,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -608,8 +623,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/pod.html",
                   "group": "cloudnative",
-                  "words": 5022,
-                  "order": 34,
+                  "words": 5076,
+                  "order": 35,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -624,8 +639,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/controller.html",
                   "group": "cloudnative",
-                  "words": 7211,
-                  "order": 35,
+                  "words": 7462,
+                  "order": 36,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -641,7 +656,7 @@
                   "route": "/cloudnative/kubernetes/config.html",
                   "group": "cloudnative",
                   "words": 1084,
-                  "order": 36,
+                  "order": 37,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -656,8 +671,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/network.html",
                   "group": "cloudnative",
-                  "words": 15813,
-                  "order": 37,
+                  "words": 11552,
+                  "order": 38,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -672,8 +687,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/storage.html",
                   "group": "cloudnative",
-                  "words": 5921,
-                  "order": 38,
+                  "words": 5984,
+                  "order": 39,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -688,8 +703,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/scheduler.html",
                   "group": "cloudnative",
-                  "words": 4712,
-                  "order": 39,
+                  "words": 4878,
+                  "order": 40,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -704,8 +719,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/security.html",
                   "group": "cloudnative",
-                  "words": 10721,
-                  "order": 40,
+                  "words": 10763,
+                  "order": 41,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -720,8 +735,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/application.html",
                   "group": "cloudnative",
-                  "words": 6151,
-                  "order": 41,
+                  "words": 6392,
+                  "order": 42,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -736,8 +751,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/kubernetes/monitoring.html",
                   "group": "cloudnative",
-                  "words": 3832,
-                  "order": 42,
+                  "words": 3902,
+                  "order": 43,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -747,7 +762,7 @@
                 }
               ],
               "articleCount": 10,
-              "words": 63096,
+              "words": 59779,
               "firstRoute": "/cloudnative/kubernetes/architecture.html"
             },
             {
@@ -761,8 +776,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/servicemesh/communication.html",
                   "group": "cloudnative",
-                  "words": 2876,
-                  "order": 43,
+                  "words": 2859,
+                  "order": 44,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -774,11 +789,11 @@
                   "type": "article",
                   "filePath": "cloudnative/servicemesh/servicemesh.md",
                   "title": "服务网格产品与生态",
-                  "hasContent": false,
+                  "hasContent": true,
                   "route": "/cloudnative/servicemesh/servicemesh.html",
                   "group": "cloudnative",
-                  "words": 9,
-                  "order": 44,
+                  "words": 2679,
+                  "order": 45,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -790,11 +805,11 @@
                   "type": "article",
                   "filePath": "cloudnative/servicemesh/design.md",
                   "title": "服务网格的设计",
-                  "hasContent": false,
+                  "hasContent": true,
                   "route": "/cloudnative/servicemesh/design.html",
                   "group": "cloudnative",
-                  "words": 7,
-                  "order": 45,
+                  "words": 5391,
+                  "order": 46,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -804,12 +819,12 @@
                 }
               ],
               "articleCount": 3,
-              "words": 2892,
+              "words": 10929,
               "firstRoute": "/cloudnative/servicemesh/communication.html"
             }
           ],
           "articleCount": 18,
-          "words": 75912,
+          "words": 88449,
           "firstRoute": "/cloudnative/container/docker-namespace.html"
         },
         {
@@ -823,22 +838,7 @@
               "hasContent": true,
               "route": "/cloudnative/service/dependency.html",
               "group": "cloudnative",
-              "words": 499,
-              "order": 46,
-              "trail": [
-                "云原生架构",
-                "服务治理"
-              ],
-              "groupName": "云原生架构"
-            },
-            {
-              "type": "article",
-              "filePath": "cloudnative/service/stack.md",
-              "title": "服务整栈编排",
-              "hasContent": true,
-              "route": "/cloudnative/service/stack.html",
-              "group": "cloudnative",
-              "words": 1101,
+              "words": 2598,
               "order": 47,
               "trail": [
                 "云原生架构",
@@ -853,7 +853,7 @@
               "hasContent": true,
               "route": "/cloudnative/service/discovery.html",
               "group": "cloudnative",
-              "words": 414,
+              "words": 4549,
               "order": 48,
               "trail": [
                 "云原生架构",
@@ -865,11 +865,56 @@
               "type": "article",
               "filePath": "cloudnative/service/lifecycle.md",
               "title": "服务生命周期管理",
-              "hasContent": false,
+              "hasContent": true,
               "route": "/cloudnative/service/lifecycle.html",
               "group": "cloudnative",
-              "words": 8,
+              "words": 2608,
               "order": 49,
+              "trail": [
+                "云原生架构",
+                "服务治理"
+              ],
+              "groupName": "云原生架构"
+            },
+            {
+              "type": "article",
+              "filePath": "cloudnative/service/scale.md",
+              "title": "弹性伸缩与故障自愈",
+              "hasContent": true,
+              "route": "/cloudnative/service/scale.html",
+              "group": "cloudnative",
+              "words": 2827,
+              "order": 50,
+              "trail": [
+                "云原生架构",
+                "服务治理"
+              ],
+              "groupName": "云原生架构"
+            },
+            {
+              "type": "article",
+              "filePath": "cloudnative/service/stack.md",
+              "title": "服务整栈编排",
+              "hasContent": true,
+              "route": "/cloudnative/service/stack.html",
+              "group": "cloudnative",
+              "words": 3303,
+              "order": 51,
+              "trail": [
+                "云原生架构",
+                "服务治理"
+              ],
+              "groupName": "云原生架构"
+            },
+            {
+              "type": "article",
+              "filePath": "cloudnative/service/availability.md",
+              "title": "高可用设计",
+              "hasContent": true,
+              "route": "/cloudnative/service/availability.html",
+              "group": "cloudnative",
+              "words": 3523,
+              "order": 52,
               "trail": [
                 "云原生架构",
                 "服务治理"
@@ -877,8 +922,8 @@
               "groupName": "云原生架构"
             }
           ],
-          "articleCount": 4,
-          "words": 2022,
+          "articleCount": 6,
+          "words": 19408,
           "firstRoute": "/cloudnative/service/dependency.html"
         },
         {
@@ -888,12 +933,12 @@
             {
               "type": "article",
               "filePath": "cloudnative/traffic/overview.md",
-              "title": "流量分发",
-              "hasContent": false,
+              "title": "多级分流",
+              "hasContent": true,
               "route": "/cloudnative/traffic/overview.html",
               "group": "cloudnative",
-              "words": 4,
-              "order": 50,
+              "words": 4190,
+              "order": 53,
               "trail": [
                 "云原生架构",
                 "流量治理"
@@ -904,11 +949,26 @@
               "type": "article",
               "filePath": "cloudnative/traffic/routing.md",
               "title": "流量路由",
-              "hasContent": false,
+              "hasContent": true,
               "route": "/cloudnative/traffic/routing.html",
               "group": "cloudnative",
-              "words": 4,
-              "order": 51,
+              "words": 5575,
+              "order": 54,
+              "trail": [
+                "云原生架构",
+                "流量治理"
+              ],
+              "groupName": "云原生架构"
+            },
+            {
+              "type": "article",
+              "filePath": "cloudnative/traffic/shaping.md",
+              "title": "流量控制",
+              "hasContent": true,
+              "route": "/cloudnative/traffic/shaping.html",
+              "group": "cloudnative",
+              "words": 2328,
+              "order": 55,
               "trail": [
                 "云原生架构",
                 "流量治理"
@@ -919,26 +979,11 @@
               "type": "article",
               "filePath": "cloudnative/traffic/resilience.md",
               "title": "容错设计",
-              "hasContent": false,
+              "hasContent": true,
               "route": "/cloudnative/traffic/resilience.html",
               "group": "cloudnative",
-              "words": 4,
-              "order": 52,
-              "trail": [
-                "云原生架构",
-                "流量治理"
-              ],
-              "groupName": "云原生架构"
-            },
-            {
-              "type": "article",
-              "filePath": "cloudnative/traffic/publish.md",
-              "title": "流量发布",
-              "hasContent": false,
-              "route": "/cloudnative/traffic/publish.html",
-              "group": "cloudnative",
-              "words": 4,
-              "order": 53,
+              "words": 3162,
+              "order": 56,
               "trail": [
                 "云原生架构",
                 "流量治理"
@@ -947,7 +992,7 @@
             }
           ],
           "articleCount": 4,
-          "words": 16,
+          "words": 15255,
           "firstRoute": "/cloudnative/traffic/overview.html"
         },
         {
@@ -962,7 +1007,7 @@
               "route": "/cloudnative/observability/definition.html",
               "group": "cloudnative",
               "words": 881,
-              "order": 54,
+              "order": 57,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -976,8 +1021,8 @@
               "hasContent": true,
               "route": "/cloudnative/observability/metrics.html",
               "group": "cloudnative",
-              "words": 1985,
-              "order": 55,
+              "words": 2416,
+              "order": 58,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -991,8 +1036,8 @@
               "hasContent": true,
               "route": "/cloudnative/observability/logging.html",
               "group": "cloudnative",
-              "words": 2668,
-              "order": 56,
+              "words": 4397,
+              "order": 59,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -1006,8 +1051,8 @@
               "hasContent": true,
               "route": "/cloudnative/observability/trace.html",
               "group": "cloudnative",
-              "words": 4783,
-              "order": 57,
+              "words": 4897,
+              "order": 60,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -1021,8 +1066,8 @@
               "hasContent": true,
               "route": "/cloudnative/observability/monitoring.html",
               "group": "cloudnative",
-              "words": 4829,
-              "order": 58,
+              "words": 5104,
+              "order": 61,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -1031,7 +1076,7 @@
             }
           ],
           "articleCount": 5,
-          "words": 15146,
+          "words": 17695,
           "firstRoute": "/cloudnative/observability/definition.html"
         },
         {
@@ -1046,7 +1091,7 @@
               "route": "/cloudnative/devops/devops.html",
               "group": "cloudnative",
               "words": 2430,
-              "order": 59,
+              "order": 62,
               "trail": [
                 "云原生架构",
                 "DevOps"
@@ -1061,7 +1106,7 @@
               "route": "/cloudnative/devops/gitflow.html",
               "group": "cloudnative",
               "words": 2953,
-              "order": 60,
+              "order": 63,
               "trail": [
                 "云原生架构",
                 "DevOps"
@@ -1075,8 +1120,8 @@
               "hasContent": true,
               "route": "/cloudnative/devops/cicd.html",
               "group": "cloudnative",
-              "words": 3683,
-              "order": 61,
+              "words": 3761,
+              "order": 64,
               "trail": [
                 "云原生架构",
                 "DevOps"
@@ -1085,12 +1130,12 @@
             }
           ],
           "articleCount": 3,
-          "words": 9066,
+          "words": 9144,
           "firstRoute": "/cloudnative/devops/devops.html"
         }
       ],
-      "articleCount": 38,
-      "words": 106204,
+      "articleCount": 40,
+      "words": 161293,
       "firstRoute": "/cloudnative/summary.html"
     },
     {
@@ -1105,7 +1150,7 @@
           "route": "/end/responsibility.html",
           "group": "end",
           "words": 1493,
-          "order": 62,
+          "order": 65,
           "trail": [
             "何以为架构师"
           ],
@@ -1118,8 +1163,8 @@
           "hasContent": true,
           "route": "/end/perspective.html",
           "group": "end",
-          "words": 259,
-          "order": 63,
+          "words": 3470,
+          "order": 66,
           "trail": [
             "何以为架构师"
           ],
@@ -1133,7 +1178,7 @@
           "route": "/end/learn.html",
           "group": "end",
           "words": 1444,
-          "order": 64,
+          "order": 67,
           "trail": [
             "何以为架构师"
           ],
@@ -1141,7 +1186,7 @@
         }
       ],
       "articleCount": 3,
-      "words": 3196,
+      "words": 6407,
       "firstRoute": "/end/responsibility.html"
     }
   ],
@@ -1152,7 +1197,7 @@
       "hasContent": true,
       "route": "/common-design/modeling/history.html",
       "group": "common-design",
-      "words": 2552,
+      "words": 2135,
       "order": 0,
       "trail": [
         "通用设计",
@@ -1166,22 +1211,8 @@
       "hasContent": true,
       "route": "/common-design/modeling/innodb.html",
       "group": "common-design",
-      "words": 2738,
+      "words": 6552,
       "order": 1,
-      "trail": [
-        "通用设计",
-        "数据建模"
-      ],
-      "groupName": "通用设计"
-    },
-    {
-      "filePath": "common-design/modeling/index.md",
-      "title": "索引设计与优化",
-      "hasContent": true,
-      "route": "/common-design/modeling/",
-      "group": "common-design",
-      "words": 2552,
-      "order": 2,
       "trail": [
         "通用设计",
         "数据建模"
@@ -1194,7 +1225,21 @@
       "hasContent": true,
       "route": "/common-design/modeling/newsql.html",
       "group": "common-design",
-      "words": 2530,
+      "words": 3699,
+      "order": 2,
+      "trail": [
+        "通用设计",
+        "数据建模"
+      ],
+      "groupName": "通用设计"
+    },
+    {
+      "filePath": "common-design/modeling/index.md",
+      "title": "业务数据建模",
+      "hasContent": true,
+      "route": "/common-design/modeling/",
+      "group": "common-design",
+      "words": 1638,
       "order": 3,
       "trail": [
         "通用设计",
@@ -1236,8 +1281,22 @@
       "hasContent": true,
       "route": "/common-design/testing/unit-test.html",
       "group": "common-design",
-      "words": 3259,
+      "words": 3167,
       "order": 6,
+      "trail": [
+        "通用设计",
+        "软件测试"
+      ],
+      "groupName": "通用设计"
+    },
+    {
+      "filePath": "common-design/testing/integration.md",
+      "title": "集成测试",
+      "hasContent": true,
+      "route": "/common-design/testing/integration.html",
+      "group": "common-design",
+      "words": 2354,
+      "order": 7,
       "trail": [
         "通用设计",
         "软件测试"
@@ -1247,11 +1306,11 @@
     {
       "filePath": "common-design/testing/function.md",
       "title": "功能测试",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/common-design/testing/function.html",
       "group": "common-design",
-      "words": 4,
-      "order": 7,
+      "words": 1296,
+      "order": 8,
       "trail": [
         "通用设计",
         "软件测试"
@@ -1261,11 +1320,11 @@
     {
       "filePath": "common-design/testing/contract.md",
       "title": "契约测试",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/common-design/testing/contract.html",
       "group": "common-design",
-      "words": 4,
-      "order": 8,
+      "words": 1366,
+      "order": 9,
       "trail": [
         "通用设计",
         "软件测试"
@@ -1275,11 +1334,11 @@
     {
       "filePath": "common-design/testing/load.md",
       "title": "全链路压测",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/common-design/testing/load.html",
       "group": "common-design",
-      "words": 5,
-      "order": 9,
+      "words": 5123,
+      "order": 10,
       "trail": [
         "通用设计",
         "软件测试"
@@ -1292,8 +1351,8 @@
       "hasContent": true,
       "route": "/common-design/security/roadmap.html",
       "group": "common-design",
-      "words": 2930,
-      "order": 10,
+      "words": 1593,
+      "order": 11,
       "trail": [
         "通用设计",
         "认证与授权"
@@ -1306,8 +1365,8 @@
       "hasContent": true,
       "route": "/common-design/security/auth.html",
       "group": "common-design",
-      "words": 2038,
-      "order": 11,
+      "words": 3303,
+      "order": 12,
       "trail": [
         "通用设计",
         "认证与授权"
@@ -1320,8 +1379,8 @@
       "hasContent": true,
       "route": "/common-design/security/permission.html",
       "group": "common-design",
-      "words": 2319,
-      "order": 12,
+      "words": 3888,
+      "order": 13,
       "trail": [
         "通用设计",
         "认证与授权"
@@ -1331,11 +1390,11 @@
     {
       "filePath": "distributed-system-theory/overview.md",
       "title": "概述",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/distributed-system-theory/overview.html",
       "group": "distributed-system-theory",
-      "words": 2,
-      "order": 13,
+      "words": 3079,
+      "order": 14,
       "trail": [
         "分布式理论"
       ],
@@ -1344,11 +1403,11 @@
     {
       "filePath": "distributed-system-theory/sharding.md",
       "title": "数据分区",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/distributed-system-theory/sharding.html",
       "group": "distributed-system-theory",
-      "words": 4,
-      "order": 14,
+      "words": 3221,
+      "order": 15,
       "trail": [
         "分布式理论"
       ],
@@ -1357,23 +1416,10 @@
     {
       "filePath": "distributed-system-theory/replication.md",
       "title": "数据复制",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/distributed-system-theory/replication.html",
       "group": "distributed-system-theory",
-      "words": 4,
-      "order": 15,
-      "trail": [
-        "分布式理论"
-      ],
-      "groupName": "分布式理论"
-    },
-    {
-      "filePath": "distributed-system-theory/transaction.md",
-      "title": "分布式事务",
-      "hasContent": false,
-      "route": "/distributed-system-theory/transaction.html",
-      "group": "distributed-system-theory",
-      "words": 5,
+      "words": 3324,
       "order": 16,
       "trail": [
         "分布式理论"
@@ -1383,10 +1429,10 @@
     {
       "filePath": "distributed-system-theory/clock.md",
       "title": "分布式时钟",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/distributed-system-theory/clock.html",
       "group": "distributed-system-theory",
-      "words": 5,
+      "words": 3590,
       "order": 17,
       "trail": [
         "分布式理论"
@@ -1396,11 +1442,24 @@
     {
       "filePath": "distributed-system-theory/consistency-consensus.md",
       "title": "一致性与共识",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/distributed-system-theory/consistency-consensus.html",
       "group": "distributed-system-theory",
-      "words": 6,
+      "words": 5255,
       "order": 18,
+      "trail": [
+        "分布式理论"
+      ],
+      "groupName": "分布式理论"
+    },
+    {
+      "filePath": "distributed-system-theory/transaction.md",
+      "title": "分布式事务",
+      "hasContent": true,
+      "route": "/distributed-system-theory/transaction.html",
+      "group": "distributed-system-theory",
+      "words": 6697,
+      "order": 19,
       "trail": [
         "分布式理论"
       ],
@@ -1412,8 +1471,8 @@
       "hasContent": true,
       "route": "/distributed-system-engineering/uniqueid.html",
       "group": "distributed-system-engineering",
-      "words": 1825,
-      "order": 19,
+      "words": 2097,
+      "order": 20,
       "trail": [
         "分布式工程"
       ],
@@ -1425,8 +1484,8 @@
       "hasContent": true,
       "route": "/distributed-system-engineering/lock.html",
       "group": "distributed-system-engineering",
-      "words": 2904,
-      "order": 20,
+      "words": 3143,
+      "order": 21,
       "trail": [
         "分布式工程"
       ],
@@ -1438,8 +1497,8 @@
       "hasContent": true,
       "route": "/distributed-system-engineering/cache.html",
       "group": "distributed-system-engineering",
-      "words": 549,
-      "order": 21,
+      "words": 3014,
+      "order": 22,
       "trail": [
         "分布式工程"
       ],
@@ -1448,11 +1507,11 @@
     {
       "filePath": "distributed-system-engineering/session.md",
       "title": "分布式会话",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/distributed-system-engineering/session.html",
       "group": "distributed-system-engineering",
-      "words": 5,
-      "order": 22,
+      "words": 2163,
+      "order": 23,
       "trail": [
         "分布式工程"
       ],
@@ -1464,8 +1523,8 @@
       "hasContent": true,
       "route": "/distributed-system-engineering/cron.html",
       "group": "distributed-system-engineering",
-      "words": 379,
-      "order": 23,
+      "words": 4544,
+      "order": 24,
       "trail": [
         "分布式工程"
       ],
@@ -1477,8 +1536,8 @@
       "hasContent": true,
       "route": "/cloudnative/summary.html",
       "group": "cloudnative",
-      "words": 865,
-      "order": 24,
+      "words": 1047,
+      "order": 25,
       "trail": [
         "云原生架构"
       ],
@@ -1491,7 +1550,7 @@
       "route": "/cloudnative/architecture/architecture.html",
       "group": "cloudnative",
       "words": 1746,
-      "order": 25,
+      "order": 26,
       "trail": [
         "云原生架构",
         "什么是云原生"
@@ -1505,7 +1564,7 @@
       "route": "/cloudnative/architecture/definition.html",
       "group": "cloudnative",
       "words": 1116,
-      "order": 26,
+      "order": 27,
       "trail": [
         "云原生架构",
         "什么是云原生"
@@ -1518,8 +1577,8 @@
       "hasContent": true,
       "route": "/cloudnative/architecture/pass.html",
       "group": "cloudnative",
-      "words": 315,
-      "order": 27,
+      "words": 7433,
+      "order": 28,
       "trail": [
         "云原生架构",
         "什么是云原生"
@@ -1532,8 +1591,8 @@
       "hasContent": true,
       "route": "/cloudnative/container/docker-namespace.html",
       "group": "cloudnative",
-      "words": 6414,
-      "order": 28,
+      "words": 6722,
+      "order": 29,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1547,8 +1606,8 @@
       "hasContent": true,
       "route": "/cloudnative/container/docker-cgroups.html",
       "group": "cloudnative",
-      "words": 2305,
-      "order": 29,
+      "words": 3724,
+      "order": 30,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1562,8 +1621,8 @@
       "hasContent": true,
       "route": "/cloudnative/container/docker-filesystem.html",
       "group": "cloudnative",
-      "words": 165,
-      "order": 30,
+      "words": 2537,
+      "order": 31,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1574,11 +1633,11 @@
     {
       "filePath": "cloudnative/container/docker-devicemapper.md",
       "title": "容器基础技术：devicemapper",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/cloudnative/container/docker-devicemapper.html",
       "group": "cloudnative",
-      "words": 7,
-      "order": 31,
+      "words": 1962,
+      "order": 32,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1592,8 +1651,8 @@
       "hasContent": true,
       "route": "/cloudnative/container/docker.html",
       "group": "cloudnative",
-      "words": 1033,
-      "order": 32,
+      "words": 2796,
+      "order": 33,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1607,8 +1666,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/architecture.html",
       "group": "cloudnative",
-      "words": 2629,
-      "order": 33,
+      "words": 2686,
+      "order": 34,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1622,8 +1681,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/pod.html",
       "group": "cloudnative",
-      "words": 5022,
-      "order": 34,
+      "words": 5076,
+      "order": 35,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1637,8 +1696,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/controller.html",
       "group": "cloudnative",
-      "words": 7211,
-      "order": 35,
+      "words": 7462,
+      "order": 36,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1653,7 +1712,7 @@
       "route": "/cloudnative/kubernetes/config.html",
       "group": "cloudnative",
       "words": 1084,
-      "order": 36,
+      "order": 37,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1667,8 +1726,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/network.html",
       "group": "cloudnative",
-      "words": 15813,
-      "order": 37,
+      "words": 11552,
+      "order": 38,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1682,8 +1741,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/storage.html",
       "group": "cloudnative",
-      "words": 5921,
-      "order": 38,
+      "words": 5984,
+      "order": 39,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1697,8 +1756,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/scheduler.html",
       "group": "cloudnative",
-      "words": 4712,
-      "order": 39,
+      "words": 4878,
+      "order": 40,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1712,8 +1771,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/security.html",
       "group": "cloudnative",
-      "words": 10721,
-      "order": 40,
+      "words": 10763,
+      "order": 41,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1727,8 +1786,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/application.html",
       "group": "cloudnative",
-      "words": 6151,
-      "order": 41,
+      "words": 6392,
+      "order": 42,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1742,8 +1801,8 @@
       "hasContent": true,
       "route": "/cloudnative/kubernetes/monitoring.html",
       "group": "cloudnative",
-      "words": 3832,
-      "order": 42,
+      "words": 3902,
+      "order": 43,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1757,8 +1816,8 @@
       "hasContent": true,
       "route": "/cloudnative/servicemesh/communication.html",
       "group": "cloudnative",
-      "words": 2876,
-      "order": 43,
+      "words": 2859,
+      "order": 44,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1769,11 +1828,11 @@
     {
       "filePath": "cloudnative/servicemesh/servicemesh.md",
       "title": "服务网格产品与生态",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/cloudnative/servicemesh/servicemesh.html",
       "group": "cloudnative",
-      "words": 9,
-      "order": 44,
+      "words": 2679,
+      "order": 45,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1784,11 +1843,11 @@
     {
       "filePath": "cloudnative/servicemesh/design.md",
       "title": "服务网格的设计",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/cloudnative/servicemesh/design.html",
       "group": "cloudnative",
-      "words": 7,
-      "order": 45,
+      "words": 5391,
+      "order": 46,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1802,21 +1861,7 @@
       "hasContent": true,
       "route": "/cloudnative/service/dependency.html",
       "group": "cloudnative",
-      "words": 499,
-      "order": 46,
-      "trail": [
-        "云原生架构",
-        "服务治理"
-      ],
-      "groupName": "云原生架构"
-    },
-    {
-      "filePath": "cloudnative/service/stack.md",
-      "title": "服务整栈编排",
-      "hasContent": true,
-      "route": "/cloudnative/service/stack.html",
-      "group": "cloudnative",
-      "words": 1101,
+      "words": 2598,
       "order": 47,
       "trail": [
         "云原生架构",
@@ -1830,7 +1875,7 @@
       "hasContent": true,
       "route": "/cloudnative/service/discovery.html",
       "group": "cloudnative",
-      "words": 414,
+      "words": 4549,
       "order": 48,
       "trail": [
         "云原生架构",
@@ -1841,10 +1886,10 @@
     {
       "filePath": "cloudnative/service/lifecycle.md",
       "title": "服务生命周期管理",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/cloudnative/service/lifecycle.html",
       "group": "cloudnative",
-      "words": 8,
+      "words": 2608,
       "order": 49,
       "trail": [
         "云原生架构",
@@ -1853,13 +1898,55 @@
       "groupName": "云原生架构"
     },
     {
+      "filePath": "cloudnative/service/scale.md",
+      "title": "弹性伸缩与故障自愈",
+      "hasContent": true,
+      "route": "/cloudnative/service/scale.html",
+      "group": "cloudnative",
+      "words": 2827,
+      "order": 50,
+      "trail": [
+        "云原生架构",
+        "服务治理"
+      ],
+      "groupName": "云原生架构"
+    },
+    {
+      "filePath": "cloudnative/service/stack.md",
+      "title": "服务整栈编排",
+      "hasContent": true,
+      "route": "/cloudnative/service/stack.html",
+      "group": "cloudnative",
+      "words": 3303,
+      "order": 51,
+      "trail": [
+        "云原生架构",
+        "服务治理"
+      ],
+      "groupName": "云原生架构"
+    },
+    {
+      "filePath": "cloudnative/service/availability.md",
+      "title": "高可用设计",
+      "hasContent": true,
+      "route": "/cloudnative/service/availability.html",
+      "group": "cloudnative",
+      "words": 3523,
+      "order": 52,
+      "trail": [
+        "云原生架构",
+        "服务治理"
+      ],
+      "groupName": "云原生架构"
+    },
+    {
       "filePath": "cloudnative/traffic/overview.md",
-      "title": "流量分发",
-      "hasContent": false,
+      "title": "多级分流",
+      "hasContent": true,
       "route": "/cloudnative/traffic/overview.html",
       "group": "cloudnative",
-      "words": 4,
-      "order": 50,
+      "words": 4190,
+      "order": 53,
       "trail": [
         "云原生架构",
         "流量治理"
@@ -1869,11 +1956,25 @@
     {
       "filePath": "cloudnative/traffic/routing.md",
       "title": "流量路由",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/cloudnative/traffic/routing.html",
       "group": "cloudnative",
-      "words": 4,
-      "order": 51,
+      "words": 5575,
+      "order": 54,
+      "trail": [
+        "云原生架构",
+        "流量治理"
+      ],
+      "groupName": "云原生架构"
+    },
+    {
+      "filePath": "cloudnative/traffic/shaping.md",
+      "title": "流量控制",
+      "hasContent": true,
+      "route": "/cloudnative/traffic/shaping.html",
+      "group": "cloudnative",
+      "words": 2328,
+      "order": 55,
       "trail": [
         "云原生架构",
         "流量治理"
@@ -1883,25 +1984,11 @@
     {
       "filePath": "cloudnative/traffic/resilience.md",
       "title": "容错设计",
-      "hasContent": false,
+      "hasContent": true,
       "route": "/cloudnative/traffic/resilience.html",
       "group": "cloudnative",
-      "words": 4,
-      "order": 52,
-      "trail": [
-        "云原生架构",
-        "流量治理"
-      ],
-      "groupName": "云原生架构"
-    },
-    {
-      "filePath": "cloudnative/traffic/publish.md",
-      "title": "流量发布",
-      "hasContent": false,
-      "route": "/cloudnative/traffic/publish.html",
-      "group": "cloudnative",
-      "words": 4,
-      "order": 53,
+      "words": 3162,
+      "order": 56,
       "trail": [
         "云原生架构",
         "流量治理"
@@ -1915,7 +2002,7 @@
       "route": "/cloudnative/observability/definition.html",
       "group": "cloudnative",
       "words": 881,
-      "order": 54,
+      "order": 57,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -1928,8 +2015,8 @@
       "hasContent": true,
       "route": "/cloudnative/observability/metrics.html",
       "group": "cloudnative",
-      "words": 1985,
-      "order": 55,
+      "words": 2416,
+      "order": 58,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -1942,8 +2029,8 @@
       "hasContent": true,
       "route": "/cloudnative/observability/logging.html",
       "group": "cloudnative",
-      "words": 2668,
-      "order": 56,
+      "words": 4397,
+      "order": 59,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -1956,8 +2043,8 @@
       "hasContent": true,
       "route": "/cloudnative/observability/trace.html",
       "group": "cloudnative",
-      "words": 4783,
-      "order": 57,
+      "words": 4897,
+      "order": 60,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -1970,8 +2057,8 @@
       "hasContent": true,
       "route": "/cloudnative/observability/monitoring.html",
       "group": "cloudnative",
-      "words": 4829,
-      "order": 58,
+      "words": 5104,
+      "order": 61,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -1985,7 +2072,7 @@
       "route": "/cloudnative/devops/devops.html",
       "group": "cloudnative",
       "words": 2430,
-      "order": 59,
+      "order": 62,
       "trail": [
         "云原生架构",
         "DevOps"
@@ -1999,7 +2086,7 @@
       "route": "/cloudnative/devops/gitflow.html",
       "group": "cloudnative",
       "words": 2953,
-      "order": 60,
+      "order": 63,
       "trail": [
         "云原生架构",
         "DevOps"
@@ -2012,8 +2099,8 @@
       "hasContent": true,
       "route": "/cloudnative/devops/cicd.html",
       "group": "cloudnative",
-      "words": 3683,
-      "order": 61,
+      "words": 3761,
+      "order": 64,
       "trail": [
         "云原生架构",
         "DevOps"
@@ -2027,7 +2114,7 @@
       "route": "/end/responsibility.html",
       "group": "end",
       "words": 1493,
-      "order": 62,
+      "order": 65,
       "trail": [
         "何以为架构师"
       ],
@@ -2039,8 +2126,8 @@
       "hasContent": true,
       "route": "/end/perspective.html",
       "group": "end",
-      "words": 259,
-      "order": 63,
+      "words": 3470,
+      "order": 66,
       "trail": [
         "何以为架构师"
       ],
@@ -2053,7 +2140,7 @@
       "route": "/end/learn.html",
       "group": "end",
       "words": 1444,
-      "order": 64,
+      "order": 67,
       "trail": [
         "何以为架构师"
       ],

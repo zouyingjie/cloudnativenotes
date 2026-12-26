@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="672" height="336" role="img" aria-labelledby="title desc">
+  <title id="title">先解析 Service 名称，再建立连接</title>
+  <desc id="desc">客户端在 default 命名空间查询 nginx-service。CoreDNS 返回 ClusterIP，客户端访问该地址的 80 端口，节点将连接转发到 Nginx Pod。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:32px; font-weight:600 }
+      .code { font:600 26px Menlo,Consolas,monospace }
+      .note { font-size:25px }
+    </style>
+    <g id="pod" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -32L32 -15V17L0 34l-32 -17v-32Z"/><path d="M-32 -15L0 2l32 -17M0 2v32M-16 -23l32 17v14" stroke="currentColor"/></g>
+    <g id="dns" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cy="-21" rx="31" ry="10"/><path d="M-31 -21v42c0 13 62 13 62 0v-42"/><path d="M-31 0c0 13 62 13 62 0" stroke="currentColor"/></g>
+    <g id="node" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-38" y="-29" width="76" height="24" rx="4"/><rect x="-38" y="5" width="76" height="24" rx="4"/><path stroke="currentColor" d="M-28 -17h4m7 0h4M-28 17h4m7 0h4M10 -17h17M10 17h17"/></g>
+  </defs>
+  <rect width="960" height="480" rx="16" fill="#070b11"/>
+  <rect width="960" height="480" rx="16" fill="url(#grid)"/>
+  <g fill="#e6edf6">
+    <use href="#pod" x="128" y="57" color="#58c4dd"/>
+    <text x="128" y="126" class="major" fill="#58c4dd">客户端 Pod</text>
+    <use href="#dns" x="558" y="57" color="#cba6f7"/>
+    <text x="558" y="126" class="major" fill="#cba6f7">CoreDNS</text>
+    <use href="#node" x="832" y="57" color="#83c167"/>
+    <text x="832" y="126" class="major" fill="#83c167">Nginx Pod</text>
+    <path d="M128 148V448M558 148V316M832 148V448" stroke="#657689" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
+    <text x="343" y="190" fill="#58c4dd">查询 nginx-service</text>
+    <g transform="translate(128 209)" fill="#58c4dd"><circle r="5"/><path d="M0 0H418" stroke="#58c4dd" stroke-width="3" fill="none"/><path d="M430 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="343" y="260" fill="#cba6f7">返回 10.233.40.88</text>
+    <g transform="translate(558 280) rotate(180)" fill="#cba6f7"><circle r="5"/><path d="M0 0H418" stroke="#cba6f7" stroke-width="3" fill="none"/><path d="M430 0l-21 -9 5 9 -5 9Z"/></g>
+    <path d="M52 317H908" stroke="#657689" stroke-width="2" fill="none" stroke-dasharray="6 8"/>
+    <text x="480" y="369" fill="#58c4dd">连接 10.233.40.88:80</text>
+    <g transform="translate(128 390)" fill="#58c4dd"><circle r="5"/><path d="M0 0H692" stroke="#58c4dd" stroke-width="3" fill="none"/><path d="M704 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="480" y="443" fill="#83c167">节点将目的地址转换为 10.233.65.3:80</text>
+  </g>
+</svg>

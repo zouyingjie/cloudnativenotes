@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 496" width="1000" height="496" data-quality-profile="showcase">
+  <title id="title">在 InnoDB 聚簇索引的 B+ 树中查找主键 20</title>
+  <desc id="desc">根页 4 的三个分支分别指向叶子页 8、15、9。20 大于等于 10 且小于 25，因此沿中间分支到达页 15，找到主键为 20 的记录。叶子页通过双向链表按主键相连，页号不必连续。各页中的记录按逻辑顺序展示。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:28px; text-anchor:middle }
+      .page { font-size:31px; font-weight:600 }
+      .range, .key { font-family:Menlo,Consolas,monospace; font-size:28px; font-weight:600 }
+      .key { font-size:34px }
+    </style>
+    <marker id="child" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#58c4dd"/></marker>
+    <marker id="lookup" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#ffff74"/></marker>
+    <marker id="next" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#cba6f7"/></marker>
+    <marker id="prev" viewBox="0 0 22 18" refX="1" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M22 0L0 9 22 18 17 9Z" fill="#cba6f7"/></marker>
+  </defs>
+  <rect width="1000" height="496" rx="16" fill="#070b11"/>
+  <rect width="1000" height="496" rx="16" fill="url(#grid)"/>
+  <g fill="none" stroke-width="3.5" stroke-linejoin="round">
+    <path data-graph-role="edge" data-source="page-4" data-target="page-8" d="M260 164V224H160V284" stroke="#58c4dd" marker-end="url(#child)"/>
+    <path data-graph-role="edge" data-source="page-4" data-target="page-15" d="M500 164V284" stroke="#ffff74" marker-end="url(#lookup)"/>
+    <path data-graph-role="edge" data-source="page-4" data-target="page-9" d="M740 164V224H840V284" stroke="#58c4dd" marker-end="url(#child)"/>
+    <path data-graph-role="edge" data-source="page-8" data-target="page-15" d="M280 346H380" stroke="#cba6f7" marker-start="url(#prev)" marker-end="url(#next)"/>
+    <path data-graph-role="edge" data-source="page-15" data-target="page-9" d="M620 346H720" stroke="#cba6f7" marker-start="url(#prev)" marker-end="url(#next)"/>
+  </g>
+  <g fill="#58c4dd">
+    <rect data-graph-role="node" data-node-id="page-4" x="140" y="40" width="720" height="124" rx="14" fill-opacity=".065" stroke="#58c4dd" stroke-width="2"/>
+    <text x="500" y="80" class="page">根页 4</text>
+    <path d="M140 98H860M380 98V164M620 98V164" stroke="#58c4dd" stroke-width="2" stroke-opacity=".65"/>
+    <rect x="380" y="98" width="240" height="66" fill="#ffff74" fill-opacity=".10" stroke="#ffff74" stroke-width="2"/>
+    <text x="260" y="141" class="range">id &lt; 10</text>
+    <text x="500" y="141" class="range" fill="#ffff74">10 ≤ id &lt; 25</text>
+    <text x="740" y="141" class="range">id ≥ 25</text>
+  </g>
+  <text data-graph-role="label" data-graph-bounds="520 205 707 242" x="613" y="234" fill="#ffff74" class="page">查找 id = 20</text>
+  <g fill="#cba6f7">
+    <rect data-graph-role="node" data-node-id="page-8" x="40" y="284" width="240" height="124" rx="14" fill-opacity=".065" stroke="#cba6f7" stroke-width="2"/>
+    <text x="160" y="324" class="page">叶子页 8</text>
+    <path d="M40 342H280M120 342V408M200 342V408" stroke="#cba6f7" stroke-width="2" stroke-opacity=".65"/>
+    <text x="80" y="387" class="key" fill="#f5f6f9">2</text>
+    <text x="160" y="387" class="key" fill="#f5f6f9">5</text>
+    <text x="240" y="387" class="key" fill="#f5f6f9">8</text>
+  </g>
+  <g fill="#cba6f7">
+    <rect data-graph-role="node" data-node-id="page-15" x="380" y="284" width="240" height="124" rx="14" fill-opacity=".065" stroke="#cba6f7" stroke-width="2"/>
+    <text x="500" y="324" class="page">叶子页 15</text>
+    <path d="M380 342H620M460 342V408M540 342V408" stroke="#cba6f7" stroke-width="2" stroke-opacity=".65"/>
+    <text x="420" y="387" class="key" fill="#f5f6f9">10</text>
+    <text x="500" y="387" class="key" fill="#f5f6f9">15</text>
+    <path d="M540 342H620V394Q620 408 606 408H540Z" fill="#ffff74" stroke="#ffff74" stroke-width="2"/>
+    <text x="580" y="387" class="key" fill="#070b11">20</text>
+  </g>
+  <g fill="#cba6f7">
+    <rect data-graph-role="node" data-node-id="page-9" x="720" y="284" width="240" height="124" rx="14" fill-opacity=".065" stroke="#cba6f7" stroke-width="2"/>
+    <text x="840" y="324" class="page">叶子页 9</text>
+    <path d="M720 342H960M800 342V408M880 342V408" stroke="#cba6f7" stroke-width="2" stroke-opacity=".65"/>
+    <text x="760" y="387" class="key" fill="#f5f6f9">25</text>
+    <text x="840" y="387" class="key" fill="#f5f6f9">30</text>
+    <text x="920" y="387" class="key" fill="#f5f6f9">35</text>
+  </g>
+  <text data-graph-role="label" data-graph-bounds="70 438 930 472" x="500" y="464" fill="#aebecd">每格只显示一条记录的主键。叶子页按主键排序，页号不必连续。</text>
+</svg>

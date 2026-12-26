@@ -2,13 +2,13 @@
 
 在容器内进程是隔离的，容器有自己的网络和文件系统，容器内进程的 PID 为 1，这些都是依赖于 Linux namespace 所提供的隔离机制。本篇我们来了解下 Linux 有哪些 namespace，以及它们是如何实现隔离的。
 
-> 文中案例代码均由 ChatGPT 生成，在 Linux 内核 5.15.0-124-generic，ubuntu 22.04 LTS 系统上测试通过。
+> 文中案例代码均由 ChatGPT 生成，在 Linux 内核 5.15.0-124-generic，Ubuntu 22.04 LTS 系统上测试通过。
 
 ## namespace 类型
 
 ![namespace](https://abdelouahabmbarki.com/content/images/2022/12/Screenshot-from-2022-12-28-19-58-37.png)
 
-每个进程都有自己所属的 namespace，可以在 `/proc/<pid>/ns/` 目录下查看。自 Linux 3.8 版本开始，该目录下的文件以软连接的形式存在，如果两个进程同属于一个 namespace，那么它们对应的文件是相同的，软连接指向同一个文件。
+每个进程都有自己所属的 namespace，可以在 `/proc/<pid>/ns/` 目录下查看。自 Linux 3.8 版本开始，该目录下的文件以软链接的形式存在，如果两个进程同属于一个 namespace，那么它们对应的文件是相同的，软链接指向同一个文件。
 
 ```
 $ sudo ls -al /proc/1506573/ns
@@ -51,7 +51,7 @@ lrwxrwxrwx 1 root root 0 Mar  2 10:53 uts -> 'uts:[4026531838]'
 
 ### setns & unshare 系统调用
 
-这两个系统调用比较简单，我们用一段代码来演示下。首先我们利用 unshare 系统调用创建一个新的 UTS namespace（隔离主机名）并设置新的主机名，然后通过 `setns` 将某个进程加入到该 namespace 中，在通过 `unshare` 将该进程从该 namespace 中移除。
+这两个系统调用比较简单，我们用一段代码来演示下。首先我们利用 unshare 系统调用创建一个新的 UTS namespace（隔离主机名）并设置新的主机名，然后通过 `setns` 将另一个进程加入到该 namespace 中。
 
 - unshare 代码
 
@@ -84,7 +84,7 @@ int main() {
 }
 ```
 
-编译并运行，可以看到新的进程其 hostname 已经变成了 `new-namespace`。如果我们新开一个终端，宿主机上执行 `hostname` 命令，可以看到主机名仍然是 `node1`。
+编译并运行，可以看到新进程的 hostname 已经变成了 `new-namespace`。如果我们新开一个终端，在宿主机上执行 `hostname` 命令，可以看到主机名仍然是 `node1`。
 
 ```bash
 # ubuntu @ node1 in ~/tmp [16:13:06]
@@ -132,7 +132,7 @@ lrwxrwxrwx 1 root root 0 Feb  5 16:18 user -> 'user:[4026531837]'
 lrwxrwxrwx 1 root root 0 Feb  5 16:18 uts -> 'uts:[4026532299]'
 ```
 
-可以看到有 8 种 namespace 相关的软连接，接下来我们将 UTS namespace 的文件路径作为参数给 setns 系统调用，将当前进程加入到该 namespace 中。
+可以看到有 8 种 namespace 相关的软链接，接下来我们将 UTS namespace 的文件路径作为参数给 setns 系统调用，将当前进程加入到该 namespace 中。
 
 ```c
 #define _GNU_SOURCE
@@ -174,7 +174,7 @@ $ gcc setns.c -o set_ns
 # ubuntu @ node1 in ~/tmp [16:21:18]
 $ sudo ./set_ns /proc/1341239/ns/uts # 将当前进程加入到 UTS namespace 中
 Joined namespace of process /proc/1341239/ns/uts
-root@new-namespace:/home/ubuntu/tmp# $$
+root@new-namespace:/home/ubuntu/tmp# echo $$
 1346117
 root@new-namespace:/home/ubuntu/tmp# hostname
 new-namespace
@@ -356,24 +356,14 @@ root     2420561  0.0  0.1   7636  4288 pts/1    S+   15:06   0:00 /bin/bash -i
 
 IPC（Inter-Process Communication）指的是进程间通信，Linux 支持管道、信号、共享内存、信号量、消息队列、套接字等进程间通信方式。像共享内存、消息队列、信号量这些 IPC 资源是全局共享的，为了避免多个进程之间相互干扰，需要使用 IPC namespace 进行隔离。
 
-我们继续修改代码，在创建子进程时，指定 **CLONE_NEWIPC** 参数。为了校验我们代码要变得复杂一些，我们在父进程创建共享内存和消息队列，然后在子进程中尝试访问这些资源。
+我们继续修改代码，在创建子进程时，指定 **CLONE_NEWIPC** 参数。为了验证隔离效果，我们在父进程中创建共享内存和消息队列，然后在子进程中尝试访问这些资源。
 
 ```c
-#define _GNU_SOURCE
-#include <sched.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <sys/wait.h>
+// 新增如下头文件
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <sys/msg.h>
 
-// 分配子进程的栈空间（clone 需要手动提供栈）
-#define STACK_SIZE (1024 * 1024)  // 1MB
-static char child_stack[STACK_SIZE];
-
-// 子进程执行的函数
 int child_function(void *arg) {
     printf("Entering child shell (PID: %d)\n", getpid());
 
@@ -383,12 +373,10 @@ int child_function(void *arg) {
     system("ipcs -m");
 
     // 在子进程中执行 `ipcs -q`，查看消息队列
-    system("ipcs -s");
+    system("ipcs -q");
 
-    // 运行 /bin/bash 交互式 shell
     execlp("/bin/bash", "/bin/bash", "-i", NULL);
 
-    // execlp() 失败时返回错误
     perror("execlp");
     return 1;
 }
@@ -396,7 +384,7 @@ int child_function(void *arg) {
 int main() {
     printf("Parent process PID: %d\n", getpid());
 
-     // 父进程创建一个共享内存
+    // 父进程创建一个共享内存
     int shmid = shmget(IPC_PRIVATE, 1024, IPC_CREAT | 0666);
     if (shmid < 0) {
         perror("shmget");
@@ -412,18 +400,9 @@ int main() {
     }
     printf("[Parent] Created message queue ID: %d\n", msgid);
 
-    // 创建子进程，设置 CLONE_NEWIPC 并运行 bash
+    // 创建子进程，设置 CLONE_NEWIPC 参数
     pid_t pid = clone(child_function, child_stack + STACK_SIZE, CLONE_NEWUTS | CLONE_NEWIPC | SIGCHLD, NULL);
-    if (pid == -1) {
-        perror("clone");
-        exit(EXIT_FAILURE);
-    }
-
-    // 等待子进程结束
-    waitpid(pid, NULL, 0);
-    printf("Child process exited\n");
-
-    return 0;
+    // 代码省略...
 }
 ```
 
@@ -440,12 +419,12 @@ Entering new shell (PID: 2443936)
 key        shmid      owner      perms      bytes      nattch     status
 
 
------- Semaphore Arrays --------
-key        semid      owner      perms      nsems
+------ Message Queues --------
+key        msqid      owner      perms      used-bytes   messages
 
 root@children:/home/ubuntu/tmp#
 ```
-如果在主机上执行 `ipcs -m` 和 `ipcs -s` 命令，是看不到共享内存和消息队列的，可以看到子进程的 IPC 资源是隔离的。
+而在主机上执行 `ipcs -q` 和 `ipcs -m` 命令，是可以看到父进程创建的消息队列和共享内存的，说明子进程的 IPC 资源是隔离的。
 
 ```bash
 $ ipcs -q
@@ -488,8 +467,9 @@ key        shmid      owner      perms      bytes      nattch     status
 0x00000000 1          root       666        1024       0
 
 
------- Semaphore Arrays --------
-key        semid      owner      perms      nsems
+------ Message Queues --------
+key        msqid      owner      perms      used-bytes   messages
+0x000004d2 0          root       666        0            0
 
 ```
 查看 `/proc/{pid}/ns/ipc` 文件可以看到子进程的 IPC namespace 和父进程的 IPC namespace 是相同的。
@@ -504,7 +484,7 @@ lrwxrwxrwx 1 root root 0 Feb  6 15:34 /proc/2443287/ns/ipc -> 'ipc:[4026531839]'
 
 ### Mount namespace
 
-上面执行 PID namespace 隔离时，子进程中执行 `ps aux` 命令，依然可以看到主机所有的进程信息。这是因为这些命令是基于 `/proc` 文件系统读取的，PID、IPC 等 namespace 并不隔离文件系统，这需要通过 mount namespace 来实现。在通过 **CLONE_NEWNS** 创建新的 mount namespace 时，父进程会把自己的文件结构复制给子进程，早子进程中的所有 mount 操作都只影响自身的所在 namespace 的文件系统，不会对外界产生影响，从而实现非常严格的隔离。
+上面执行 PID namespace 隔离时，子进程中执行 `ps aux` 命令，依然可以看到主机所有的进程信息。这是因为这些命令是基于 `/proc` 文件系统读取的，PID、IPC 等 namespace 并不隔离文件系统，这需要通过 mount namespace 来实现。在通过 **CLONE_NEWNS** 创建新的 mount namespace 时，子进程会得到一份父进程挂载点的拷贝。对于私有挂载点，子进程中的 mount 操作只影响自身所在 namespace 的文件系统，不会对外界产生影响，从而实现非常严格的隔离。
 
 ```
 $ sudo ./clone_pid
@@ -521,36 +501,21 @@ root           4  0.0  0.0      0     0 ?        I<    2024   0:00 [rcu_par_gp]
 root           5  0.0  0.0      0     0 ?        I<    2024   0:00 [slub_flushwq]
 ```
 
-我们继续修改代码，创建子进程时，指定 CLONE_NEWNS 参数，并将 `proc` 挂载到子进程的 `/proc` 目录下。
-
+我们继续修改代码，创建子进程时，指定 **CLONE_NEWNS** 参数，并在子进程中重新挂载 `/proc`。需要注意的是，Ubuntu 等使用 systemd 的发行版，根目录默认是共享挂载（shared），子进程中的挂载操作会传播到主机上，因此要先将其改为私有挂载。
 
 ```c
-#define _GNU_SOURCE
-#include <sched.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <sys/wait.h>
-#include <sys/ipc.h>
-#include <sys/shm.h>
-#include <sys/msg.h>
-
-// 分配子进程的栈空间（clone 需要手动提供栈）
-#define STACK_SIZE (1024 * 1024)  // 1MB
-static char child_stack[STACK_SIZE];
-
-// 子进程执行的函数
 int child_function(void *arg) {
     printf("Entering child shell (PID: %d)\n", getpid());
 
     sethostname("children", 8);
-    // CLONE_NEWNS 创建了独立的挂载空间，子进程看不到原来的 /proc，所以它必须手动重新挂载 proc。
+
+    // 将所有挂载点改为私有，避免影响主机
+    system("mount --make-rprivate /");
+    // 此时的 /proc 是从父进程拷贝过来的，看到的还是主机的进程，需要重新挂载
     system("mount -t proc proc /proc");
 
-    // 运行 /bin/bash 交互式 shell
     execlp("/bin/bash", "/bin/bash", "-i", NULL);
 
-    // execlp() 失败时返回错误
     perror("execlp");
     return 1;
 }
@@ -558,22 +523,13 @@ int child_function(void *arg) {
 int main() {
     printf("Parent process PID: %d\n", getpid());
 
-    // 创建子进程，设置 CLONE_NEWIPC 并运行 bash
+    // 创建子进程，设置 CLONE_NEWNS 参数
     pid_t pid = clone(child_function, child_stack + STACK_SIZE, CLONE_NEWUTS | CLONE_NEWPID | CLONE_NEWNS | SIGCHLD, NULL);
-    if (pid == -1) {
-        perror("clone");
-        exit(EXIT_FAILURE);
-    }
-
-    // 等待子进程结束
-    waitpid(pid, NULL, 0);
-    printf("Child process exited\n");
-
-    return 0;
+    // 代码省略...
 }
 ```
 
-再次运行程序，可以看到子进程自己看到的 PID 为 1，并且执行 ps、top 命令时只能看到自己 namespace 下的进程。
+再次运行程序，可以看到子进程的 PID 为 1，并且执行 ps、top 命令时只能看到自己 namespace 下的进程。
 
 ```bash
 $ sudo ./clone_newns
@@ -598,10 +554,10 @@ MiB Swap:      0.0 total,      0.0 free,      0.0 used.   2596.6 avail Mem
 
 ### User namespace
 
-User namespace 主要隔离了用户和用户组，每个 namespace 内的用户和用户组都是从 0 开始，并且相互隔离。这在容器中非常有用，比如容器中的进程可能需要 root 权限，但如果容器直接使用了主机的 root 用户会带来安全隐患，我们可以通过 User namespace 来隔离用户和用户组，将容器中的 root 用户映射到主机的某个用户，从而实现安全的隔离。
+User namespace 主要隔离了用户和用户组，同一个用户在 namespace 内外可以有不同的 uid 和 gid。这在容器中非常有用，比如容器中的进程可能需要 root 权限，但如果容器直接使用了主机的 root 用户会带来安全隐患，我们可以通过 User namespace 来隔离用户和用户组，将容器中的 root 用户映射到主机的某个用户，从而实现安全的隔离。
 
 
-Usernamespace 使用 CLONE_NEWUSER 参数创建，我们修改代码，在执行 clone 创建子进程时，指定 CLONE_NEWUSER 参数。
+User namespace 使用 CLONE_NEWUSER 参数创建，我们修改代码，在执行 clone 创建子进程时，指定 CLONE_NEWUSER 参数。
 
 ```c
 
@@ -653,7 +609,7 @@ $ cat /proc/sys/kernel/overflowgid
 65534
 ```
 
-如果我们想把容器中的 uid、gid 映射到主机的某个用户和用户组，需要修改 ``/proc/{pid}/uid_map`` 和 ``/proc/{gid}/gid_map`` 两个文件进行映射。格式为：
+如果我们想把容器中的 uid、gid 映射到主机的某个用户和用户组，需要修改 ``/proc/{pid}/uid_map`` 和 ``/proc/{pid}/gid_map`` 两个文件进行映射。格式为：
 
 ```
 {container_uid} {host_uid} {length}
@@ -661,15 +617,17 @@ $ cat /proc/sys/kernel/overflowgid
 三个参数分别表示：
 - 容器中的 uid 或 gid
 - 映射到主机中的 uid、gid
-- 映射范围，一般为 1，表示一一对应
+- 映射的 ID 数量，1 表示只映射一个用户或用户组，如果要映射一段连续的 ID，可以设置为更大的值
 
 这两个文件的写入权限需要满足以下条件：
 
-- 写文件的进程必须有这个 namespace 的的 **CAP_SETUID** 和 **CAP_SETGID** 权限，参考 [Linux Capabilities](https://man7.org/linux/man-pages/man7/capabilities.7.html)
-- 写文件进程必须是此 namespace 的父进程或者子进程
+- 写文件的进程必须有这个 namespace 的 **CAP_SETUID** 和 **CAP_SETGID** 权限，参考 [Linux Capabilities](https://man7.org/linux/man-pages/man7/capabilities.7.html)
+- 写文件的进程必须位于这个 user namespace 或者其父 user namespace 中
+
+如果是普通用户自己写入，则只能映射自己的 uid 和 gid，并且在写 `gid_map` 之前，需要先往 ``/proc/{pid}/setgroups`` 中写入 `deny`，下面的示例代码就是这种情况。
 
 
-比如我们在 Ubuntu 系统中运行的代码，想把 namespace 内部的 root（uid=0）映射到主机中的 ubuntu（uid=1000），用户，可以修改 ``/proc/{pid}/uid_map`` 文件，添加如下内容：
+比如我们在 Ubuntu 系统中运行的代码，想把 namespace 内部的 root（uid=0）映射到主机中的 ubuntu 用户（uid=1000），可以修改 ``/proc/{pid}/uid_map`` 文件，添加如下内容：
 ```
 0 1000 1
 ```
@@ -696,7 +654,7 @@ int child_function(void *arg) {
 
     FILE *setgroups = fopen("/proc/self/setgroups", "w");
     if (setgroups) {
-        fprintf(setgroups, "deny\n");  // 禁止组映射
+        fprintf(setgroups, "deny\n");  // 禁用 setgroups 系统调用，否则普通用户无法写入 gid_map
         fclose(setgroups);
     } else {
         perror("fopen setgroups");
@@ -771,14 +729,16 @@ Docker 容器都有自己的网络 namespace，默认使用网桥进行容器间
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/container-network.png)
 
-Docker 有自己的私有网段 172.18.0.0/16，启动时会创建一个名为 docker0 的 bridge 设备，默认地址为 172.17.0.1/16，每个容器有自己的 network namespace，图中两个容器有自己的 network namespace，IP 地址分别为 172.18.0.2 和 172.18.0.3，namespace 和 docker0 通过 veth 设备连接，加上路由表和 iptables 规则，从而实现容器间的通信和外网访问。
+Docker 启动时会创建一个名为 docker0 的 bridge 设备，默认使用 172.17.0.0/16 网段。图中主机 eth0 的地址是 172.17.150.182，和默认网段冲突，因此 docker0 使用的是 172.18.0.0/16 网段，地址为 172.18.0.1。
+
+图中两个容器有自己的 network namespace，IP 地址分别为 172.18.0.2 和 172.18.0.3，namespace 和 docker0 通过 veth 设备连接，加上路由表和 iptables 规则，从而实现容器间的通信和外网访问。
 
 我们可以用下面一组命令来 DIY namespace 的网络，模拟容器的网络隔离和通信。
 
 ```bash
-# 创建一个 bridge 设备 drybr0 docker0
+# 创建一个 bridge 设备 drybr0，相当于 docker0
 $ sudo ip link add name drybr0 type bridge
-$ sudo ip link set dev drbr0 type bridge stp_state 0
+$ sudo ip link set dev drybr0 type bridge stp_state 0
 
 # 为 drybr0 设备设置 IP 地址
 $ sudo ip addr add 172.17.0.1/16 dev drybr0
@@ -830,7 +790,7 @@ PING 172.17.0.3 (172.17.0.3) 56(84) bytes of data.
 64 bytes from 172.17.0.3: icmp_seq=2 ttl=64 time=0.052 ms
 
 ```
-上述代码模拟了两个容器之间的通信模式，现在两个 namespace 之间是互通的，但如果想访问外界，目前还做不到，原因是 namespace 中的请求会走到 drybr0 设备。drybr0 目前会将同网段的数据通过 veth 对发送到对应的 namespace 中，但对访问外部网络的请求，drybr0 没办法转发出去。
+上述代码模拟了两个容器之间的通信模式，现在两个 namespace 之间是互通的，但如果想访问外界，目前还做不到，原因是 namespace 中的请求会走到 drybr0 设备。drybr0 目前会将同网段的数据通过 veth 对发送到对应的 namespace 中，但对访问外部网络的请求，数据包到达主机后还没办法转发出去。
 
 查看主机路由信息：
 
@@ -845,7 +805,10 @@ default via 172.19.0.1 dev eth0 proto dhcp src 172.19.0.12 metric 100
 183.60.83.19 via 172.19.0.1 dev eth0 proto dhcp src 172.19.0.12 metric 100
 ```
 
-默认情况下，主机会将 src 为 172.19.0.12 的数据包用 eth0 设备转发到 172.19.0.1 设备。而 drybr0 发出的数据包其网络地址为 172.17.0.0/16，所以无法通过 eth0 设备转发出去。我们需要设置 NAT 规则，将 172.17.0.0/16 的数据包源地址替换为 eth0 的地址，这样就可以通过 eth0 设备转发出去。
+默认情况下，主机会将 src 为 172.19.0.12 的数据包用 eth0 设备转发到 172.19.0.1 设备。而 namespace 发出的数据包源地址属于 172.17.0.0/16，要访问外网还需要解决两个问题：
+
+- 主机需要开启 IP 转发，否则从 drybr0 收到的数据包不会转发给 eth0。
+- 172.17.0.0/16 是我们自己定义的私有网段，外部网络并不知道如何将响应送回来。因此需要设置 NAT 规则，将数据包的源地址替换为 eth0 的地址，响应回来后再由主机转发给对应的 namespace。
 
 ```bash
 # 在 dryns1 中访问百度会超时
@@ -886,7 +849,7 @@ ping: www.baidu.com: Temporary failure in name resolution
 
 # 配置 DNS 解析
 $ sudo mkdir -p /etc/netns/dryns1
-$ sudo echo "nameserver 8.8.8.8" > /etc/netns/dryns1/resolv.conf
+$ echo "nameserver 8.8.8.8" | sudo tee /etc/netns/dryns1/resolv.conf
 
 $ sudo ip netns exec dryns1 ping www.baidu.com
 PING www.wshifen.com (103.235.46.96) 56(84) bytes of data.
@@ -895,19 +858,19 @@ PING www.wshifen.com (103.235.46.96) 56(84) bytes of data.
 ```
 以上就是 docker 网络的基本原理了，觉得难理解可以参考这个[交互式教程：a Docker Bridge Network From Scratch](https://labs.iximiuz.com/tutorials/container-networking-from-scratch)，每次执行命令都会以图表的形式展示网络结构的变化。
 
-具体到 Docker 的实现，它自己实现了类似 ip 命令的工具；对于域名解析，它没有采用 上述 resolv.conf 文件的方式，而是用了 Mount Namespace 的方式实现。
+具体到 Docker 的实现，它没有直接调用 ip 命令，而是通过 netlink 接口完成上述网络设备的创建和配置。对于域名解析，两者的思路是类似的，`ip netns exec` 会将我们创建的 resolv.conf 挂载到 namespace 中的 `/etc/resolv.conf`，Docker 则是在启动容器时生成一份 resolv.conf，然后挂载到容器中。
 
 
 ### Cgroup namespace
 
 
-关于 Cgroup namespace 的介绍我们放到下一篇 cgroup 文章中专门介绍，这里不做赘述。
+Cgroup namespace 隔离的是进程看到的控制组路径，需要先了解 cgroup 的相关概念，我们放到下一篇 [cgroups](docker-cgroups.md) 中一起介绍。
 
 ### Time namespace
 
 这是 Linux 5.6 版本引入的一种 namespace，用于隔离系统时间。服务器本身有三种时间：
 
-- **CLOUD_REALTIME**：实时时间，就是我们日常使用的时间，系统的实时时间一般受 NTP 等服务的影响，可以用 `date` 命令查看
+- **CLOCK_REALTIME**：实时时间，就是我们日常使用的时间，系统的实时时间一般受 NTP 等服务的影响，可以用 `date` 命令查看
 
 ```
 $ date
@@ -922,12 +885,7 @@ $ uptime
 11:17:51 up 1 day, 11:17,  1 user,  load average: 0.00, 0.01, 0.05
 ```
 
-```
-$ cat /proc/uptime
-1714635471.00 1714635471.00
-```
-
-Time namespace 支持后两种时间的隔离，目前只能通过 unshare 命令来创建 Time namespace，然后调用 setns 命令将进程加入到 Time namespace 中。具体的偏移量有在 /proc/{pid}/timens_offsets 文件中设置，格式为：
+Time namespace 支持后两种时间的隔离，通常使用 unshare 系统调用来创建 Time namespace。需要注意的是，调用后当前进程仍然留在原来的 Time namespace 中，之后创建的子进程才会进入新的 namespace，这也是前面 `/proc/<pid>/ns/` 目录下还有一个 `time_for_children` 文件的原因。具体的偏移量在 `/proc/{pid}/timens_offsets` 文件中设置，并且要在第一个子进程创建之前完成，格式为：
 
 ```
 {clock_id} {offset_sec} {offset_nsec} 
@@ -945,8 +903,11 @@ boottime            0         0
 
 ```
 
-如果我们希望将时间偏移提前 7 天，可以做如下修改：
+Time namespace 的一个典型场景是容器迁移。比如一个容器在 A 机器上已经运行了 7 天，现在要将其迁移到刚刚启动的 B 机器上，如果直接使用 B 机器的单调时间，对容器内的程序来说时间就倒退了，依赖单调时间的定时器、超时判断都可能出现问题。这时可以将偏移量设置为 7 天，即 604800 秒：
+
 ```
-monotonic -604800 0
-boottime -604800 0
+monotonic 604800 0
+boottime 604800 0
 ```
+
+偏移量也可以是负数，但加上偏移量之后的时间不能小于 0。比如机器只启动了 1 天，将偏移量设置为 -604800 就会报错。

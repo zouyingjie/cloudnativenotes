@@ -1,7 +1,7 @@
 # 控制器对象
 
 在使用 Kubernetes 时，我们通常是使用各种 Controller 对象来管理 Pod。
-每个 Controller 本质上就是观察对象状态并进行状态拟合的控制循环。每个 Controller 都是一个单独的进程，试图将对象的状态调整为其所期望的状态。
+每个 Controller 本质上就是观察对象状态并进行状态拟合的控制循环。每个 Controller 在逻辑上是独立的，但都运行在 kube-controller-manager 进程中，试图将对象的状态调整为其所期望的状态。
 
 ```java
 for {
@@ -36,7 +36,7 @@ K8s中常用的 controller 有
 
 ReplicaSet 确保在任何时候都有特定数量的 Pod 处于运行状态。 换句话说，它可以确保一个 Pod 或一组同类的 Pod 总是可用的。当 Pod 数量过多时，副本控制器会终止多余的 Pod。当应用故障导致 Pod 失败退出时，副本控制器会自动基于 PodTemplate 创建新的 Pod 副本。
 
-最开始的的副本控制器是 ReplicationController ，现已被 ReplicaSet 替代，使用示例如下：
+最开始的副本控制器是 ReplicationController ，现已被 ReplicaSet 替代，使用示例如下：
 
 ```yaml
 apiVersion: apps/v1
@@ -106,7 +106,7 @@ spec:
 上面的 yaml 文件 可以使用如下的命令生成：
 
 ```bash
-kubectl create deployment nginx --image=:nginx:1.14.2 \
+kubectl create deployment nginx --image=nginx:1.14.2 \
     --replicas=3 --port=80 --dry-run=client -o yaml > nginx.yaml
 ```
 
@@ -151,7 +151,7 @@ Deployment 是通过上面提到的 ReplicaSet 来管理 Pod 的，ReplicaSet �
 - 当执行水平伸缩时，Deployment 会修改当前 ReplicaSet 对象的副本数量，进而实现 Pod 的新建或销毁。
 - 当 Pod 模板发生变化时，Deployment 会创建新的 ReplicaSet 对象，然后通过滚动升级（rolling update ）的方式升级现有的 Pod。
 
-通过 `kubectl get rs` 查看由这个 Deployment 创建的 ReplicatSet，ReplicaSet 将会保证有三个 nginx pod 副本。
+通过 `kubectl get rs` 查看由这个 Deployment 创建的 ReplicaSet，ReplicaSet 将会保证有三个 nginx pod 副本。
 
 ```bash
 $ kubectl get rs
@@ -159,9 +159,9 @@ NAME                          DESIRED   CURRENT   READY   AGE
 nginx-deployment-7f4fc68488    3        3        3      6m44s
 ```
 
-ReplicaSet 的名称满足 `[Deployment-Name]-[Random-String]` 格式， 其中 `RANDOM-STRING` 是随机生成的，并以 `pod-template-hash` 为种子。
+ReplicaSet 的名称满足 `[Deployment-Name]-[Hash]` 格式， 其中 `Hash` 和 ReplicaSet 上 `pod-template-hash` 标签的值相同。
 
-`pod-Template-hash` 是由 Deployment Controller 添加在其创建或接管的 ReplicaSet 上的标签，该标签会保证一个 Deployment 下的子 ReplicaSet 不会重复。该标签由 ReplicaSet 下的 PodTemplate 通过 hash 处理生成的，并将结果作为 Pod 的标签，并添加到 ReplicaSet 的选择器上，注意不要更改这个标签。
+`pod-template-hash` 是由 Deployment Controller 添加在其创建或接管的 ReplicaSet 上的标签，该标签会保证一个 Deployment 下的子 ReplicaSet 不会重复。该标签由 ReplicaSet 下的 PodTemplate 通过 hash 处理生成的，并将结果作为 Pod 的标签，并添加到 ReplicaSet 的选择器上，注意不要更改这个标签。
 
 ```bash
 $ kubectl describe rs nginx-deployment-559d658b74
@@ -182,7 +182,7 @@ nginx-deployment-7f4fc68488-8p47t   1/1     Running   0          102s    app=ngi
 nginx-deployment-7f4fc68488-f6jqw   1/1     Running   0          102s    app=nginx,pod-template-hash=7f4fc68488
 ```
 
-必须在 Deployment 中指定合适的 selector 和 Pod 标签，不要和其他 Controller 的 Label 或 selector 重复。**Kubernetes 不会检查并阻止 Controller 之间的 label/selector 冲突，如果多个 Controller 有相同的 lable/selector， 可能会导致 Pod 管理上的冲突，引发预期之外的行为。**
+必须在 Deployment 中指定合适的 selector 和 Pod 标签，不要和其他 Controller 的 Label 或 selector 重复。**Kubernetes 不会检查并阻止 Controller 之间的 label/selector 冲突，如果多个 Controller 有相同的 label/selector， 可能会导致 Pod 管理上的冲突，引发预期之外的行为。**
 
 
 #### 水平伸缩与升级
@@ -283,16 +283,16 @@ nginx-deployment-2035384211   0         0         0       36s
 
 Deployment 升级有两种策略：
 
-- **ReCreate** ：重建，先将旧的 Pod 全部干掉，然后在创建新的。
+- **Recreate** ：重建，先将旧的 Pod 全部干掉，然后再创建新的。
 - **Rolling Update**：滚动更新，默认策略
 
 滚动更新时，Deployment 允许在同一个时刻存在多个不同版本实例。当滚动更新 Deployment 时，在 Deployment 展开过程中（正在展开或暂停），DeploymentController 会平衡新增的副本和当前活跃的副本以降低风险。 这被称为按比例扩展。
 
 Deployment 主要通过 **maxSurge** 和 **maxUnavailable** 两个字段控制新旧版本的比例：
 
-- **maxSurge**：允许的最多超出的 Pod 数量。默认值为 25%，计算方式是四舍五入，也可以设置绝对值。比如 Pod 数为 4，那么默认是 4 * 25% = 1，即最多允许超出 1 个，也就是说在滚动升级期间，最多可以有 5 个 Pod 运行。
+- **maxSurge**：允许的最多超出的 Pod 数量。默认值为 25%，计算方式是向上取整，也可以设置绝对值。比如 Pod 数为 4，那么默认是 4 * 25% = 1，即最多允许超出 1 个，也就是说在滚动升级期间，最多可以有 5 个 Pod 运行。
 
-- **maxUnavailable**：最多允许多少 Pod 不可用。默认值为 25，计算方式是四舍五入，也可以设置绝对值。比如 Pod 数为 4，那么默认是 4 * 25% = 1，即最多允许 1 个 Pod 不可用，也就是说在滚动升级期间，最少有 3 个 Pod 运行。
+- **maxUnavailable**：最多允许多少 Pod 不可用。默认值为 25%，计算方式是向下取整，也可以设置绝对值。比如 Pod 数为 4，那么默认是 4 * 25% = 1，即最多允许 1 个 Pod 不可用，也就是说在滚动升级期间，最少有 3 个 Pod 运行。
 
 ##### Rollover
 
@@ -318,8 +318,9 @@ REVISION    CHANGE-CAUSE
 ```
 
 
-其中 CHANGE-CAUSE 的这一系列输出来自于 kubernetes.io/change-cause 注解，这是 `--record` 参数的效果。可以通过 kubectl desc rs/deployment 等命令查看其详情。
-Kubernetes 默认保存所有版本的记录，为了节省空间，可以通 spec.revisionHistoryLimit 保留版本的个数，默认为 10，如果设置为 0 则表示不保存，也就无法进行回滚操作了。
+其中 CHANGE-CAUSE 的这一系列输出来自于 kubernetes.io/change-cause 注解，这是 `--record` 参数的效果。该参数已经被弃用，现在更推荐通过 `kubectl annotate` 直接设置该注解。可以通过 kubectl describe rs/deployment 等命令查看其详情。
+
+为了节省空间，Kubernetes 只会保留一定数量的历史版本，可以通过 spec.revisionHistoryLimit 设置保留版本的个数，默认为 10，如果设置为 0 则表示不保存，也就无法进行回滚操作了。
 
 查看具体的一个版本的细节
 
@@ -372,7 +373,7 @@ nginx-deployment-7f4fc68488     0         0         0       6d22h
 
 ##### 暂停或继续
 
-有时在升级过程中可能会发现新的问题，此时可以通过 `kubectl rollout pause` 命令暂停更新，并在暂停期间执行多次变更后通过 kubectl rollout resume  恢复更新。Deployment 会将暂停期间的多次更新视为一次展开，这样可以让你应用多个更新时避免出发多个不必要的展开。
+有时在升级过程中可能会发现新的问题，此时可以通过 `kubectl rollout pause` 命令暂停更新，并在暂停期间执行多次变更后通过 kubectl rollout resume  恢复更新。Deployment 会将暂停期间的多次更新视为一次展开，这样可以让你应用多个更新时避免触发多个不必要的展开。
 
 
 ```bash
@@ -473,9 +474,10 @@ spec:
 ```
 
 
-虽然使用 Deplpyment 可以实现一个基本的灰度部署，但在实际场景中其功能还是太弱了，无法对灰度流量做更多的控制。实际应用中，我们往往需要对灰度流量做更多的控制，比如基于请求的 header、cookie 等进行灰度，此时就需要使用其他方案。下面是一些常见的灰度方案：
+虽然使用 Deployment 可以实现一个基本的灰度部署，但在实际场景中其功能还是太弱了，无法对灰度流量做更多的控制。实际应用中，我们往往需要对灰度流量做更多的控制，比如基于请求的 header、cookie 等进行灰度，此时就需要使用其他方案。下面是一些常见的灰度方案：
 
-- [Ingress-Nginx#Canary](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary)
+- [Ingress-Nginx#Canary](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#canary)（已停止维护）
+- [Gateway API](./network.md#gateway-api)
 - Istio、[EaseMesh](https://github.com/megaease/easemesh) 等 ServiceMesh 方案
 
 #### AutoScaling & HPA 
@@ -487,13 +489,15 @@ Kubernetes 中的自动伸缩可以分为三类：
 - Pod 水平扩缩容（HPA）
 - Pod 垂直扩缩容（VPA）
 - 集群扩缩容
+
+其中 VPA 早期需要重建 Pod 才能调整资源配置。Kubernetes 从 1.35 版本开始稳定支持原地调整 Pod 的 CPU 和内存，VPA 也可以借助该特性减少 Pod 重建。
   
-这里主要看下水平伸缩。HPA 目前支持下面四种资源的自动水平伸缩
+这里主要看下水平伸缩。只要资源对象支持 scale 子资源，就可以使用 HPA 进行自动水平伸缩，常见的有下面四种
 
 - Deployment
 - StatefulSet
 - ReplicaSet 
-- ReplicaController
+- ReplicationController
 
 下面是官网中的一个示例，首先创建一个 Deployment 作为水平伸缩的对象
 
@@ -506,7 +510,7 @@ spec:
   replicas: 3
   selector:
     matchLabels:
-      app: kubia
+      run: php-apache
   template:
     metadata:
       labels:
@@ -555,7 +559,7 @@ spec:
       name: cpu
       target:
         type: Utilization
-        averageUtilization: 50
+        averageUtilization: 70
 ```
 
 
@@ -566,15 +570,16 @@ spec:
 创建完 HPA 后可以通过下面的程序来访问以增加 Pod 的负载，如果一条指令不够可以多执行几次。
 
 ```bash
-$ kubectl run -it --rm --restart=Never loadgsnerater --image=busybox  -- sh -c "while true; do wget -O - -q http://php-apache.default; done"
+# 创建同名的 Service
+$ kubectl expose deployment php-apache --port=80
+
+$ kubectl run -it --rm --restart=Never load-generator --image=busybox  -- sh -c "while true; do wget -O - -q http://php-apache.default; done"
 ```
 
-现在查看新建的 HPA 信息，可以看到其已经有扩容发生了
+现在查看 HPA 信息，可以看到其已经有扩容发生了。下面的输出来自另一个名为 kubia 的 Deployment，其 CPU 目标使用率为 30%，最大副本数为 5，观察的方式是一样的。
 
 ```bash
 $ watch -n 1 kubectl get hpa,deployment
-I1204 06:53:22.003902   13443 request.go:665] Waited for 1.136189678s due to client-side throttling, not priority and fairness, request: GET:https://172.19.0.7:6443/apis/rbac.authorization.k8s.io/v1?
-timeout=32s
 NAME                                        REFERENCE          TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
 horizontalpodautoscaler.autoscaling/kubia   Deployment/kubia   38%/30%   1         5         5          5m20s
 
@@ -633,17 +638,17 @@ Job 并不需要指定 selector，Job 创建时会被自动加上 controller-uid
 
 - **parallelism**：并行数量，表示同时启动的任务数量。默认为 1，表示串行执行，上面示例中为 5，则 Job 会同时运行 5 个 Pod 执行任务。
 
-- **backoffLimit**：重试次数。Job 中 Pod 的重启策只能为设置为 Never 或者 OnFailure。设置为 Never 时，任务失败后 Job 会尝试不断新建 Pod，默认为 6 次，并且重建 Pod 的时间间隔呈指数增加，即下一次重建的间隔是 10s、20s、40s、80s… 如果是 OnFailure 则会不断尝试重启容器。
+- **backoffLimit**：重试次数。Job 中 Pod 的重启策略只能设置为 Never 或者 OnFailure。设置为 Never 时，任务失败后 Job 会尝试不断新建 Pod，默认为 6 次，并且重建 Pod 的时间间隔呈指数增加，即下一次重建的间隔是 10s、20s、40s、80s… 如果是 OnFailure 则会不断尝试重启容器。
 - **activeDeadlineSeconds** ：Job 终止时间，为了防止 Pod 一直运行无法退出，可以设置该值，一旦超出则该 Job 的所有 Pod 都会被终止。
 
 
 
 #### 3.2 CronJob
 
-CornJob 描述的是定时任务，和 crontab 非常相似。我们可以 Cron 表达式指定任务的调度时间：
+CronJob 描述的是定时任务，和 crontab 非常相似。我们可以通过 Cron 表达式指定任务的调度时间：
 
 ```yaml
-apiVersion: batch/v1beta1
+apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: pi
@@ -684,12 +689,12 @@ spec:
 	- Allow: 默认值，允许任务同时存在。
 	- Forbid: 该周期内的任务被跳过，Job 会被标记为 miss。
 	- Replace: 新的 Job 会替换旧的未完成的 Job。
-- 如果在 CronJob 在一段时间内 miss 数据达到 100，则该 CronJob 会被停止。该时长通过 startingDeadlineSeconds 字段设置，但不要小于 10s。
+- 如果 CronJob 在一段时间内 miss 的次数超过 100，控制器会记录一条 `TooManyMissedTimes` 告警事件。早期版本遇到这种情况时不会再启动任务，新版本则会启动最近一次错过的任务。统计的时长可以通过 startingDeadlineSeconds 字段设置，但不要小于 10s。
 
-和其他控制器运行方式不同，CronJobController 并不是使用 watch 监听机制从 Informer 接收变更信息的，而是每隔 10s 主动访问 api-server 获取数据。因为其每隔 10s 访问 api-server 检查资源，因此如果 startingDeadlineSeconds 设置小于 10s，可能会导致 CronJob 无法被调度。
+早期的 CronJobController 和其他控制器运行方式不同，并不是使用 watch 监听机制从 Informer 接收变更信息的，而是每隔 10s 主动访问 api-server 获取数据，因此如果 startingDeadlineSeconds 设置小于 10s，可能会导致 CronJob 无法被调度。从 1.21 版本开始，默认使用的新版控制器已经改为通过 Informer 和延迟队列来实现，不过官方文档仍然建议该值不要小于 10s。
 
 
-### 4, StatefulSet 
+### 4. StatefulSet 
 
 Deployment 所代表的是无状态服务，由其管理的 Pod 的可以随意的进行上下线、扩缩容，新加的 Pod 可以部署在任意符合条件的节点上。但除了无状态的、可以随意部署灵活伸缩的应用，在分布式系统中，我们还有很多有状态的应用，每个实例有自己的存储数据，实例之间也有主从等特定的关系，如果我们将这样一个 Pod 随意下线上线，那应用重启后就会丢失数据，导致应用执行失败，因此这类应用需要更加特殊的处理，保证其重新部署后数据不会丢失，节点之间的关系不会发生变化。
 
@@ -700,13 +705,13 @@ Kubernetes 提供了 StatefulSet 来管理有状态应用的资源对象。State
 
 Deployment 管理的无状态应用就像是奶牛，而有状态应用就是在宕机后必须恢复原样的那只“宠物”。应用中的状态可以分为两类：
 
-- **拓扑状态**：应用中的多个实例并不是完全对等的，它们之前有特殊的关系，这意味着实例的启动需要按照一定的顺序进行。比如 MySQL 的主从，必须先启动主节点，在启动从节点，而终止顺序则应该相反。除此之外，新启动的 Pod 应该和原来网络标识是一样的，以便用户可以使用相同的方式访问。
+- **拓扑状态**：应用中的多个实例并不是完全对等的，它们之间有特殊的关系，这意味着实例的启动需要按照一定的顺序进行。比如 MySQL 的主从，必须先启动主节点，再启动从节点，而终止顺序则应该相反。除此之外，新启动的 Pod 应该和原来网络标识是一样的，以便用户可以使用相同的方式访问。
   
 - **存储状态**：多个实例的数据存储是固定的并且数据不能丢失。Pod A 的数据，在 Pod A 重启后依然可以被访问到。
 
 因此由 StatefulSet 管理的 Pod 有下面一些特性：
 
-- Pod 会按顺序创建和销毁：创建后续 Pod 前，必须保证前面的 Pod 已经这个在正常运行进入 Ready 状态。删除时会按照与创建相反的顺序删除，并且只有在后面的 Pod 都删除成功后才会删除当前 Pod。
+- Pod 会按顺序创建和销毁：创建后续 Pod 前，必须保证前面的 Pod 已经正常运行并进入 Ready 状态。删除时会按照与创建相反的顺序删除，并且只有在后面的 Pod 都删除成功后才会删除当前 Pod。
 
 - Pod 具有稳定且唯一的标识，包括顺序标识、稳定的网络标识和稳定的存储。该标识和 Pod 是绑定的，不管它被调度在哪个节点上。对于具有 N 个副本的 StatefulSet，其每个 Pod 将被分配一个整数序号，从 0 到 N-1，该序号在 StatefulSet 上是唯一的。
 
@@ -714,7 +719,7 @@ Deployment 管理的无状态应用就像是奶牛，而有状态应用就是在
 
 - StatefulSet 中的每个 Pod 根据 StatefulSet 的名称和 Pod 的序号派生出它的主机名。 组合主机名的格式为 `$(StatefulSet name)-$(序号)`。 比如，一个叫 web 的 StatefulSet 的三个 Pod 名称分别为 web-0、web-1、web-2 。 
 
-通过固定且唯一的标识，不变的持久化存储，Kubernetes 可以保证在 Pod 重建后依然保留上次的运行状态，从而运行有状态和应用。
+通过固定且唯一的标识，不变的持久化存储，Kubernetes 可以保证在 Pod 重建后依然保留上次的运行状态，从而运行有状态的应用。
 
 下面是 StatefulSet 的一个示例：
 
@@ -737,7 +742,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
       - name: nginx
-        image: k8s.gcr.io/nginx-slim:0.8
+        image: registry.k8s.io/nginx-slim:0.8
         ports:
         - containerPort: 80
           name: web
@@ -786,12 +791,12 @@ spec:
 
 为了实现数据存储，StatefulSet 需要创建持久卷声明，一个 StatefulSet 可以拥有一个或多个持久卷声明模板，在 Pod 创建之前会先创建这些 PVC 并作为 volume 绑定到 Pod 上。因为默认声明了 PVC 因此必须要有 PV 来提供存储，给定 Pod 的存储可以由 PVC 模板指定的 StorageClass 自动创建，也可以由集群管理员预先提供。
 
-另外在删除或者伸缩 StatefulSet 时并不会自动删除它关联的存储卷，必须要要手动删除，这样做主要是为了保证数据安全，避免数据误删。
+另外在删除或者伸缩 StatefulSet 时默认不会自动删除它关联的存储卷，需要手动删除，这样做主要是为了保证数据安全，避免数据误删。如果确实希望自动删除，可以通过 `persistentVolumeClaimRetentionPolicy` 字段设置，该特性在 1.32 版本达到稳定。
 
 
 ### 5. DaemonSet
 
-DeamonSet 确保全部（或者某些）节点上运行一个 Pod 的副本。 当有节点加入集群时， 也会为他们新增一个 Pod 。 当有节点从集群移除时，这些 Pod 也会被回收。删除 DaemonSet 将会删除它创建的所有 Pod。一般用于“监控进程”、“日志收集”或“节点管控”。
+DaemonSet 确保全部（或者某些）节点上运行一个 Pod 的副本。 当有节点加入集群时， 也会为他们新增一个 Pod 。 当有节点从集群移除时，这些 Pod 也会被回收。删除 DaemonSet 将会删除它创建的所有 Pod。一般用于“监控进程”、“日志收集”或“节点管控”。
 
 ```yaml
 apiVersion: v1
@@ -822,6 +827,7 @@ DaemonSet 默认会在所有节点创建一个 Pod，可以通过 NodeSelector �
 另外设置 Pod 时需要考虑污点和资源设置等情况，比如如果 Pod 想被调度到 master 节点需要设置容忍污点。
 
 ```yaml
+apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: fluentd-elasticsearch
@@ -840,11 +846,11 @@ spec:
       tolerations:
       # this toleration is to have the daemonset runnable on master nodes
       # remove it if your masters can't run pods
-      - key: node-role.kubernetes.io/master
+      - key: node-role.kubernetes.io/control-plane
         operator: Exists
         effect: NoSchedule
 ```
 
 ### 6. 总结
 
-可以看到 Kubernetes 的控制器基本覆盖了日常使用的大部分场景，通过这些控制器我，原先需要在操作系统层面进行的服务部署、job 创建、配置更改、扩缩容等操作，现在都可以通过不同的 Controller 对象来完成，从这一点来看，说 Kubernetes 是云计算时代的操作系统并不为过。
+可以看到 Kubernetes 的控制器基本覆盖了日常使用的大部分场景，通过这些控制器，原先需要在操作系统层面进行的服务部署、job 创建、配置更改、扩缩容等操作，现在都可以通过不同的 Controller 对象来完成，从这一点来看，说 Kubernetes 是云计算时代的操作系统并不为过。

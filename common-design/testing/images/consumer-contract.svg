@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 632" width="1000" height="632">
+  <title id="title">消费者驱动的契约测试</title>
+  <desc id="desc">管理后台的客户端向模拟服务发送请求，测试通过后生成契约文件。提供者侧的 Pact 验证器读取文件，重放请求，将用户服务的实际响应与契约进行比较。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" stroke="#172432" fill="none"/>
+    </pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .heading { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+    </style>
+    <g id="arrow" fill="currentColor">
+      <circle cx="270" r="5.5"/>
+      <path d="M270 0H715" stroke="currentColor" stroke-width="3"/>
+      <path d="M730 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <g id="server" stroke="currentColor" stroke-width="3" fill="none">
+      <rect x="-33" y="-27" width="66" height="23" rx="4"/>
+      <rect x="-33" y="4" width="66" height="23" rx="4"/>
+      <path d="M-23 -15h9m-9 30h9" stroke-width="4" stroke-dasharray="none"/>
+    </g>
+  </defs>
+  <rect width="1000" height="632" rx="16" fill="#070b11"/>
+  <rect width="1000" height="632" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <text x="500" y="52" class="heading">消费者测试</text>
+    <g transform="translate(153 122)" stroke="#e6edf6" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-35" y="-27" width="70" height="54" rx="5"/>
+      <path d="M-34 -12H34M-26 -19h3m6 0h3"/>
+      <path d="M-12 -2l-9 9 9 9M12 -2l9 9-9 9M3 -3l-6 20" stroke="#58c4dd"/>
+    </g>
+    <text x="153" y="200">管理后台客户端</text>
+    <use href="#server" x="847" y="122" color="#58c4dd" stroke-dasharray="7 4"/>
+    <text x="847" y="200">Pact 模拟服务</text>
+    <text x="500" y="108" class="code" fill="#ffff74">GET /users/1</text>
+    <use href="#arrow" y="125" color="#ffff74"/>
+    <text x="500" y="176" fill="#58c4dd">返回示例响应</text>
+    <use href="#arrow" transform="translate(1000 193) scale(-1 1)" color="#58c4dd"/>
+    <path d="M847 224V284Q847 306 825 306H628" stroke="#cba6f7" stroke-width="3" fill="none"/>
+    <path d="M610 306l22 -9 -5 9 5 9Z" fill="#cba6f7"/>
+    <text x="719" y="284" fill="#cba6f7">测试通过后生成</text>
+    <g transform="translate(500 279)" stroke="#cba6f7" stroke-width="3" stroke-linejoin="round" fill="none">
+      <path d="M-22 -29H8L23 -14V30H-22ZM8 -28V-14H22M-12 -4H12M-12 7H12M-12 18H4"/>
+    </g>
+    <text x="500" y="354" fill="#cba6f7" class="heading">契约文件</text>
+    <path d="M390 306H175Q153 306 153 328V423" stroke="#cba6f7" stroke-width="3" fill="none"/>
+    <path d="M153 440l-9 -22 9 5 9 -5Z" fill="#cba6f7"/>
+    <text x="275" y="348" fill="#cba6f7">读取契约</text>
+    <text x="500" y="429" class="heading">提供者验证</text>
+    <g transform="translate(153 499)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <circle cx="-4" cy="-4" r="23" stroke="#e6edf6"/>
+      <path d="M13 13L30 30" stroke="#e6edf6"/>
+      <path d="M-16 -4l8 8 15-17" stroke="#83c167"/>
+    </g>
+    <text x="153" y="572">Pact 验证器</text>
+    <use href="#server" x="847" y="499" color="#83c167"/>
+    <text x="847" y="572">用户服务</text>
+    <text x="500" y="485" class="code" fill="#ffff74">GET /users/1</text>
+    <use href="#arrow" y="502" color="#ffff74"/>
+    <text x="500" y="550" fill="#83c167">返回实际响应</text>
+    <use href="#arrow" transform="translate(1000 566) scale(-1 1)" color="#83c167"/>
+    <text x="500" y="610" fill="#aebdcc">比较实际响应和契约中的预期响应</text>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 697" width="1000" height="697">
+  <title id="title">本地消息表</title>
+  <desc id="desc">更新转账状态和新增待发送消息在同一个数据库事务中提交。后台程序读取待发送消息，投递给消息队列，收到确认后再将记录标记为已发送。标记前宕机可能导致重复投递。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:31px; font-weight:600 }
+    </style>
+    <marker id="arrow-green" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#83c167"/></marker>
+    <g id="db" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><ellipse cy="-19" rx="30" ry="10"/><path d="M-30 -19V20c0 14 60 14 60 0V-19"/><path d="M-30 0c0 14 60 14 60 0" stroke="currentColor"/></g>
+    <g id="server" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect x="-32" y="-26" width="64" height="22" rx="4"/><rect x="-32" y="4" width="64" height="22" rx="4"/><path d="M-22 -15h10m-10 30h10" stroke="currentColor" stroke-width="4"/></g>
+    <g id="queue" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect x="-36" y="-24" width="72" height="48" rx="8"/><path d="M-36 -13H36M-36 13H36"/><path d="M-18 -5v10M-6 -5v10M6 -5v10M18 -5v10" stroke="currentColor" stroke-width="5"/></g>
+    <marker id="arrow-gold" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#ffff74"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#58c4dd"/></marker>
+    <marker id="arrow-violet" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#cba6f7"/></marker>
+  </defs>
+  <rect width="1000" height="697" rx="16" fill="#070b11"/>
+  <rect width="1000" height="697" rx="16" fill="url(#grid)"/>
+  <path d="M42 52H361M639 52H958" fill="none" stroke="#43505e" stroke-width="1.7"/>
+  <text x="500" y="62" fill="#f5f6f9" class="major">同一个本地事务</text>
+  <rect x="45" y="93" width="303" height="78" rx="10" fill="#58c4dd" fill-opacity=".065" stroke="#58c4dd" stroke-width="2"/>
+  <text x="197" y="141" fill="#58c4dd" class="major">更新转账状态</text>
+  <text x="380" y="142" fill="#f5f6f9" class="major">+</text>
+  <rect x="411" y="93" width="306" height="78" rx="10" fill="#ffff74" fill-opacity=".065" stroke="#ffff74" stroke-width="2"/>
+  <text x="564" y="141" fill="#ffff74" class="major">写入待发消息</text>
+  <path d="M738 132H806" fill="none" stroke="#83c167" stroke-width="3.5" marker-end="url(#arrow-green)"/>
+  <text x="893" y="142" fill="#83c167" class="major">提交</text>
+  <path d="M42 226H355M645 226H958" fill="none" stroke="#43505e" stroke-width="1.7"/>
+  <text x="500" y="236" fill="#f5f6f9" class="major">提交后异步发送</text>
+  <use href="#db" x="140" y="298" color="#58c4dd"/>
+  <text x="140" y="364" fill="#f5f6f9" class="major">数据库</text>
+  <use href="#server" x="500" y="298" color="#ffff74"/>
+  <text x="500" y="364" fill="#f5f6f9" class="major">后台程序</text>
+  <use href="#queue" x="860" y="298" color="#cba6f7"/>
+  <text x="860" y="364" fill="#f5f6f9" class="major">消息队列</text>
+  <path d="M140 387V661" fill="none" stroke="#657584" stroke-width="2" stroke-dasharray="6 7"/>
+  <path d="M500 387V661" fill="none" stroke="#657584" stroke-width="2" stroke-dasharray="6 7"/>
+  <path d="M860 387V661" fill="none" stroke="#657584" stroke-width="2" stroke-dasharray="6 7"/>
+  <path d="M500 430H140" fill="none" stroke="#ffff74" stroke-width="3.5" marker-end="url(#arrow-gold)"/>
+  <circle cx="500" cy="430" r="5.5" fill="#ffff74"/>
+  <text x="320" y="414" fill="#ffff74">查询待发消息</text>
+  <path d="M140 487H500" fill="none" stroke="#58c4dd" stroke-width="3.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="140" cy="487" r="5.5" fill="#58c4dd"/>
+  <text x="320" y="471" fill="#58c4dd">「转账成功」</text>
+  <path d="M500 542H860" fill="none" stroke="#ffff74" stroke-width="3.5" marker-end="url(#arrow-gold)"/>
+  <circle cx="500" cy="542" r="5.5" fill="#ffff74"/>
+  <text x="680" y="526" fill="#ffff74">发送消息</text>
+  <path d="M860 599H500" fill="none" stroke="#cba6f7" stroke-width="3.5" marker-end="url(#arrow-violet)"/>
+  <circle cx="860" cy="599" r="5.5" fill="#cba6f7"/>
+  <text x="680" y="583" fill="#cba6f7">确认收到</text>
+  <path d="M500 656H140" fill="none" stroke="#83c167" stroke-width="3.5" marker-end="url(#arrow-green)"/>
+  <circle cx="500" cy="656" r="5.5" fill="#83c167"/>
+  <text x="320" y="640" fill="#83c167">标记为已发送</text>
+</svg>

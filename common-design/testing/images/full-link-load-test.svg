@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 480" width="1000" height="480">
+  <title id="title">在生产环境中复制一条压测链路</title>
+  <desc id="desc">生产链路由用户请求、原服务、中间件和生产数据组成。四部分分别复制，得到由压测请求、影子服务、影子中间件和影子数据组成的压测链路，影子服务中的 EaseAgent 负责替换中间件的连接地址。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0V40H0" stroke="#172432" fill="none"/>
+    </pattern>
+    <marker id="blue" viewBox="0 0 22 18" refX="20" refY="9" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M22 9L0 0l5 9-5 9Z" fill="#58c4dd"/></marker>
+    <marker id="yellow" viewBox="0 0 22 18" refX="20" refY="9" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M22 9L0 0l5 9-5 9Z" fill="#ffff74"/></marker>
+    <marker id="purple" viewBox="0 0 22 18" refX="20" refY="9" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M22 9L0 0l5 9-5 9Z" fill="#cba6f7"/></marker>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .note { font-size:17px }
+      .label { font-size:20px }
+    </style>
+  </defs>
+  <rect width="1000" height="480" rx="16" fill="#070b11"/>
+  <rect width="1000" height="480" rx="16" fill="url(#grid)"/>
+  <text x="500" y="52" class="label" fill="#58c4dd">生产链路</text>
+  <rect x="40" y="75" width="190" height="90" rx="8" fill="#0e1b24" stroke="#58c4dd" stroke-width="3"/>
+  <text x="135" y="115" fill="#f5f6f9">用户请求</text><text x="135" y="145" class="note" fill="#aebdcc">正常流量</text>
+  <path d="M230 120H280" stroke="#58c4dd" stroke-width="3" fill="none" marker-end="url(#blue)"/>
+  <rect x="283" y="75" width="190" height="90" rx="8" fill="#0e1b24" stroke="#58c4dd" stroke-width="3"/>
+  <text x="378" y="115" fill="#f5f6f9">原服务</text><text x="378" y="145" class="note" fill="#aebdcc">订单、库存等</text>
+  <path d="M473 120H524" stroke="#58c4dd" stroke-width="3" fill="none" marker-end="url(#blue)"/>
+  <rect x="527" y="75" width="190" height="90" rx="8" fill="#0e1b24" stroke="#58c4dd" stroke-width="3"/>
+  <text x="622" y="115" fill="#f5f6f9">中间件</text><text x="622" y="145" class="note" fill="#aebdcc">MySQL、Redis、Kafka</text>
+  <path d="M717 120H767" stroke="#58c4dd" stroke-width="3" fill="none" marker-end="url(#blue)"/>
+  <rect x="770" y="75" width="190" height="90" rx="8" fill="#0e1b24" stroke="#58c4dd" stroke-width="3"/>
+  <text x="865" y="115" fill="#f5f6f9">生产数据</text><text x="865" y="145" class="note" fill="#aebdcc">订单、用户等</text>
+  <text x="500" y="460" class="label" fill="#ffff74">压测链路</text>
+  <rect x="40" y="335" width="190" height="90" rx="8" fill="#1d1e14" stroke="#ffff74" stroke-width="3"/>
+  <text x="135" y="375" fill="#f5f6f9">压测请求</text><text x="135" y="405" class="note" fill="#aebdcc">带有压测标记</text>
+  <path d="M230 380H280" stroke="#ffff74" stroke-width="3" fill="none" marker-end="url(#yellow)"/>
+  <rect x="283" y="335" width="190" height="90" rx="8" fill="#1d1e14" stroke="#ffff74" stroke-width="3"/>
+  <text x="378" y="375" fill="#f5f6f9">影子服务</text><text x="378" y="405" class="note" fill="#aebdcc">EaseAgent 替换地址</text>
+  <path d="M473 380H524" stroke="#ffff74" stroke-width="3" fill="none" marker-end="url(#yellow)"/>
+  <rect x="527" y="335" width="190" height="90" rx="8" fill="#1d1e14" stroke="#ffff74" stroke-width="3"/>
+  <text x="622" y="375" fill="#f5f6f9">影子中间件</text><text x="622" y="405" class="note" fill="#aebdcc">相同的版本和规格</text>
+  <path d="M717 380H767" stroke="#ffff74" stroke-width="3" fill="none" marker-end="url(#yellow)"/>
+  <rect x="770" y="335" width="190" height="90" rx="8" fill="#1d1e14" stroke="#ffff74" stroke-width="3"/>
+  <text x="865" y="375" fill="#f5f6f9">影子数据</text><text x="865" y="405" class="note" fill="#aebdcc">拷贝 data 目录</text>
+  <path d="M135 171V228M135 268V329" stroke="#cba6f7" stroke-width="3" stroke-dasharray="7 5" fill="none"/><path d="M135 320V331" stroke="#cba6f7" stroke-width="3" marker-end="url(#purple)"/>
+  <text x="135" y="255" class="label" fill="#cba6f7">流量复制</text>
+  <path d="M378 171V228M378 268V329" stroke="#cba6f7" stroke-width="3" stroke-dasharray="7 5" fill="none"/><path d="M378 320V331" stroke="#cba6f7" stroke-width="3" marker-end="url(#purple)"/>
+  <text x="378" y="255" class="label" fill="#cba6f7">服务复制</text>
+  <path d="M622 171V228M622 268V329" stroke="#cba6f7" stroke-width="3" stroke-dasharray="7 5" fill="none"/><path d="M622 320V331" stroke="#cba6f7" stroke-width="3" marker-end="url(#purple)"/>
+  <text x="622" y="255" class="label" fill="#cba6f7">中间件复制</text>
+  <path d="M865 171V228M865 268V329" stroke="#cba6f7" stroke-width="3" stroke-dasharray="7 5" fill="none"/><path d="M865 320V331" stroke="#cba6f7" stroke-width="3" marker-end="url(#purple)"/>
+  <text x="865" y="255" class="label" fill="#cba6f7">数据复制</text>
+</svg>

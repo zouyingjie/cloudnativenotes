@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 560" width="1000" height="560">
+  <title id="title">边缘触发与水平触发</title>
+  <desc id="desc">实际状态先后变为开、关、开，前两次变化时发生网络抖动。边缘触发只响应到第三次变化，结果在此之前一直为关。水平触发在网络恢复后查询当前状态并调整，结果只比实际状态晚一小段时间。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:28px; font-weight:600 }
+      .state { font:600 26px Menlo,Consolas,monospace }
+      .code { font:21px Menlo,Consolas,monospace }
+      .line { stroke-width:3; fill:none; stroke-linejoin:round }
+      .dash { stroke-dasharray:8 7 }
+    </style>
+  </defs>
+  <rect width="1000" height="560" rx="16" fill="#070b11"/>
+  <rect width="1000" height="560" rx="16" fill="url(#grid)"/>
+  <g fill="#ff9966" opacity=".2"><rect x="340" y="70" width="70" height="410"/><rect x="580" y="70" width="70" height="410"/></g>
+  <text x="375" y="52" fill="#ff9966">网络抖动</text>
+  <text x="615" y="52" fill="#ff9966">网络抖动</text>
+  <text x="90" y="136" fill="#e6edf6">实际状态</text>
+  <path class="line" style="stroke-width:4" d="M220 160H350V90H590V160H760V90H930" stroke="#e6edf6"/>
+  <text x="205" y="98" fill="#aebdcc" style="text-anchor:end">开</text>
+  <text x="205" y="168" fill="#aebdcc" style="text-anchor:end">关</text>
+  <text x="90" y="276" fill="#cba6f7">边缘触发</text>
+  <path class="line" style="stroke-width:4" d="M220 300H760V230H930" stroke="#cba6f7"/>
+  <text x="205" y="238" fill="#aebdcc" style="text-anchor:end">开</text>
+  <text x="205" y="308" fill="#aebdcc" style="text-anchor:end">关</text>
+  <text x="90" y="416" fill="#83c167">水平触发</text>
+  <path class="line" style="stroke-width:4" d="M220 440H410V370H650V440H770V370H930" stroke="#83c167"/>
+  <text x="205" y="378" fill="#aebdcc" style="text-anchor:end">开</text>
+  <text x="205" y="448" fill="#aebdcc" style="text-anchor:end">关</text>
+  <text x="490" y="276" fill="#cba6f7">错过前两次变化</text>
+  <text x="530" y="416" fill="#83c167">查询后调整</text>
+  <path class="line dash" d="M220 510L914.0 510.0" stroke="#aebdcc"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(930 510) rotate(0.0)" fill="#aebdcc"/>
+  <text x="90" y="518" fill="#aebdcc">时间</text>
+</svg>

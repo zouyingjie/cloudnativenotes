@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc" data-generator="fireworks-tech-graph">
+  <title id="title">容器 A 修改配置后两个容器读取 app.conf 的过程</title>
+  <desc id="desc">A 在自己的可写层找到了修改后的 app.conf。B 的可写层中没有这个文件，继续往下查找，在共享的 app 层读到了原来的配置。两个容器都没有读到更下层的 80 端口。</desc>
+  <defs>
+    <style>text {font: 27px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-anchor:middle;fill:#e6edf6} .title {font-weight:600;font-size:30px} .code {font: 25px Menlo,Consolas,monospace} .muted {fill:#acbbcb} .green {fill:#98d97a} .blue {fill:#60cfe6}</style>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" fill="none" stroke="#172432"/></pattern>
+    <marker id="next" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><path d="M0 0L10 3.5 0 7 2 3.5Z" fill="#e6edf6"/></marker>
+    <g id="file" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M-15 -19h19l11 11v27h-30zM4 -19v11h11M-8 1H8M-8 9H4"/></g>
+  </defs>
+  <rect width="960" height="600" rx="16" fill="#070b11"/>
+  <rect width="960" height="600" rx="16" fill="url(#grid)"/>
+  <path data-graph-role="edge" data-source="a" data-target="upper-a" d="M240 118V186" stroke="#e6edf6" stroke-width="3" fill="none" marker-end="url(#next)"/>
+  <rect data-graph-role="node" data-node-id="a" x="44" y="32" width="392" height="86" rx="10" stroke="#99a9be" stroke-width="2.5" fill="#99a9be" fill-opacity=".065"/>
+  <text x="240" y="66" class="title">容器 A</text>
+  <text x="240" y="99" class="code">/etc/app.conf</text>
+  <text x="294" y="161" class="muted">查找</text>
+  <path data-graph-role="edge" data-source="b" data-target="upper-b" d="M720 118V186" stroke="#e6edf6" stroke-width="3" fill="none" marker-end="url(#next)"/>
+  <rect data-graph-role="node" data-node-id="b" x="524" y="32" width="392" height="86" rx="10" stroke="#99a9be" stroke-width="2.5" fill="#99a9be" fill-opacity=".065"/>
+  <text x="720" y="66" class="title">容器 B</text>
+  <text x="720" y="99" class="code">/etc/app.conf</text>
+  <text x="774" y="161" class="muted">查找</text>
+  <rect data-graph-role="node" data-node-id="upper-a" x="44" y="186" width="392" height="144" rx="10" stroke="#98d97a" stroke-width="2.5" fill="#98d97a" fill-opacity=".065"/>
+  <rect data-graph-role="node" data-node-id="upper-b" x="524" y="186" width="392" height="144" rx="10" stroke="#8793a3" stroke-width="2.5" fill="#8793a3" fill-opacity=".065"/>
+  <text x="240" y="226" class="title green">可写层  upper-a</text>
+  <text x="720" y="226" class="title">可写层  upper-b</text>
+  <use href="#file" x="109" y="278" color="#98d97a"/>
+  <text x="256" y="268" class="code">port=8080</text>
+  <text x="256" y="303" class="code green">debug=true</text>
+  <text x="720" y="283" class="muted">没有 app.conf</text>
+  <path data-graph-role="edge" data-source="upper-b" data-target="app" d="M720 330V408" stroke="#e6edf6" stroke-width="3" fill="none" marker-end="url(#next)"/>
+  <text x="811" y="378" class="muted">继续查找</text>
+  <text x="240" y="378" class="green">找到文件，停止查找</text>
+  <rect data-graph-role="node" data-node-id="app" x="44" y="408" width="872" height="74" rx="10" stroke="#60cfe6" stroke-width="2.5" fill="#60cfe6" fill-opacity=".065"/>
+  <use href="#file" x="88" y="445" color="#60cfe6"/>
+  <text x="192" y="455" class="blue">共享只读层</text>
+  <text x="463" y="454" class="code">app/etc/app.conf</text>
+  <text x="777" y="454" class="code blue">port=8080</text>
+  <path d="M55 500H905" stroke="#485a70" stroke-width="2" stroke-dasharray="7 8"/>
+  <use href="#file" x="88" y="539" color="#acbbcb"/>
+  <text x="192" y="549" class="muted">共享只读层</text>
+  <text x="463" y="548" class="code muted">base/etc/app.conf</text>
+  <text x="777" y="548" class="code muted">port=80</text>
+</svg>

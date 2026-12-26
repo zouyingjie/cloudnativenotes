@@ -1,5 +1,7 @@
 # 日志
 
+应用出现问题时，最先查看的往往就是日志。应用只部署在一台服务器上时，登录服务器查看日志文件即可。等应用部署了多个实例，又拆分成了多个服务，日志分散在不同的机器上，就需要约定统一的格式，再集中采集和存储，才能方便地查询。
+
 ## 日志分类
 
 日志记录系统运行期间发生的离散事件，在实际工程中，按用途来说大致有三类日志：
@@ -14,7 +16,7 @@ CNCF 的[可观测性白皮书](https://github.com/cncf/tag-observability/blob/m
   
 - **安全日志（Security Log）**：安全相关事件时打印的日志，比如记录登录失败、密码修改、认证失败等事件。
   
-- **系统日志（System Log）**：操作系统内核级别的事件日志。比如系统的 syslog、journald日志 等。
+- **系统日志（System Log）**：操作系统内核级别的事件日志。比如系统的 syslog、journald 日志等。
   
 - **审计日志（Audit Log）**：也称为（Audit trail）记录事件的详情，包括事件类型、执行的操作、发起人以及系统响应情况等，用于后续审计分析。
 
@@ -47,11 +49,11 @@ CNCF 的[可观测性白皮书](https://github.com/cncf/tag-observability/blob/m
 
 > 192.168.2.20 - - [28/Jul/2006:10:27:10 -0300] "GET /cgi-bin/try/ HTTP/1.0" 200 3395
 
-Nginx 的日志格式基本遵循这个规范，但也做了一些扩展。比如增加了  HTTP Referer 和 User Agent 这样的信息，具体参考 Nginx 文档：[## ngx_http_log_module](https://nginx.org/en/docs/http/ngx_http_log_module.html) 其默认格式为
+Nginx 的日志格式基本遵循这个规范，但也做了一些扩展。比如增加了 HTTP Referer 和 User Agent 这样的信息，具体参考 Nginx 文档 [ngx_http_log_module](https://nginx.org/en/docs/http/ngx_http_log_module.html)。Nginx 自带的配置文件中，日志格式如下：
 
 ```nginx
-  log_format   main '$remote_addr - $remote_user [$time_local]  $status '
-    '"$request" $body_bytes_sent "$http_referer" '
+  log_format   main '$remote_addr - $remote_user [$time_local] "$request" '
+    '$status $body_bytes_sent "$http_referer" '
     '"$http_user_agent" "$http_x_forwarded_for"';
 ```
 
@@ -94,7 +96,7 @@ Nginx 的日志格式基本遵循这个规范，但也做了一些扩展。比�
 
 **时间戳**
 
-日志产生的时间戳，一般取应用所在机器的本地时间，精确到毫秒。格式为 `[yyyy-MM-dd HH:mm:ss.SSS]`。
+日志产生的时间戳，精确到毫秒，并且最好带上时区，比如 `2026-06-01T10:00:00.123+08:00`。很多容器镜像默认使用 UTC 时间，如果不带时区，不同服务的日志放在一起时，时间就有可能对不上。
 
 **日志级别**
 
@@ -103,7 +105,7 @@ Nginx 的日志格式基本遵循这个规范，但也做了一些扩展。比�
 - ERROR：记录错误、异常信息。通常需要立即告警、修复。
 - WARN：记录警告信息，比如非致命错误、潜在问题、不当用法等。通常需要引起后续的关注和消除。
 - INFO：记录应用运行过程的关键事件，比如操作信息、启动过程、配置变更信息等。
-- DEBUG：用于错误分析的调试信息，通常只在开发、调试阶段使用。如果生产需要，也可以动态的将部分日志界别调整到 DEBUG。
+- DEBUG：用于错误分析的调试信息，通常只在开发、调试阶段使用。如果生产需要，也可以动态的将部分日志级别调整到 DEBUG。
 
 更细分的日志级别可以参考 [log4j](https://logging.apache.org/log4j/2.x/manual/customloglevels.html)，其有如下等级：
 
@@ -116,7 +118,7 @@ Nginx 的日志格式基本遵循这个规范，但也做了一些扩展。比�
 | WARN | 记录警告信息，比如非致命错误、潜在问题、不当用法等。 |
 | ERROR | 记录错误信息，比如系统错误、异常信息等。 |
 | FATAL | 记录致命错误信息，比如程序崩溃、系统宕机等。 |
-| OFF | 最高级别，用于关于日志
+| OFF | 最高级别，用于关闭日志 |
 
 大部分情况下，生产环境中日志级别使用 INFO 即可，TRACE 和 DEBUG 信息量太大，除了少数关键核心业务，不建议在生产环境中使用。另外在打印 Error/Fatal 级别的日志时，通常需要伴随着事件告警，及时通知相关人员处理错误。
 
@@ -140,6 +142,16 @@ Nginx 的日志格式基本遵循这个规范，但也做了一些扩展。比�
 
 产生日志的文件名和行号，通常为应用代码的文件名和行号。
 
+### 结构化日志
+
+上面的格式方便人阅读，但日志集中存储后，如果要按错误码或者 TraceID 查询，就需要先用正则表达式从文本中解析出各个字段，格式稍有变化，解析就会失败。因此在需要集中采集的场景下，更常用的做法是直接输出 JSON，每条日志占一行。
+
+```json
+{"time":"2026-06-01T10:00:00.123+08:00","level":"ERROR","service":"order-service","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736","span_id":"00f067aa0ba902b7","error_code":"PAY_TIMEOUT","message":"调用支付服务超时","order_id":"12345"}
+```
+
+这样各个字段可以直接用于查询和统计。另外，异常堆栈通常有很多行，按文本输出时容易被拆成多条日志，放在 JSON 的一个字段中，就可以保持完整。
+
 ### 注意事项
 
 - 想清楚目的后再打印日志，避免**打印一切**的冲动，日志打印代码本身会消耗资源、影响性能；过多的日志也需要更多的存储空间和更高的查询时间。
@@ -154,18 +166,26 @@ Nginx 的日志格式基本遵循这个规范，但也做了一些扩展。比�
 
 - 通常日志数据的时效性较低且数据量较大，因此要定期 rotate，将旧的日志数据做清理或归档。如果归档，可以采用冷热架构，将旧的日志数据归档到冷存储中，以节省存储成本。
 
+## 日志采集
+
+在 Kubernetes 中，应用通常将日志输出到标准输出，由容器运行时写入所在节点的文件中，使用 `kubectl logs` 查看的就是这些文件。kubelet 会对它们进行[轮转](https://kubernetes.io/zh-cn/docs/concepts/cluster-administration/logging/)，默认每个容器最多保留 5 个文件，每个 10 MiB，Pod 被删除后，日志也会随之清理。因此要查询历史日志，就需要及时将它们采集到集中的存储中。
+
+常用的做法是以 DaemonSet 的方式，在每个节点上运行一个采集程序，比如 Filebeat、Fluent Bit、Vector 或者 Grafana Alloy。它读取节点上所有容器的日志文件，补充命名空间、Pod 名称等信息后，再发送到存储系统。应用只需要输出日志，不用关心日志最终存到哪里。
+
+如果日志量比较大，还可以在采集和存储之间增加一层 Kafka，再由 Logstash、Vector 等程序消费并写入存储系统。业务高峰或者存储系统短暂不可用时，日志先积压在 Kafka 中，避免丢失，也减轻了存储系统的写入压力。
+
 ## 日志存储
 
 在日志存储领域，ElasticSearch 是一个广泛使用的解决方案，几乎已经是事实上的标准，接触过的同学相信一定对术语 ELK（ElasticSearch、Logstash、Kibana） 不陌生，它们都是 ElasticSearch 公司的产品，加上其用于收集指标日志的 Beats 系列组件，形成了一套完整的日志处理解决方案。
 
 ![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/elasticsearch-elk.png)
 
-上述技术栈的核心就是 ElasticSearch，其诞生和发展历程也是一个传奇。据说创始人 Shay Banon 是为了要当厨师的妻子开发一个方便搜索菜谱的应用接触了 Apache Lucene，但因为 Lucene 的使用门槛较高，于是 Shay Banon 便在 Lucene 的基础上不断开发优化，最终推出了 ElasticSearch，并且成立公司后在 2018 年上市，市值达到 50 亿美元，实在是技术人之楷模。
+上述技术栈的核心就是 ElasticSearch，其诞生和发展历程也是一个传奇。据说创始人 Shay Banon 是为了给要当厨师的妻子开发一个方便搜索菜谱的应用接触了 Apache Lucene，但因为 Lucene 的使用门槛较高，于是 Shay Banon 便在 Lucene 的基础上不断开发优化，最终推出了 ElasticSearch，并且成立公司后在 2018 年上市，市值达到 50 亿美元，实在是技术人之楷模。
 
 
-### 倒排索引 Inverted index
+### 倒排索引
 
-Apache Lucene 使用倒排索引来实现高效的全文检索。我们以书籍为例介绍下倒排索引，在大部头教科书中，一般会有两种方便我们快速查找内容的索引：
+Apache Lucene 使用倒排索引（Inverted Index）来实现高效的全文检索。在大部头的教科书中，一般会有两种方便快速查找内容的索引：
 
 - **目录**：章节和页码的对应关系。
 - **索引**：关键词和页码的对应关系。
@@ -187,6 +207,48 @@ Apache Lucene 使用倒排索引来实现高效的全文检索。我们以书籍
 
 这样在查询的时候，通过关键词获取到倒排列表项，然后根据倒排列表项中文档 ID 的位置信息，就可以快速定位到具体的文档内容，从而实现全文检索。
 
-### LSM Tree
+### Loki
 
+倒排索引让 ElasticSearch 具备了很强的检索能力，相应的代价是写入时需要对日志内容分词并建立索引，索引本身也要占用不少的存储空间。而日志的特点是写入量大，真正被查询到的却只有很少一部分，日志量上来之后，存储和维护集群的成本也就越来越高。
 
+[Loki](https://grafana.com/docs/loki/latest/get-started/overview/) 是 Grafana Labs 开源的日志系统，它采用了另外一种思路，只对命名空间、服务名等标签建立索引，不对日志内容建立索引。标签完全相同的日志组成一个日志流，在内存中攒成数据块，压缩后写入 S3 等对象存储。索引很小，对象存储的价格又比较低，长期保存日志的成本也就降了下来。
+
+查询时，Loki 先根据标签和时间范围找到相应的数据块，再逐行过滤其中的内容。比如查询订单服务中包含 `timeout` 的日志，可以使用下面的 LogQL。
+
+```text
+{namespace="prod", app="order-service"} |= "timeout"
+```
+
+如果日志是 JSON 格式，还可以在查询时解析出字段，再按 TraceID 过滤。
+
+```text
+{namespace="prod", app="order-service"} | json | trace_id="4bf92f3577b34da6a3ce929d0e0e4736"
+```
+
+标签的选择对 Loki 的影响很大。每一种标签组合都对应一个日志流，如果将 TraceID、用户 ID 这类[取值非常多](https://grafana.com/docs/loki/latest/get-started/labels/cardinality/)的字段作为标签，就会产生大量很小的数据块，索引也会随之膨胀，写入和查询都会变慢。这类字段应该保留在日志内容中，或者放到不参与索引的[结构化元数据](https://grafana.com/docs/loki/latest/get-started/labels/structured-metadata/)里。
+
+### 方案选择
+
+笔者先后使用过 ELK 和 Loki 配合对象存储这两种架构，它们的组成和特点对比如下。
+
+| 对比项 | ELK | Loki + 对象存储 |
+| --- | --- | --- |
+| 采集 | Filebeat 等 | Vector、Grafana Alloy、Fluent Bit 等 |
+| 解析处理 | 写入前由 Logstash 等解析出字段 | 采集时提取少量标签，其余字段可以在查询时解析 |
+| 索引 | 对日志内容建立倒排索引 | 只对标签建立索引 |
+| 存储 | 主要存放在 ElasticSearch 节点的磁盘上 | 压缩后存放在对象存储中 |
+| 查询与展示 | Kibana | Grafana |
+| 优势 | 全文检索快，适合对日志字段做复杂的统计分析 | 存储成本低，和指标、链路的关联比较方便 |
+| 需要考虑的问题 | 写入和存储的成本较高，需要维护集群的分片和容量 | 查询范围过大时需要扫描大量数据，速度较慢，标签也需要控制数量 |
+
+以笔者目前使用的 Loki 架构为例，日志由 Vector 采集，经过 Kafka 缓冲后写入 Loki，最终保存在对象存储中，每天的日志量在数十亿条。
+
+![日志由 Vector 采集，经过 Kafka 缓冲后写入 Loki，压缩后保存在对象存储中，Grafana 通过 Loki 的查询组件查询日志](./images/loki.svg)
+
+查询时，尚未写入对象存储的近期数据从写入组件的内存中获取，历史数据则从对象存储中读取。
+
+从使用体验来看，Loki 要更加轻量。这里的轻量主要体现在维护上，日志数据保存在对象存储中，不需要像 ElasticSearch 那样规划分片和磁盘容量，存储的成本也更低。
+
+不过，轻量并不意味着实例少。日志量不大时，Loki 的所有组件可以运行在[一个进程](https://grafana.com/docs/loki/latest/get-started/deployment-modes/)中，日志量增加后，就需要将写入、查询等组件拆开，分别扩容，并使用 Memcached 缓存数据块和查询结果，减少对对象存储的访问。到了每天数十亿条的规模，Loki 同样需要几十个实例。
+
+选型时主要看日志的使用方式。如果日志主要用来排查问题，查询时一般已经知道是哪个服务在哪段时间出现了异常，使用 Loki 基本可以满足需求。已经在使用 Grafana 和 Prometheus 的团队，还可以在同一个界面中查看指标和日志，并根据 TraceID 跳转到相应的[链路](./trace.md)。如果经常需要在大范围内按关键字搜索，或者要对日志做复杂的统计分析，比如安全审计、用户行为分析，ElasticSearch 会更加合适。

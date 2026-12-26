@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 610" width="1000" height="610">
+  <title id="title">隔离令牌与迟到的写入</title>
+  <desc id="desc">客户端 1 持有编号 33 的令牌，暂停至租约过期。客户端 2 用编号 34 写入成功后，旧的写入被拒绝。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:24px Menlo,Consolas,monospace }
+    </style>
+    <g id="client" fill="none" stroke="#e6edf6" stroke-width="3" stroke-linejoin="round"><rect x="-34" y="-24" width="68" height="48" rx="5"/><path d="M-33 -10H33M-25 -17h3m6 0h3"/><path d="M-12 0l-8 7 8 7M12 0l8 7-8 7M2 -2l-5 18" stroke="currentColor"/></g>
+    <g id="db" stroke-width="3" fill="none" stroke="#e6edf6"><ellipse cy="-19" rx="30" ry="10"/><path d="M-30 -19V20c0 14 60 14 60 0V-19"/><path d="M-30 0c0 14 60 14 60 0" stroke="currentColor"/></g>
+  </defs>
+  <rect width="1000" height="610" rx="16" fill="#070b11"/>
+  <rect width="1000" height="610" rx="16" fill="url(#grid)"/>
+  <g>
+    <use href="#client" x="144" y="49" color="#58c4dd"/>
+    <text x="144" y="115" fill="#f5f6f9" class="major">客户端 1</text>
+    <use href="#db" x="500" y="49" color="#ffff74"/>
+    <text x="500" y="115" fill="#f5f6f9" class="major">存储服务</text>
+    <use href="#client" x="856" y="49" color="#cba6f7"/>
+    <text x="856" y="115" fill="#f5f6f9" class="major">客户端 2</text>
+    <text x="144" y="173" fill="#58c4dd">获取令牌 33</text>
+    <text x="144" y="214" fill="#aebdcc">进程暂停</text>
+    <path d="M144 232L144 422" stroke="#657584" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <text x="144" y="463" fill="#58c4dd">恢复运行</text>
+    <path d="M305 249L957 249" stroke="#43505e" stroke-width="1.5" fill="none"/>
+    <text x="500" y="235" fill="#ff9966">原租约到期</text>
+    <text x="856" y="292" fill="#cba6f7">获取令牌 34</text>
+    <circle cx="856" cy="332" r="5.5" fill="#cba6f7"/>
+    <path d="M856 332L515 332" stroke="#cba6f7" stroke-width="3" fill="none"/>
+    <path d="M500 332l21 -8 -5 8 5 8Z" fill="#cba6f7"/>
+    <text x="678" y="317" fill="#cba6f7">写入，令牌 34</text>
+    <text x="500" y="382" fill="#83c167">记录最大令牌 34</text>
+    <circle cx="500" cy="429" r="5.5" fill="#83c167"/>
+    <path d="M500 429L841 429" stroke="#83c167" stroke-width="3" fill="none"/>
+    <path d="M856 429l-21 -8 5 8 -5 8Z" fill="#83c167"/>
+    <text x="678" y="414" fill="#83c167">写入成功</text>
+    <circle cx="144" cy="508" r="5.5" fill="#58c4dd"/>
+    <path d="M144 508L485 508" stroke="#58c4dd" stroke-width="3" fill="none"/>
+    <path d="M500 508l-21 -8 5 8 -5 8Z" fill="#58c4dd"/>
+    <text x="322" y="493" fill="#58c4dd">写入，令牌 33</text>
+    <text x="691" y="516" fill="#ff9966" class="major">33 &lt; 34</text>
+    <circle cx="500" cy="573" r="5.5" fill="#ff9966"/>
+    <path d="M500 573L159 573" stroke="#ff9966" stroke-width="3" fill="none"/>
+    <path d="M144 573l21 -8 -5 8 5 8Z" fill="#ff9966"/>
+    <text x="322" y="558" fill="#ff9966">拒绝写入</text>
+  </g>
+</svg>

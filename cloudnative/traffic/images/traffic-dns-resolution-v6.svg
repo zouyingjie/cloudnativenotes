@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="806" viewBox="0 0 1200 806"
+     role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">DNS 解析 · 查询 www.example.com 的 A 记录</title>
+  <desc id="desc">从上到下为时间顺序。假设没有可用的地址和委派缓存。客户端委托递归解析器查询，解析器先向根服务器取得 .com 的委派，再向 .com 顶级域服务器取得 example.com 的委派，最后向 example.com 权威服务器获取 A 记录和 TTL，缓存结果并答复客户端。</desc>
+  <style>
+    text { font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; font-size: 25px; fill: #edf3f8 }
+    .title { font-size: 38px; font-weight: 600 }
+    .sub { font-size: 24px; fill: #bcc9d6 }
+    .note { font-size: 22px; fill: #b8c6d4 }
+    .role { font-weight: 600 }
+    .step { font: italic 29px Georgia, "Times New Roman", serif; fill: #f9d76a }
+    .ask { fill: #75d4f1; font-size: 23px }
+    .reply { fill: #75deba; font-size: 23px }
+    .guide { stroke: #34414f; stroke-width: 1.5; stroke-dasharray: 5 7 }
+    .query, .answer { fill: none; stroke-width: 3.5 }
+    .query { stroke: #61c7e6; marker-end: url(#blue) }
+    .answer { stroke: #66d5ad; marker-end: url(#green) }
+  </style>
+  <defs>
+    <marker id="blue" viewBox="0 0 14 12" refX="13" refY="6" markerUnits="userSpaceOnUse"
+            markerWidth="17" markerHeight="15" orient="auto">
+      <path d="M0 0 14 6 0 12 3 6Z" fill="#61c7e6"/>
+    </marker>
+    <marker id="green" viewBox="0 0 14 12" refX="13" refY="6" markerUnits="userSpaceOnUse"
+            markerWidth="17" markerHeight="15" orient="auto">
+      <path d="M0 0 14 6 0 12 3 6Z" fill="#66d5ad"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="806" fill="#0b1018"/>
+  <text class="title" x="48" y="68">DNS 解析</text>
+  <path d="M246 36V71" stroke="#485360" stroke-width="2"/>
+  <text class="sub" x="276" y="65">查询 www.example.com 的 A 记录</text>
+  <path class="query" d="M860 56H914"/>
+  <text class="note" x="931" y="64">查询</text>
+  <path class="answer" d="M1088 56H1034"/>
+  <text class="note" x="1106" y="64">应答</text>
+  <path d="M48 102H1152" stroke="#293543" stroke-width="1.5"/>
+
+  <!-- All three exchanges start and end at the resolver, on the second lifeline. -->
+  <g text-anchor="middle">
+    <text class="role" x="108" y="158">客户端</text>
+    <text class="role" x="392" y="158">递归解析器</text>
+    <text class="role" x="624" y="158">根服务器</text>
+    <text class="role" x="850" y="158">顶级域服务器</text>
+    <text class="role" x="1076" y="158">权威服务器</text>
+    <text class="note" x="108" y="195">本机解析模块</text>
+    <text class="note" x="392" y="195">缓存未命中</text>
+    <text class="note" x="624" y="195">根区（.）</text>
+    <text class="note" x="850" y="195">.com</text>
+    <text class="note" x="1076" y="195">example.com</text>
+  </g>
+  <path class="guide" d="M108 218V765 M392 218V765 M624 218V765 M850 218V765 M1076 218V765"/>
+  <g stroke="#8597ae" stroke-width="6" stroke-linecap="round">
+    <path d="M108 265V732 M392 265V732"/>
+    <path d="M624 324V401 M850 456V533 M1076 588V665"/>
+  </g>
+
+  <text class="ask" text-anchor="middle" x="250" y="251">请求解析</text>
+  <path class="query" d="M112 269H386"/>
+
+  <text class="step" x="138" y="374">1</text>
+  <text x="173" y="373">查找 .com 服务器</text>
+  <path class="query" d="M396 329H618"/>
+  <text class="reply" x="508" y="380" text-anchor="middle">.com 的委派</text>
+  <path class="answer" d="M620 396H398"/>
+
+  <text class="step" x="138" y="506">2</text>
+  <text x="173" y="505">查找权威服务器</text>
+  <path class="query" d="M396 461H844"/>
+  <rect x="502" y="483" width="238" height="36" fill="#0b1018"/>
+  <text class="reply" x="621" y="512" text-anchor="middle">example.com 的委派</text>
+  <path class="answer" d="M846 528H398"/>
+
+  <text class="step" x="138" y="638">3</text>
+  <text x="173" y="637">获取地址记录</text>
+  <path class="query" d="M396 593H1070"/>
+  <text class="reply" x="734" y="644" text-anchor="middle">A 记录 + TTL</text>
+  <path class="answer" d="M1072 660H398"/>
+
+  <text class="reply" text-anchor="middle" x="250" y="713">返回解析结果</text>
+  <path class="answer" d="M388 728H114"/>
+</svg>

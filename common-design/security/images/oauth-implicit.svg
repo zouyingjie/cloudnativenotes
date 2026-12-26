@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 628" width="1000" height="628" role="img" aria-labelledby="title desc">
+  <title id="title">隐式授权与授权码模式</title>
+  <desc id="desc">隐式授权把访问令牌直接放进回调地址的片段。授权码模式的回调地址中只有授权码和状态参数，打印网站随后用授权码和校验值换取令牌。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+    </style>
+  </defs>
+  <rect width="1000" height="628" rx="16" fill="#070b11"/>
+  <rect width="1000" height="628" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g transform="translate(158 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-35" y="-27" width="70" height="54" rx="5"/><path d="M-34 -12H34M-26 -19h3m6 0h3"/><path d="M-12 -2l-9 9 9 9M12 -2l9 9-9 9M3 -3l-6 20" stroke="#58c4dd"/>
+    </g>
+    <text x="158" y="123" class="major">客户端</text>
+    <g transform="translate(842 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-26" y="-4" width="52" height="35" rx="5"/><path d="M-16 -4V-13a16 16 0 0 1 32 0V-4"/><circle cy="10" r="4" stroke="#cba6f7"/><path d="M0 14v8" stroke="#cba6f7"/>
+    </g>
+    <text x="842" y="123" class="major">授权服务器</text>
+    <text x="500" y="66" class="major">隐式授权模式</text>
+    <text x="500" y="109" class="code" fill="#aebdcc">response_type=token</text>
+    <path d="M158 146V219M158 351V569M842 146V219M842 351V569" fill="none" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <text x="500" y="186" fill="#ff9966">重定向到回调地址，直接返回访问令牌</text>
+    <g fill="#ff9966">
+      <circle cx="842" cy="203" r="5.5"/>
+      <path d="M842 203H173" stroke="#ff9966" stroke-width="3"/>
+      <path d="M158 203l22 -9 -5 9 5 9Z"/>
+    </g>
+    <text x="500" y="247" class="code" fill="#aebdcc">/callback<tspan fill="#ff9966">#access_token=…</tspan>&amp;token_type=Bearer</text>
+    <path d="M44 309H332M668 309H956" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="319" class="major">授权码模式 + PKCE</text>
+    <text x="500" y="354" class="code" fill="#aebdcc">response_type=code</text>
+    <text x="500" y="404" fill="#58c4dd">重定向到回调地址，返回授权码</text>
+    <g fill="#58c4dd">
+      <circle cx="842" cy="421" r="5.5"/>
+      <path d="M842 421H173" stroke="#58c4dd" stroke-width="3"/>
+      <path d="M158 421l22 -9 -5 9 5 9Z"/>
+    </g>
+    <text x="500" y="457" class="code" fill="#aebdcc">/callback<tspan fill="#58c4dd">?code=…</tspan>&amp;state=…</text>
+    <text x="500" y="508" fill="#cba6f7">POST /token · 提交 code 和 code_verifier</text>
+    <g fill="#cba6f7">
+      <circle cx="158" cy="525" r="5.5"/>
+      <path d="M158 525H827" stroke="#cba6f7" stroke-width="3"/>
+      <path d="M842 525l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="500" y="576" fill="#83c167">在响应体中返回访问令牌</text>
+    <g fill="#83c167">
+      <circle cx="842" cy="593" r="5.5"/>
+      <path d="M842 593H173" stroke="#83c167" stroke-width="3"/>
+      <path d="M158 593l22 -9 -5 9 5 9Z"/>
+    </g>
+  </g>
+</svg>

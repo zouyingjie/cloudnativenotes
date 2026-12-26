@@ -6,83 +6,84 @@
 
 ### 1960 年代：数据库的诞生
 
-早在 1960 年代，IBM 为了支持阿波罗计划，开发了 IMS 来存储数据，引入了**代码与数据分离**的思想，让开发者可以专注于操作数据，无需关心这些操作的底层实现细节。在之后的 1970 年代，作为关系型数据库的先驱，IBM 的 System R 和加州大学的 INGRES 数据库诞生，后者被其他大学广泛使用并在之后被商业化。与此同时，Oracle 发布了其第一版的 DBMS。
+早在 1960 年代，IBM 为了支持阿波罗计划，和北美航空公司等合作开发了 [IMS](https://www.ibm.com/history/information-management-system)，用来管理飞船上数以百万计的零部件。
 
-IBM 研究院基于研发 System R 数据库的经验，在 20 世纪 90 年代发表了三篇论文：
+IMS 引入了**代码与数据分离**的思想。以前，数据在文件中是如何组织的，如何从文件中读写这些数据，都需要开发者自己在程序中处理。有了 IMS 以后，这些工作就可以交给数据库来完成了。
 
-1. [ARIES: A Transaction Recovery Method
-Supporting Fine-Granularity Locking
-and Partial Rollbacks Using
-Write-Ahead Logging](https://cs.stanford.edu/people/chrismre/cs345/rl/aries.pdf)：提出了一套基于 WAL 的通用事务恢复算法，使数据库在崩溃后可以安全地分析、重做和撤销事务，从而保证原子性和持久性，即 A 和 D。
+不过，IMS 采用的是层次模型，数据按照上下级关系组织成一棵树。开发者要访问其中一条记录，仍然需要了解这棵树的结构，知道沿着哪条路径才能找到它。
 
-2. [ARIESIKVL: A Key-Value Locking Method for Concurrency Control of
-Multiaction Transactions Operating on B-Tree Indexes](https://vldb.org/conf/1990/P392.PDF)：提出键值粒度的锁管理机制，使事务在访问 B+Tree 等结构时能够实现高并发且避免冲突，从而确保隔离性。
+### 1970 年代：关系型数据库的诞生
 
-3. [ARIES/IM: An Efficient and High Concurrency Index
-Management Method Using Write-Ahead Logging](https://dl.acm.org/doi/pdf/10.1145/130283.130338)：提出高并发索引管理方法，使 B+Tree 在分裂、合并和结构调整时依然可并发访问并支持 WAL，从而实现高性能的索引更新与恢复。
+1970 年，IBM 的研究员 E. F. Codd 发表了 [A Relational Model of Data for Large Shared Data Banks](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks)，提出了关系模型（Relational Model）。
 
-这三篇核心论文再加上 [ARIES/NT](https://www.vldb.org/conf/1989/P337.PDF)、ARIES/LHS 等论文组成了完整的 ARIES 理论，奠定了现代数据库的理论基础，几乎所有主流关系型数据库的事务恢复实现都受到了 ARIES 设计思想的影响。
+在关系模型中，我们可以用一张张二维表来描述数据以及数据之间的关系。查询时，只需要告诉数据库我们需要哪些数据，至于先访问哪张表、通过什么路径找到这些数据，就交给数据库来决定了。
 
-### 1980 年代：创新与开源
+此后，IBM 的 [System R](https://www.ibm.com/history/relational-database) 和加州大学伯克利分校的 [INGRES](https://dsf.berkeley.edu/papers/ERL/erl96.html) 相继诞生。我们现在使用的 SQL 就是在研发 System R 的过程中发展起来的。INGRES 在许多大学得到应用，后来也发展出了商业版本。1979 年，Oracle 的前身 RSI 发布了其第一个商用版本 [Oracle V2](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/introduction-to-oracle-database.html)。
+
+### 1980 年代：关系型数据库的普及
 
 1980 年代，IBM 发布了 DB2 数据库，与此同时还有 Sybase、Informix 等商业产品进入市场，推动着关系型数据库的普及。
 
-在 1980 年代末、1990 年代初，有一股面向对象数据库设计的浪潮，旨在克服关系型数据库和面向对象编程语言之间的不匹配。虽然此类数据库没有成为主流，但在此过程中的许多技术创新为后来 XML 数据存储、对象存储以及 NoSQL 文档数据库的设计奠定了基础。
+在 1980 年代末、1990 年代初，有一股面向对象数据库设计的浪潮，旨在克服关系型数据库和面向对象编程语言之间的不匹配。我们在程序中可以通过一个对象的引用访问另一个对象，保存到关系型数据库中时，往往需要将这些对象拆开，分别存储到几张表中，读取时再将它们组装起来。
 
-到了 1990 年代，开源数据库项目兴起，当前最流行的 MySQL 和 PostgreSQL 数据库均在此期间诞生。
+1986 年，伯克利分校在 INGRES 之后启动了 POSTGRES 项目，允许用户自己定义数据类型、操作符和索引方法。它是 [PostgreSQL](https://www.postgresql.org/docs/current/history.html) 的前身。
+
+### 1990 年代：事务处理与开源数据库
+
+1990 年代初，IBM 研究院的 C. Mohan 等人发表了 ARIES 系列论文，研究数据库的并发控制和事务恢复问题。
+
+1. [ARIES/KVL](https://www.vldb.org/conf/1990/P392.PDF)（1990）提出了键值粒度的锁管理机制，使多个事务能够并发访问 B+ 树索引，同时又能避免幻读。
+
+2. [ARIES](https://cs.stanford.edu/people/chrismre/cs345/rl/aries.pdf)（1992）提出了一套基于预写日志（Write-Ahead Logging，WAL）的事务恢复算法。数据库崩溃后，通过分析、重做和撤销三个阶段来恢复数据，从而保证事务的原子性和持久性，即 ACID 中的 A 和 D。
+
+3. [ARIES/IM](https://dl.acm.org/doi/10.1145/130283.130338)（1992）提出了高并发索引管理方法，使 B+ 树在进行页分裂、合并等结构调整时依然可以被并发访问，同时支持基于 WAL 的故障恢复。
+
+1990 年代中期，开源数据库项目兴起。1994 年，Andrew Yu 和 Jolly Chen 给 POSTGRES 增加了 SQL 解释器，随后以 Postgres95 的名字对外发布。[MySQL](https://www.mysql.com/news-and-events/events/mysql-30th/mysql_30_year_timeline_poster.pdf) 在 1995 年发布了第一个版本。1996 年，Postgres95 改名为 PostgreSQL。
 
 ### 2000 年代：互联网推动数据库革新
 
-到了 21 世纪，互联网迅猛发展，互联网应用对高并发和高可用的需求，让传统数据库成为瓶颈。虽然可以通过垂直扩展来解决，但这种方法存在局限性，并且从低配机器向高配机器迁移数据的成本也非常高。
+随着互联网应用的访问量和数据量迅速增长，单靠增加数据库服务器的 CPU、内存和磁盘，越来越难满足以下几方面的需求。
 
-为了克服这些限制，Google、eBay 等公司开始采用 middleware 中间件的方式，将多台机器上的单点数据库组合起来，通过 middleware 做代理，实现跨机器的操作，但这种方式对复杂的查询和事务支持有限，有时候开发者需要自己来维护数据处理逻辑。像 eBay 的 middleware 组件就要求开发者自己实现事务和复杂查询。
-
-总的来看，在互联网带来的需求面前，关系型数据库面临三个问题：
-
-- **高可用高性能问题**：关系型数据库的核心是 ACID，其关注重点在事务一致性和数据正确性，而这通常需要额外的锁、日志和同步开销，与互联网应用面对的高并发、高可用、高性能需求存在张力。
-
-- **数据量问题**：与互联网应用一起而来的还有海量的数据，使用像 MySQL 这样的数据库存储海量数据是非常不明智的选择。
-- **数据建模问题**：关系型数据库的数据建模和互联网应用所需的数据模型往往并不匹配，有时候需要更灵活、适配的建模方案。
-
-以上问题最终催生了 NoSQL 数据库的诞生。
+- **高可用和高性能**。数据库要能应付访问高峰时大量的读写请求，部分机器发生故障时也要能继续提供服务。
+- **数据量**。比如 Google 抓取的网页，光是把这些网页存储下来就需要大量的机器，还要不断地更新网页、建立索引。
+- **数据模型**。有些应用只需要根据一个 Key 读写一个 Value，有些应用存储的是文档，每篇文档的字段又各不相同。
 
 ### NoSQL 的崛起
-NoSQL 指的是 Not Only SQL，是对非关系型数据存储服务的统称，包括键值存储、文档存储、列族存储、图数据库等。其最大的特点不是“不要 SQL”，而是围绕特定访问模式重构数据模型，在很多场景下放弃完整的 ACID 事务，转而追求高可用、可扩展和最终一致性。
 
-Google 的 Bigtable、Amazon 的 Dynamo，以及后来的 Cassandra、MongoDB、Elasticsearch、Redis 等产品都可以归类到广义的 NoSQL 生态中。这类数据库通常以高可用分布式集群的形式存在，天然支持数据分片和多副本存储。部分写入密集型系统会采用 LSM-Tree 而不是 B+Tree 作为核心存储结构，从而提升顺序写入能力。
+2006 年，Google 发表了 [Bigtable](https://www.usenix.org/legacy/event/osdi06/tech/chang/chang_html/index.html) 论文，介绍了 Google 内部用来存储和管理海量结构化数据的分布式存储系统。
+
+论文中的 Webtable 将 URL 中的域名倒过来作为行键的一部分。比如将 `www.cnn.com` 写成 `com.cnn.www`，同一个域名下的网页就可以排在一起。网页内容和其他网页指向它的链接文本分别存放在不同的列族中。每次抓取到这个网页的新内容，就以抓取时间作为时间戳保存一个新的版本。
+
+2007 年，Amazon 发表了 [Dynamo](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf) 论文，介绍了其内部使用的高可用键值存储系统。为了在部分机器发生故障时仍然能够接受写入，Dynamo 允许一份数据的多个副本暂时不一致，之后再通过版本合并等方式达到最终一致。
+
+我们通常将键值存储、文档存储、列族存储、图数据库等非关系型数据存储系统统称为 NoSQL（Not Only SQL）。除了 Bigtable 和 Dynamo，还有后来的 HBase、Cassandra、MongoDB、Elasticsearch、Redis 等。
 
 ### NewSQL 的诞生
-NoSQL 数据库虽然解决了传统关系型数据库的很多问题，但同时也带来了新的问题。许多企业应用，尤其是金融、交易、订单、库存等场景，仍然要求强一致性和事务语义，同时又希望获得类似 NoSQL 的高性能、高可用和可扩展性。于是，试图同时提供 SQL、ACID 事务和水平扩展能力的数据库应运而生，此类数据库通常被称为 NewSQL 数据库。
 
-> They are a class of modern relational DBMSs that seek to provide the same scalable performance of NoSQL for OLTP read-write workloads while still maintaining ACID guarantees for transactions.
+Bigtable 支持单行事务。如果需要在一个事务中修改多行数据，开发者就得在 Bigtable 之上自己实现跨行事务。
 
-> 它们是一类现代关系型 DBMS，旨在为 OLTP 读写工作负载提供与 NoSQL 相同的可扩展性能，同时仍然为事务保持 ACID 保证。
-> 《What’s Really New with NewSQL?》
+许多企业应用仍然需要关系型数据库提供的 SQL 和 ACID 事务，同时又希望获得类似 NoSQL 的可扩展性。2011 年，Matthew Aslett 将试图同时满足这些需求的一类关系型数据库称为 NewSQL。
 
-NewSQL 大致分为三类：
+2012 年，Google 发表了 [Spanner](https://www.usenix.org/system/files/conference/osdi12/osdi12-final-16.pdf) 论文。当时，Google 内部有些应用的数据模型比较复杂，还在不断变化，使用 Bigtable 开发起来很不方便。还有些应用需要跨数据中心的同步复制。Spanner 在设计之初和 Bigtable 很像，后来逐渐增加了对关系型数据模型、SQL 查询和分布式事务的支持。
 
-**全新架构的数据库**
+2016 年，Andrew Pavlo 和 Matthew Aslett 在 [What’s Really New with NewSQL?](https://sigmodrecord.org/publications/sigmodRecord/1606/pdfs/07_forum_Pavlo.pdf) 一文中，将当时的 NewSQL 数据库分为三类。
 
-以 Spanner 为代表，采用全新架构设计、从零开发的数据库。这类数据库基本都采用分布式架构，支持跨节点并发控制和基于副本的容错处理。
+**1. 全新架构的数据库**
 
-大多数情况下，这类数据库不会依赖现成的存储系统或存储引擎，比如 HDFS、Apache Ignite，而是自己实现数据的分布式存储。这样做的好处在于可以让数据库 `send the query to the data rather than bring the data to the query`，在处理数据量巨大的场景时，可以极大的减少网络流量，提高吞吐性能。
+Spanner、TiDB 和 OceanBase 都属于这一类。这些数据库支持跨节点的并发控制，通过多副本复制来容忍节点故障。
 
-通过自己管理数据存储，数据库还可以实现更加复杂、灵活的副本机制，比如 Aurora 实现的 3 可用区 6 副本的存储形式，这是许多直接依赖通用存储系统的数据库较难做到的。
+数据库知道数据分布在哪些节点上，执行查询时可以将一部分计算放到数据所在的节点上，只返回计算结果，减少网络传输的数据量。
 
-这类采用新架构的 NewSQL 数据库的问题在于，架构复杂度和运维门槛更高，生态工具也可能不如传统数据库成熟。如果遇到问题，定位和治理成本往往更高。因此很多 NewSQL 产品都会尽量兼容已有数据库协议或 SQL 方言，降低业务迁移成本。
-
-像 Google 的 Spanner，以及国内常见的 TiDB、OceanBase 都属于此类。
+为了降低迁移成本，许多 NewSQL 数据库还兼容已有的数据库协议或 SQL 方言。
 
 **2. 透明中间件**
 
-另一种形式的 NewSQL 与之前的 middleware 思路类似，各个 DBMS 独立部署在多个节点上，然后通过一个中心化的 middleware 组件来管理数据的路由、查询、复制、事务处理等操作。通常在每个数据节点上，还会有一个 shim 程序作为代理与 DBMS 交互，执行具体的查询返回等操作。整个架构和现在的 Service Mesh 有些类似，通过 middleware、shim 组件的配合，让整个集群作为一个逻辑数据库对外提供服务。
+各个节点独立运行 MySQL、PostgreSQL 等数据库，由中间件（Middleware）协调跨节点的查询和事务，整个集群作为一个逻辑数据库对外提供服务。有些产品还会在每个节点上部署一个代理程序（Shim），负责与 DBMS 交互。
 
-该类型 NewSQL 数据库的最大优势在于可以直接替代当前数据库，应用层往往不需要大规模改造。但问题在于各个节点运行的依然是传统 DBMS，比如 MySQL、PostgreSQL 等，底层引擎的事务、锁、存储结构并没有本质变化。因此它更适合解决分片、路由、读写分离等工程问题，对于跨分片事务和复杂查询的支持通常有限。
-
-AgilData Scalable Cluster2, MariaDB MaxScale, ScaleArc, ScaleBase3 等都属于此类 NewSQL。
+论文中列举的产品有 MariaDB MaxScale、ScaleArc、ScaleBase 等。
 
 **3. 云上数据库**
 
-最后一种是云厂商以云服务形式提供的新架构数据库，典型代表是 AWS Aurora。对于此类数据库，用户不需要自己维护复杂的存储复制和故障切换机制，可以按需伸缩和付费。需要明确的是，并不是所有云上的关系型数据库都属于 NewSQL：如果只是托管传统数据库实例，本质仍然是数据库运维服务；只有采用新架构，同时支持 ACID、高可用、高性能和可扩展能力的数据库，才更接近 NewSQL 的讨论范围。国内阿里云的 PolarDB 也可以归类到这一类。
+这类数据库针对云环境重新设计了存储和计算架构，典型代表有 [Amazon Aurora](https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases) 和阿里云的 PolarDB。单纯将原有的 MySQL 实例托管到云上，不在这篇论文的分类范围内。
 
-回顾这段历史可以发现，数据库的演进并不是从“旧技术”到“新技术”的简单替换，而是在不同约束下不断重新分配复杂度：关系型数据库把复杂度放在事务和查询优化器里，NoSQL 把复杂度更多交给数据模型和应用侧，NewSQL 则试图用分布式协议、时间戳、复制和调度系统重新托住 SQL 与 ACID。做数据建模时，我们真正要判断的是：这份复杂度应该由数据库承担，还是由业务系统承担。
+例如，Aurora 的主实例和多个只读实例共享同一份分布式存储。存储层负责数据复制，在 3 个可用区中保存 6 份副本。增加只读实例时，无需再为它单独复制一份完整的数据。

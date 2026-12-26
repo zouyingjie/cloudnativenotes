@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-labelledby="title desc">
+  <title id="title">OAuth 2.0 授权码流程</title>
+  <desc id="desc">用户在浏览器中同意网盘授权，浏览器将携带授权码的回调请求发送给打印网站。打印网站的服务端用授权码换取访问令牌，随后访问照片服务。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+    </style>
+  </defs>
+  <rect width="1000" height="1000" rx="16" fill="#070b11"/>
+  <rect width="1000" height="1000" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g transform="translate(100 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-37" y="-25" width="74" height="46" rx="4"/><path d="M-37 -12H37M-11 31H11M0 21V31"/><path d="M-29 -18h4m5 0h4" stroke="#58c4dd"/>
+    </g>
+    <text x="100" y="123" class="major">浏览器</text>
+    <g transform="translate(365 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <path d="M-22 -7V-29H22V-7M-21 17H-34V-7H34V17H21M-21 6H21V30H-21Z"/><path d="M-12 14H12M-12 22H4M21 0H25" stroke="#58c4dd"/>
+    </g>
+    <text x="365" y="123" class="major">打印网站</text>
+    <g transform="translate(635 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-26" y="-4" width="52" height="35" rx="5"/><path d="M-16 -4V-13a16 16 0 0 1 32 0V-4"/><circle cy="10" r="4" stroke="#cba6f7"/><path d="M0 14v8" stroke="#cba6f7"/>
+    </g>
+    <text x="635" y="123" class="major">授权服务</text>
+    <g transform="translate(900 53)" fill="none" stroke="#e6edf6" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+      <rect x="-33" y="-25" width="66" height="53" rx="4"/><circle cx="14" cy="-10" r="6" stroke="#ffff74"/><path d="M-25 17l17-21 12 15 7-7 14 13Z" stroke="#83c167"/>
+    </g>
+    <text x="900" y="123" class="major">照片服务</text>
+    <text x="100" y="161" class="code" fill="#aebdcc">用户</text>
+    <text x="365" y="161" class="code" fill="#aebdcc">PhotoPrinter</text>
+    <text x="635" y="161" class="code" fill="#aebdcc">网盘</text>
+    <text x="900" y="161" class="code" fill="#aebdcc">网盘</text>
+    <path d="M44 208H405M595 208H956" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="218" class="major">用户授权</text>
+    <path d="M100 240V531M635 240V531" fill="none" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <path d="M365 240V340M365 500V544" fill="none" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <text x="232.5" y="263" fill="#ffff74">导入网盘照片</text>
+    <g fill="#ffff74">
+      <circle cx="100" cy="280" r="5.5"/>
+      <path d="M100 280H350" stroke="#ffff74" stroke-width="3"/>
+      <path d="M365 280l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="232.5" y="329" fill="#ffff74">跳转到授权页面</text>
+    <g fill="#ffff74">
+      <circle cx="365" cy="346" r="5.5"/>
+      <path d="M365 346H115" stroke="#ffff74" stroke-width="3"/>
+      <path d="M100 346l22 -9 -5 9 5 9Z"/>
+    </g>
+    <text x="367.5" y="395" fill="#cba6f7">登录网盘，确认授权范围</text>
+    <g fill="#cba6f7">
+      <circle cx="100" cy="412" r="5.5"/>
+      <path d="M100 412H620" stroke="#cba6f7" stroke-width="3"/>
+      <path d="M635 412l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="367.5" y="461" fill="#58c4dd">重定向到回调地址，携带 code 和 state</text>
+    <g fill="#58c4dd">
+      <circle cx="635" cy="478" r="5.5"/>
+      <path d="M635 478H115" stroke="#58c4dd" stroke-width="3"/>
+      <path d="M100 478l22 -9 -5 9 5 9Z"/>
+    </g>
+    <text x="232.5" y="532" fill="#58c4dd">提交 code 和 state</text>
+    <g fill="#58c4dd">
+      <circle cx="100" cy="549" r="5.5"/>
+      <path d="M100 549H350" stroke="#58c4dd" stroke-width="3"/>
+      <path d="M365 549l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="768" y="331" fill="#aebdcc">申请的权限范围</text>
+    <text x="768" y="371" class="code" fill="#cba6f7">photos.read</text>
+    <text x="480" y="557">校验 state</text>
+    <path d="M44 608H376M624 608H956" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="618" class="major">换取访问令牌</text>
+    <path d="M365 636V760M635 636V760" fill="none" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <text x="500" y="674" fill="#58c4dd">提交授权码</text>
+    <g fill="#58c4dd">
+      <circle cx="365" cy="691" r="5.5"/>
+      <path d="M365 691H620" stroke="#58c4dd" stroke-width="3"/>
+      <path d="M635 691l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="500" y="743" fill="#83c167">返回访问令牌</text>
+    <g fill="#83c167">
+      <circle cx="635" cy="760" r="5.5"/>
+      <path d="M635 760H380" stroke="#83c167" stroke-width="3"/>
+      <path d="M365 760l22 -9 -5 9 5 9Z"/>
+    </g>
+    <text x="159" y="700" class="code" fill="#aebdcc">POST /token</text>
+    <text x="815" y="698" fill="#aebdcc">校验授权码和</text>
+    <text x="815" y="735" fill="#aebdcc">客户端信息</text>
+    <path d="M44 817H405M595 817H956" fill="none" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="827" class="major">读取照片</text>
+    <path d="M365 845V963M900 845V963" fill="none" stroke="#687787" stroke-width="2" stroke-dasharray="5 7"/>
+    <text x="632.5" y="875" fill="#83c167">携带访问令牌请求照片</text>
+    <g fill="#83c167">
+      <circle cx="365" cy="892" r="5.5"/>
+      <path d="M365 892H885" stroke="#83c167" stroke-width="3"/>
+      <path d="M900 892l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <text x="632.5" y="946" fill="#58c4dd">返回照片</text>
+    <g fill="#58c4dd">
+      <circle cx="900" cy="963" r="5.5"/>
+      <path d="M900 963H380" stroke="#58c4dd" stroke-width="3"/>
+      <path d="M365 963l22 -9 -5 9 5 9Z"/>
+    </g>
+    <text x="163" y="906" class="code" fill="#aebdcc">GET /photos/1001</text>
+  </g>
+</svg>

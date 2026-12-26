@@ -24,7 +24,7 @@ metadata:
   name: test-pd
 spec:
   containers:
-  - image: k8s.gcr.io/test-webserver
+  - image: registry.k8s.io/test-webserver
     name: test-container
     volumeMounts:
     - mountPath: /cache
@@ -44,7 +44,7 @@ metadata:
 spec:
   containers:
   - name: test-webserver
-    image: k8s.gcr.io/test-webserver:latest
+    image: registry.k8s.io/test-webserver:latest
     volumeMounts:
     - mountPath: /var/local/aaa
       name: mydir
@@ -69,7 +69,7 @@ spec:
 
 - **Generic ephemeral**：在 1.19 版本引入，并在 1.23 达到稳定的通用临时卷，和 emptyDir 类似，但相对更加灵活，有以下特性：
 
-- 底层存储即可以是本地存储，也可以是网络存储。
+- 底层存储既可以是本地存储，也可以是网络存储。
 - 可以设置容量上限
 - 可以创建初始数据
 - 如果底层存储支持，还可以支持快照、克隆、容量调整等操作。
@@ -102,13 +102,13 @@ spec:
                 storage: 1Gi
 ```
 
-除此之外还有 ConfigMap、Secret、Downward API、Project Volume、ServiceToken 等类型的临时卷，这里就不一一介绍了。
+除此之外还有 ConfigMap、Secret、Downward API、Projected Volume、ServiceToken 等类型的临时卷，这里就不一一介绍了。
 
 ## 2. PV & PVC
 
 除了临时性的存储以及共享文件外，我们还需要持久化的存储，无论 Pod 如何被调度，数据始终是一致的。比如我们在 Kubernetes 部署 MySQL 、MongoDB 等服务，任何时候看到的数据都应该是一样的。
 
-另外存储媒介是一个底层的实现，Pod 不应该关心具体的底层存储类型。因此为了实现持久化存储并使得底层存储与 Pod 解耦，Kuberetes 提出了 Persistent Volume（持久卷） 的概念，而 Pod 对存储资源的需求则被抽象为了 PersistentVolumeClaim（持久卷声明）。
+另外存储媒介是一个底层的实现，Pod 不应该关心具体的底层存储类型。因此为了实现持久化存储并使得底层存储与 Pod 解耦，Kubernetes 提出了 Persistent Volume（持久卷） 的概念，而 Pod 对存储资源的需求则被抽象为了 PersistentVolumeClaim（持久卷声明）。
 
 - **Persistent Volume**：由集群管理员提供的集群存储声明，和普通的 Volume 没有本质的不同，只是其生命周期独立于任何使用 PV 的 Pod。
   
@@ -246,9 +246,9 @@ spec:
 | 阶段         |                                                                                                                                                                                                            |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Provisioning | 卷资源在供给阶段，有两种方式，管理员手动生成或者系统根据PVC需求动态分配                                                                                                                                    |
-| Binding      | 通过手动分配或者动态分配的方式，系统为一个PCV找到和合适的实际PV，则将两者双向绑定起来。                                                                                                                    |
+| Binding      | 通过手动分配或者动态分配的方式，系统为一个 PVC 找到合适的实际 PV，则将两者双向绑定起来。                                                                                                                    |
 | Using        | 用户实际使用资源时的阶段。也就是在 Pod中像 volume一样使用pvc。                                                                                                                                             |
-| Protecting   | 1. 有活跃的 Pod 正在使用卷时，如果删除PVC会进入这个阶段，此时会延迟删除 PVC 直到没有使用了。2. 如果删除了有绑定 PVC 的 PV，也会进入该阶段，会等到 PV 和PVC 解开绑定后，才会删除PVC。                        |
+| Protecting   | 1. 有活跃的 Pod 正在使用卷时，如果删除PVC会进入这个阶段，此时会延迟删除 PVC 直到没有使用了。2. 如果删除了有绑定 PVC 的 PV，也会进入该阶段，会等到 PV 和PVC 解开绑定后，才会删除 PV。                        |
 | Reclaiming   | 当用户不再需要 PV 资源了，删除PVC后，卷会进入这个阶段，根据定义PV会有两种处理方式：保留，用来维持卷，提供时间给到手动清理上面的数据删除， PV会被直接删除，包括里面的数据回收，（回收模式已经不再推荐使用） |
 
 
@@ -259,24 +259,24 @@ spec:
 - **创建不及时**：集群管理员无法及时预知所有的存储需求，一旦 PVC 创建 Pod 部署后没有 PV 可用，会导致 Pod 运行出错。
 - **需求不匹配**：比如管理员预先创建了 5G 大小的 PV，但此时 Pod 的 PVC 只需要 3G，此时如果绑定会造成 2G 的空间浪费。
 
-与此同时，对于 PV 中数据的处理方式也不够灵活，除了保留、删除外其实还可以有更细化的处理，比如删除到回收站，保留一段时间后在删除，这些可能都需要管理员对 PV 的底层存储进行手动操作。
+与此同时，对于 PV 中数据的处理方式也不够灵活，除了保留、删除外其实还可以有更细化的处理，比如删除到回收站，保留一段时间后再删除，这些可能都需要管理员对 PV 的底层存储进行手动操作。
 
-因此为了及时、灵活的分配与管理存储资源，Kubernetes 引入了 Dynamic Provisioning 动态供应的方式，其提供了 StorageClass 资源对象，相当于 PV 的模板，该对象基于一个存储的提供者（Provisioner），比如 NFS，AWS S3 等，当用户需要存储资源时，只需要创建对应的 PVC 并指定 StorageClass，Pod 在创建完成需要使用存储资源时，StorageClass 就会根据需要自动的创建 PV 并绑定 PVC。与之相对的，预建 PV 的形式为成为 Static Provisioning。
+因此为了及时、灵活的分配与管理存储资源，Kubernetes 引入了 Dynamic Provisioning 动态供应的方式，其提供了 StorageClass 资源对象，相当于 PV 的模板，该对象基于一个存储的提供者（Provisioner），比如 NFS，AWS S3 等，当用户需要存储资源时，只需要创建对应的 PVC 并指定 StorageClass，Pod 在创建完成需要使用存储资源时，StorageClass 就会根据需要自动的创建 PV 并绑定 PVC。与之相对的，预建 PV 的形式称为 Static Provisioning。
 
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/764542d2109c7083a6860a4094885baa.png)
 
 图片来自《Kubernetes in Action》
 
-下面是一个使用 aws-ebs 作为 provisioner 的示例：
+下面是一个使用 AWS EBS 作为 provisioner 的示例，需要先在集群中安装对应的 [CSI 驱动](https://github.com/kubernetes-sigs/aws-ebs-csi-driver)：
 
 ```yaml
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: standard
-provisioner: kubernetes.io/aws-ebs
+provisioner: ebs.csi.aws.com
 parameters:
-  type: gp2
+  type: gp3
 reclaimPolicy: Retain
 allowVolumeExpansion: true
 mountOptions:
@@ -296,18 +296,18 @@ spec:
   accessModes:
     - ReadWriteOnce
   resources:
-    requests: 
-storage: 3Gi​
+    requests:
+      storage: 3Gi
 ```
 
-另外可以根据需要实现创建不同的 StorageClass，比如下面使用 gce-pd 的 provisioner  创建的两个 StorageClass：使用标准存储的 slow 和使用 SSD 存储的 fast。在创建 PVC 时就可以根据性能需要选择合适的 StorageClass。这样对存储资源的分配和使用就实现了按需灵活分配的目的，除此之外，还可以在 provisioner 里添加处理代码来管理数据的保存、删除，实现更加灵活的管理。Kubernetes官方已经明确建议废弃Recycle策略，如有这类需求，应由 Dynamic Provisioning 去实现。
+另外可以根据需要实现创建不同的 StorageClass，比如下面使用 GCE PD 的 provisioner 创建的两个 StorageClass：使用标准存储的 slow 和使用 SSD 存储的 fast。在创建 PVC 时就可以根据性能需要选择合适的 StorageClass。这样对存储资源的分配和使用就实现了按需灵活分配的目的，除此之外，还可以在 provisioner 里添加处理代码来管理数据的保存、删除，实现更加灵活的管理。Kubernetes官方已经明确建议废弃Recycle策略，如有这类需求，应由 Dynamic Provisioning 去实现。
 
 ```yaml
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: slow
-provisioner: kubernetes.io/gce-pd
+provisioner: pd.csi.storage.gke.io
 parameters:
   type: pd-standard
 ---
@@ -315,10 +315,10 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: fast
-provisioner: kubernetes.io/gce-pd
+provisioner: pd.csi.storage.gke.io
 parameters:
   type: pd-ssd
---
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -336,9 +336,9 @@ spec:
 
 PV 持久化存储大多数时都是依赖一个远程存储服务，比如 NFS、AWS S3 等远程存储。类比操作系统中的引入存储设备的流程，首先我们需要准备好存储设备，然后将其作为块设备附加到系统中，最后挂载到文件系统，就可以进行读写操作了。Kubernetes 中的操作也是类似的流程：
 
-- **准备操作（Provision）**：由各个存储插件准备好自己的存储空间，相当于给 Kuberetes 准备一块磁盘。
-- **附加操作（Attach）**: Pod 调度完成后，会执行 Reserve 操作，将相关资源预留准备好。对于存储会将远程存储添加到本地，相当于将磁盘添加到 Kubernetes。比如使用 GCE Disk 服务，此时需要 kubelet 调用 GCE Disk 的 API 将远程存储添加到宿主机。
-- **挂载操作（Mount）**：存储块添加完成后，Kuberetes 会格式化目录并将块设备挂载到宿主机的挂载点，这样在 Pod 中挂载卷时，写入到对应目录的数据就会写到远程存储中去。卷目录一般是 ​ `/var/lib/kubelet/pods/<Pod的ID>/volumes/kubernetes.io~<Volume类型>/<Volume名字>​`。
+- **准备操作（Provision）**：由各个存储插件准备好自己的存储空间，相当于给 Kubernetes 准备一块磁盘。
+- **附加操作（Attach）**: Pod 调度完成后，会执行 Reserve 操作，将相关资源预留准备好。对于存储会将远程存储添加到本地，相当于将磁盘添加到 Kubernetes。比如使用 GCE Disk 服务，此时需要调用 GCE Disk 的 API 将远程存储添加到宿主机。
+- **挂载操作（Mount）**：存储块添加完成后，Kubernetes 会格式化目录并将块设备挂载到宿主机的挂载点，这样在 Pod 中挂载卷时，写入到对应目录的数据就会写到远程存储中去。卷目录一般是  `/var/lib/kubelet/pods/<Pod的ID>/volumes/kubernetes.io~<Volume类型>/<Volume名字>`。
 
 比如使用 EaseMesh 时 Control Plane 的 Pod 有三个卷，其中一个为持久卷，则在 Pod 的宿主机上述目录下就能找到对应卷的目录和数据。
 
@@ -427,9 +427,9 @@ drwx------ 2 root root 4096 Dec  8 12:45 member
 
 - **PersistentVolume Controller**：执行控制循环，保证所有绑定的 PV 都是可用的以及所有的 PVC 都能与合适的 PV 绑定。在执行拟合的过程中，Controller 会根据需要调用存储驱动插件的 Provision/Delete 接口进行操作。
 - **AttachDetach Controller**：在 PV 与 PVC 绑定， Pod 被调度到某个节点后，执行 Attach 操作，将远程存储添加到宿主机 Attach 对应的节点。
-- **Volume Manager**: 这是一个单独的 gorouting，独立于 kubelet 的主循环，执行具体的 Mount 操作，格式化磁盘并将设备挂载到宿主机目录。
+- **Volume Manager**: 这是一个单独的 goroutine，独立于 kubelet 的主循环，执行具体的 Mount 操作，格式化磁盘并将设备挂载到宿主机目录。
 
-而上述操作完成后，在 Pod 部署创建容器时，Kubelet 就会在启动容器时将我们已挂载的宿主机目录在挂载进容器中去，相当于执行如下命令：
+而上述操作完成后，在 Pod 部署创建容器时，Kubelet 就会在启动容器时将我们已挂载的宿主机目录再挂载进容器中去，相当于执行如下命令：
 
 ```bash
 $ docker run -v /var/lib/kubelet/pods/<Pod的ID>/volumes/kubernetes.io~<Volume类型>/<Volume名字>:/<容器内的目标目录> ......
@@ -439,33 +439,33 @@ $ docker run -v /var/lib/kubelet/pods/<Pod的ID>/volumes/kubernetes.io~<Volume�
 
 ### 5. CSI 插件
 
-除了内置的插件，Kubernetes 还提供了扩展机制来实现自己的存储插件，早期的扩展方式是通过 FlexVolume 实现，在 1.23 版本已经被废弃，目前主要是通过 CSI（Container Storage Interface，容器存储接口）来实现，当前 Kubernetes 中内置的存储插件也在进行 CSI 改造，最终会将内置的插件从 Kubernetes 核心中移植出去。
+除了内置的插件，Kubernetes 还提供了扩展机制来实现自己的存储插件，早期的扩展方式是通过 FlexVolume 实现，在 1.23 版本已经被废弃，目前主要是通过 CSI（Container Storage Interface，容器存储接口）来实现，Kubernetes 中内置的云厂商存储插件也已经陆续迁移到 CSI，并从 Kubernetes 核心代码中移除，比如 AWS EBS 和 GCE PD 的内置插件分别在 1.27 和 1.28 版本移除。
 
 上面提到的 PV 挂载过程，在没有 CSI 之前其 Provision、Attach、Mount 等操作最终都是通过 Kubernetes 内置的 Volume 插件完成的。
 
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/073cd434ff0f06914247104cbeaa4e58.png)
 
 图片来自
-​https://medium.com/google-cloud/understanding-the-container-storage-interface-csi-ddbeb966a3b​
+https://medium.com/google-cloud/understanding-the-container-storage-interface-csi-ddbeb966a3b
 
 Kubernetes 早期内置了非常多的 Volume 插件，为其广泛推广发挥了重要的作用，但也随之引入了如下问题：
 
-- **更新不及时**：插件内置在 Kubernetes 中，导致第三方存储厂商的发布节奏必须和 Kubernetes 保持一致。。
+- **更新不及时**：插件内置在 Kubernetes 中，导致第三方存储厂商的发布节奏必须和 Kubernetes 保持一致。
 - **代码不可控**：很多插件都是由第三方存储厂商提供的可执行命令，将其和 Kubernetes 核心代码放一起会引发可靠性和安全性问题。
 
-因此 Kubernetes 从 1.14 版本开始了内置插件的外迁工作。和之前看到 CNI 网络接口旨在提供移一致的容器网络操作一样，CSI 则是对所有的容器编排系统，比如 Kubernetes、Docker swarm 提供一致的存储访问接口，第三方存储插件只需要按照 CSI 实现对应的接口实现就可以满足所有系统的需要。
+因此 Kubernetes 从 1.14 版本开始了内置插件的外迁工作。和之前看到 CNI 网络接口旨在提供一致的容器网络操作一样，CSI 则是对所有的容器编排系统，比如 Kubernetes、Docker swarm 提供一致的存储访问接口，第三方存储插件只需要按照 CSI 实现对应的接口实现就可以满足所有系统的需要。
 
 
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/1a05996fe55ae9ad0e8cce7583202624.png)
 
-​​图片来自
-​https://medium.com/google-cloud/understanding-the-container-storage-interface-csi-ddbeb966a3b​
+图片来自
+https://medium.com/google-cloud/understanding-the-container-storage-interface-csi-ddbeb966a3b
 
-使用了 CSI 插件后 Kuberetes 存储架构如下：
+使用了 CSI 插件后 Kubernetes 存储架构如下：
 
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/150953587d80edea73584bdde719bfcf.png)
  
-图片来自​https://medium.com/google-cloud/understanding-the-container-storage-interface-csi-ddbeb966a3b​
+图片来自https://medium.com/google-cloud/understanding-the-container-storage-interface-csi-ddbeb966a3b
 
 CSI 的内容主要包括两部分：
 
@@ -569,7 +569,7 @@ csi-s3
 -  **identityserver.go** 代表 CSI Identity 服务，提供了 CSI 插件的基本信息，Probe 探针接口等。
 - **controllerserver.go** 代表 CSI Controller 服务，定义了操作 Volume 的相关操作。
 
-下面是 CSI  中完整的接口列表，cis-s3  只实现了其中一部分：
+下面是 CSI  中完整的接口列表，csi-s3  只实现了其中一部分：
 
 ```go
 // s3 插件的 controller 实现
@@ -608,7 +608,7 @@ func (cs *controllerServer) DeleteVolume(ctx context.Context, req *csi.DeleteVol
 ...
 ```
 
-- **nodeserver.go**  代表CSI Node 服务，定义了在宿主机挂载 Volume 的操作，其实现了 CSI 中 NodeServer 的接口。下面是接口列表，我们提到在 Mount 阶段需要将远程存储作为块设备添加都节点并挂载到对应目录，这两步就是通过 NodeStageVolume 和 NodePublishVolume 实现的。
+- **nodeserver.go**  代表CSI Node 服务，定义了在宿主机挂载 Volume 的操作，其实现了 CSI 中 NodeServer 的接口。下面是接口列表，我们提到在 Mount 阶段需要将远程存储作为块设备添加到节点并挂载到对应目录，这两步就是通过 NodeStageVolume 和 NodePublishVolume 实现的。
 
 ```go
 type nodeServer struct {
@@ -700,10 +700,10 @@ func (s3 *driver) Run() {
   s.Wait()
 }
 ```
-以上是 csi-c3 的简单示例，在将该插件部署到我们的 Kuberetes 后就可以用该插件作为提供商来动态创建 PV 了。对于 CSI 的部署有一些部署原则：
+以上是 csi-s3 的简单示例，在将该插件部署到我们的 Kubernetes 后就可以用该插件作为提供商来动态创建 PV 了。对于 CSI 的部署有一些部署原则：
 
 - CSI Node 服务需要与宿主机节点进行交互，因此需要通过 DaemonSet 在每个节点都启动插件来与 Kubelet 通信。
-- 通过 StatefulSet 在任意节点启动一个 CSI 插件已提供 CSI Controller 服务。这样可以保证 CSI 服务的稳定性和正确性。
+- 通过 StatefulSet 或者 Deployment 在任意节点启动 CSI 插件以提供 CSI Controller 服务，使用 Deployment 部署多个副本时，需要通过选主保证同一时间只有一个副本在工作。这样可以保证 CSI 服务的稳定性和正确性。
 
 将 CSI 插件部署后就可以使用 StorageClass 和 PVC 了，示例如下：
 
@@ -751,7 +751,7 @@ parameters:
   csi.storage.k8s.io/node-stage-secret-namespace: kube-system
   csi.storage.k8s.io/node-publish-secret-name: csi-s3-secret
   csi.storage.k8s.io/node-publish-secret-namespace: kube-system
---
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -764,7 +764,7 @@ spec:
    requests:
      storage: 5Gi
  storageClassName: csi-s3
---
+---
 
 apiVersion: v1
 kind: Pod
@@ -788,6 +788,6 @@ spec:
 这样我们的 Pod 在创建时就会由 S3 提供存储空间，我们对数据的写入最终写入到 S3 中。
 
 
-CSI 已经演进为了 Kubernetes 存储操作的标准接口，无论是各个云平台自家的各类存储，还是像 Ceph 等分布式存储提供的实现，都极大的拓宽了我们的选择，CIS 本身也还在不断演进中，未来会有更多的新特性值得我们去学习和探索。
+CSI 已经演进为了 Kubernetes 存储操作的标准接口，无论是各个云平台自家的各类存储，还是像 Ceph 等分布式存储提供的实现，都极大的拓宽了我们的选择，CSI 本身也还在不断演进中，未来会有更多的新特性值得我们去学习和探索。
 
 

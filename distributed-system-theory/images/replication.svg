@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" width="1000" height="740" role="img" aria-labelledby="title desc">
+  <title id="title">异步复制时的读写过程</title>
+  <desc id="desc">客户端将 x 从 1 修改为 2，主节点确认写入成功。客户端第一次查询从节点时仍然读到 1。从节点应用日志后，客户端再次查询，读到 2。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:24px Menlo,Consolas,monospace }
+      .lane { stroke:#687787; stroke-width:2; stroke-dasharray:5 7; fill:none }
+    </style>
+    <g id="server" fill="none" stroke="#e6edf6" stroke-width="3">
+      <rect x="-33" y="-28" width="66" height="24" rx="4"/>
+      <rect x="-33" y="4" width="66" height="24" rx="4"/>
+      <path d="M-23 -16h8m-8 32h8" stroke="currentColor" stroke-width="5"/>
+    </g>
+    <g id="half" fill="currentColor">
+      <circle r="5.5"/>
+      <path d="M0 0H321" stroke="currentColor" stroke-width="3"/>
+      <path d="M340 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <g id="full" fill="currentColor">
+      <circle r="5.5"/>
+      <path d="M0 0H661" stroke="currentColor" stroke-width="3"/>
+      <path d="M680 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+  </defs>
+  <rect width="1000" height="740" rx="16" fill="#070b11"/>
+  <rect width="1000" height="740" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g transform="translate(133 52)" fill="none" stroke="#e6edf6" stroke-width="3" stroke-linejoin="round">
+      <rect x="-37" y="-27" width="74" height="46" rx="4"/>
+      <path d="M-37 -14H37M-11 29H11M0 19V29"/>
+      <path d="M-29 -20h4m5 0h4" stroke="#ffff74"/>
+    </g>
+    <use href="#server" x="473" y="52" color="#58c4dd"/>
+    <use href="#server" x="813" y="52" color="#cba6f7"/>
+    <text x="133" y="119" class="major">客户端</text>
+    <text x="473" y="119" class="major">主节点</text>
+    <text x="813" y="119" class="major">从节点</text>
+    <text x="473" y="159" class="code" fill="#aebdcc">x = 1</text>
+    <text x="813" y="159" class="code" fill="#aebdcc">x = 1</text>
+    <path class="lane" d="M133 137V702M473 175V217M473 273V702M813 175V507M813 570V702"/>
+
+    <text x="303" y="192" fill="#ffff74">写入 <tspan class="code">x = 2</tspan></text>
+    <use href="#half" transform="translate(133 211)" color="#ffff74"/>
+    <text x="473" y="251" class="code" fill="#83c167">x = 2</text>
+    <text x="303" y="278" fill="#58c4dd">写入成功</text>
+    <use href="#half" transform="translate(473 297) scale(-1 1)" color="#58c4dd"/>
+
+    <path d="M895 297h17V546h-17" stroke="#ff9966" stroke-width="2.5" fill="none"/>
+    <text fill="#ff9966"><tspan x="950" y="378">复</tspan><tspan x="950" dy="35">制</tspan><tspan x="950" dy="35">延</tspan><tspan x="950" dy="35">迟</tspan></text>
+    <text x="303" y="348" fill="#ffff74">读取 x</text>
+    <use href="#full" transform="translate(133 367)" color="#ffff74"/>
+    <text x="303" y="411" fill="#ff9966">返回旧值 <tspan class="code">x = 1</tspan></text>
+    <use href="#full" transform="translate(813 430) scale(-1 1)" color="#ff9966"/>
+
+    <text x="643" y="483" fill="#cba6f7">复制日志</text>
+    <use href="#half" transform="translate(473 502)" color="#cba6f7"/>
+    <text x="770" y="551" fill="#83c167">应用日志，<tspan class="code">x = 2</tspan></text>
+    <text x="303" y="601" fill="#ffff74">再次读取 x</text>
+    <use href="#full" transform="translate(133 620)" color="#ffff74"/>
+    <text x="303" y="666" fill="#83c167">返回新值 <tspan class="code">x = 2</tspan></text>
+    <use href="#full" transform="translate(813 685) scale(-1 1)" color="#83c167"/>
+  </g>
+</svg>

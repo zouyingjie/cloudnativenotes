@@ -6,9 +6,9 @@
 Metrics Server 是 Kubernetes 提供的监控工具，主要用来收集 Node 和 Pod 的 CPU、内存使用情况。其本质就是通过 kube-aggregator 实现的一个 server。
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/38042b5be26b6c040191595fb15f1b3e.png)
 
-图片来自 https://www.jetstack.io/blog/resource-and-custom-metrics-hpa-v2/
+图片来自 Jetstack 博客 Resource and Custom Metrics HPA v2
 
-Kubelet 内置了 cAdvisor 服务运行在每个节点上收集容器的各种资源信息，并对外提供了 API 来查询这些信息。Metric Server 正是访问 Kubelet 提供的 `/stats/summary` API 来获取监控数据，只要有这个 API 其实我们完全可以自行实现一个 Kubernetes 指标收集工具。
+Kubelet 内置了 cAdvisor 服务运行在每个节点上收集容器的各种资源信息，并对外提供了 API 来查询这些信息。Metrics Server 正是访问 Kubelet 提供的 `/metrics/resource` API（早期版本使用的是 `/stats/summary`） 来获取监控数据，只要有这个 API 其实我们完全可以自行实现一个 Kubernetes 指标收集工具。
 
 可以通过下面命令安装 MetricServer
 
@@ -40,7 +40,7 @@ Prometheus 是 CNCF 的第二个毕业项目，目前已经是 Kubernetes 监控
 
 Prometheus 提供了若干组件来完成数据的收集、存储、展示与告警等：
 
-- **数据收集组件**：Prometheus 采用 pull 的模式定期从各个目标收集数据。对于应用指标收集，应用只需要提供一个类似 `/metrics`  接口供 Prometheus 访问即可，对于中间件、系统的监控，由官方和社区维护了一系列的 Exporter 来实现数据的收集。对于某些短时任务可以通过 pushGateway 来实现，先将任务的指标收集到 gateway，在被 pull 到 Prometheus 。
+- **数据收集组件**：Prometheus 采用 pull 的模式定期从各个目标收集数据。对于应用指标收集，应用只需要提供一个类似 `/metrics`  接口供 Prometheus 访问即可，对于中间件、系统的监控，由官方和社区维护了一系列的 Exporter 来实现数据的收集。对于某些短时任务可以通过 pushGateway 来实现，先将任务的指标收集到 gateway，再被 pull 到 Prometheus 。
 
 - **Prometheus Server**: 存储数据，Prometheus 内置的时序数据库，也可以使用外部的 InfluxDB 等其他存储。
   
@@ -48,15 +48,15 @@ Prometheus 提供了若干组件来完成数据的收集、存储、展示与告
 
 - **数据展示组件**：Prometheus 本身提供了 API 供外部查询各种指标，同时也内置了 UI 界面实现可视化查询与展示，另外比较常用的是结合 Grafana 实现数据的可视化。
 
-就 Kuberetes 而言，需要监控数据大致分为三种:
+就 Kubernetes 而言，需要监控数据大致分为三种:
 
 - **主机指标**：Kubernetes 各个宿主机节点的指标，由 Node Exporter 提供。
   
-- **组件指标**：Kuberetes 各个组件的指标，比如 api-server、kubelet 等组件的指标，这个由各个组件的 `/metrics` API 提供。
+- **组件指标**：Kubernetes 各个组件的指标，比如 api-server、kubelet 等组件的指标，这个由各个组件的 `/metrics` API 提供。
   
 - **核心指标**： Kubernetes 中各种资源对象的数据，比如 Pod 、Node、容器的各种指标，NameSpace、Deployment 、Service 等各种资源的信息。
 
-下面是部署 Prometheus 并查看监控的一个示例，目前在 Kuberetes 中有三种方式安装 Prometheus:
+下面是部署 Prometheus 并查看监控的一个示例，目前在 Kubernetes 中有三种方式安装 Prometheus:
 
 - [Prometheus-operator](https://prometheus-operator.dev/)
 - 社区提供的 [Helm Chart](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack)
@@ -266,7 +266,7 @@ prometheus-operator     ClusterIP   None            <none>        8443/TCP      
 
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/prometheus-kubelet-start-pod.png)
 
-除了 Prometheus 本身的 UI，Operator 还部署了 Grafana 并自动创建了众多 Dashboard，默认用户名密码是 admin:admin，登陆进后就可以查看相关的监控指标了，下面是几个示例：
+除了 Prometheus 本身的 UI，Operator 还部署了 Grafana 并自动创建了众多 Dashboard，默认用户名密码是 admin:admin，登录后就可以查看相关的监控指标了，下面是几个示例：
 
 
 - **Dashboard 列表**
@@ -321,14 +321,14 @@ Events:
 这样通过查看 Pod 的状态、Event信息可以初步了解 Pod 启动失败的原因。比如
 
 - 如果Pod一直处于 Pending的状态，那说明Kubernetes 无法将其分配到一个节点上。一般会有以下几种情况：
-	- CPU/Memory 资源不足，首先确认除了master 节点外的机器资源，可以通过命令kubectl get nodes -o yaml | egrep '\sname:|cpu:|memory:'， Pod 的资源申请不能大于节点容量。或者添加一个Node，或者删除一些再需要的Pod 来释放一些资源
-如果Pod 有使用 hostPort资源（即Node上实际的端口资源），这样会限制Pod能被调度到的Node节点，除非必要，请用service资源替代。
-	- 如果Pod一直处于waiting 的状态，那说明Pod已经被调度都某一个节点，但是无法执行成功，一般比较大的概率是镜像问题，可以检查：
-		- 镜像名称是否有误？版本号码是否正确
-		- 是否已经push到镜像仓库，可以使用 ``docker pull <image>``来进行验证
+	- CPU/Memory 资源不足，首先确认除了master 节点外的机器资源，可以通过命令kubectl get nodes -o yaml | egrep '\sname:|cpu:|memory:'， Pod 的资源申请不能大于节点容量。或者添加一个Node，或者删除一些不再需要的Pod 来释放一些资源
+	- 如果Pod 有使用 hostPort资源（即Node上实际的端口资源），这样会限制Pod能被调度到的Node节点，除非必要，请用service资源替代。
+- 如果Pod一直处于waiting 的状态，那说明Pod已经被调度到某一个节点，但是无法执行成功，一般比较大的概率是镜像问题，可以检查：
+	- 镜像名称是否有误？版本号码是否正确
+	- 是否已经push到镜像仓库，可以使用 ``docker pull <image>``来进行验证
 - 如果Pod已经执行起来，但是一直crashing 或者处于不健康状态，此时可能需要通过日志或者 debug 命令来检查 Pod 中容器的运行情况。
 
-首先可以通过 kubectl log 命令查看 Pod 某个容器的 log 
+首先可以通过 kubectl logs 命令查看 Pod 某个容器的 log 
 
 ```bash
 kubectl logs ${POD_NAME} ${CONTAINER_NAME}
@@ -341,18 +341,19 @@ kubectl logs --previous ${POD_NAME} ${CONTAINER_NAME}
 ```
 
 
-如果容器镜像已经包含 debug 功能的命令，可以使用 kube exec 命令来执行：
+如果容器镜像已经包含 debug 功能的命令，可以使用 kubectl exec 命令来执行：
 
 ```bash
-kubectl exec ${POD_NAME} -c ${CONTAINER_NAME} -- ${CMD} ${ARG1} ${ARG2} ... ${ARGN}，例如：
+kubectl exec ${POD_NAME} -c ${CONTAINER_NAME} -- ${CMD} ${ARG1} ${ARG2} ... ${ARGN}
 
+# 例如
 kubectl exec -it cassandra -- sh
 ```
 
 如果容器本身没有开启 debug ，可以使用SideCar 容器或者 Ephemeral 容器来定位那些运行没有包含debugging功能镜像的容器。
 
 ```bash
-$ kubectl run ephemeral-demo --image=k8s.gcr.io/pause:3.1 --restart=Never
+$ kubectl run ephemeral-demo --image=registry.k8s.io/pause:3.1 --restart=Never
 pod/ephemeral-demo created
 
 $ kubectl exec -it ephemeral-demo -- sh
@@ -371,10 +372,10 @@ If you don't see a command prompt, try pressing enter.
 / #
 ```
 
-除了 Pod 一般还会有 Service 的调试以保证 Pod 会被访问到，对于 Service 主要就是查看 Service 资源创建成功以及 Endpoints 是否是对应的 Pod。其次可以通过 `<service-name>.<namesapce-name>` 来检查 Service  的 DNS 是否正确。
+除了 Pod 一般还会有 Service 的调试以保证 Pod 会被访问到，对于 Service 主要就是查看 Service 资源创建成功以及 Endpoints 是否是对应的 Pod。其次可以通过 `<service-name>.<namespace-name>` 来检查 Service  的 DNS 是否正确。
 
 #### 2.2 网络调试
-除了应用本身的问题 ，Kuberetes 中网络问题算是占比较大的问题类型，但 Pod 中的容器往往都只安装了应用所需的依赖和命令，操作系统中的很多程序和命令都是没有的，比如 tcdump 、ifconfig、vim 等程序。为了方便调试网络问题社区提供了 nicolaka/netshoot 工具，其包含众多常用的网络以及相关调试命令。
+除了应用本身的问题 ，Kubernetes 中网络问题算是占比较大的问题类型，但 Pod 中的容器往往都只安装了应用所需的依赖和命令，操作系统中的很多程序和命令都是没有的，比如 tcpdump 、ifconfig、vim 等程序。为了方便调试网络问题社区提供了 nicolaka/netshoot 工具，其包含众多常用的网络以及相关调试命令。
 
 ![在这里插入图片描述](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/eab389f38c2210a88300d54a38c376dd.png)
 
@@ -395,7 +396,7 @@ k8s_my-pod_mesh-service_1f563154-8a25-431e-8d44-3b1e2b0aab02_0
 a2ba0b7db5a5        k8s.gcr.io/pause:3.3                                   "/pause"                 14 hours ago        Up 14 hours                             
 ```
 
-在对应的节点上找到已经创建的容器，因为 Kubernetes 是通过 pause 容器来创建的网络 namespaace，因此我们在 pause 容器中进行抓包操作，netshoot 提供了命令 `docker run -it --net container:<container_name> nicolaka/netshoot` 使我们进入目标容器内部，进入容器后就可以使用相关的命令了。下面我们通过 ifconfig 查看容器内网络设备以及通过 tcpdump 命令一抓包查看是否有请求进入容器的操作示例：
+在对应的节点上找到已经创建的容器，因为 Kubernetes 是通过 pause 容器来创建的网络 namespace，因此我们在 pause 容器中进行抓包操作，netshoot 提供了命令 `docker run -it --net container:<container_name> nicolaka/netshoot` 使我们进入目标容器内部，进入容器后就可以使用相关的命令了。下面我们通过 ifconfig 查看容器内网络设备以及通过 tcpdump 命令抓包查看是否有请求进入容器的操作示例：
 
 ```
 node4:➜  ~  |>docker run -it --net container:a2ba0b7db5a5  nicolaka/netshoot                                                            [~]
@@ -446,6 +447,8 @@ tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 
     10.233.65.136.56160 > 10.233.67.129.13001: Flags [.], cksum 0x88c7 (correct), ack 1, win 488, options [nop,nop,TS val 4022397520 ecr 3323601777], length 0
 ```
 
+上面的示例使用的是 Docker 运行时，如果节点使用的是 containerd，可以通过 `kubectl debug -it <pod-name> --image=nicolaka/netshoot` 添加临时容器，它和 Pod 中的容器共享网络，同样可以执行抓包操作。
+
 #### 2.3 集群组件排错
 
 如果是集群出错，我们需要查看控制节点和 worker 节点的各个组件是否正确。下面是一些基本的步骤供参考：
@@ -454,9 +457,9 @@ tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 
 - 检查网络插件是否安装正确以及确保网络插件支持所需的特性。
 - 检查 kube-proxy 是否部署配置正确。
 - 检查 DNS 是否配置正确。
-- 检查 kubelet 是否正常启动，可以通过 systemd status kubelet 命令查看 kubelet 的状态以及  journalctl -u  kubelet | tail 命令查看 kubelet 的日志。
+- 检查 kubelet 是否正常启动，可以通过 systemctl status kubelet 命令查看 kubelet 的状态以及  journalctl -u  kubelet | tail 命令查看 kubelet 的日志。
 
-另外关于集群的基本信息，在 kube-public 命名空间下有 ConfigMap 记录，这里记录了基本的 Kubernetes server 信息，如果在节点变化时 server 信息没有及时同步，可以手动该这里的配置进行排错。
+另外关于集群的基本信息，在 kube-public 命名空间下有 ConfigMap 记录，这里记录了基本的 Kubernetes server 信息，如果在节点变化时 server 信息没有及时同步，可以手动改这里的配置进行排错。
 
 ```bash
 $ kubectl get cm -n kube-public

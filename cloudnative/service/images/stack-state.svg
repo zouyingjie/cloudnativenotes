@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 600" width="1000" height="600">
+  <title id="title">服务栈状态的流转</title>
+  <desc id="desc">部署服务栈后进入 Reconciling，与定义一致后变为 Ready，更新定义或组件变化时回到 Reconciling。组件异常时进入 Retrying，重试时回到 Reconciling，超过最大重试次数进入 Failed。发生不可恢复的错误时直接进入 Failed，更新定义后回到 Reconciling。销毁时进入 Destroy。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:28px; font-weight:600 }
+      .state { font:600 26px Menlo,Consolas,monospace }
+      .code { font:21px Menlo,Consolas,monospace }
+      .line { stroke-width:3; fill:none; stroke-linejoin:round }
+      .dash { stroke-dasharray:8 7 }
+    </style>
+  </defs>
+  <rect width="1000" height="600" rx="16" fill="#070b11"/>
+  <rect width="1000" height="600" rx="16" fill="url(#grid)"/>
+  <rect x="400" y="240" width="220" height="96" rx="10" fill="#0d1520" stroke="#ffff74" stroke-width="3"/>
+  <text x="510.0" y="282.0" fill="#ffff74" class="state">Reconciling</text>
+  <text x="510.0" y="317.0" fill="#aebdcc">拟合中</text>
+  <rect x="800" y="240" width="160" height="96" rx="10" fill="#0d1520" stroke="#83c167" stroke-width="3"/>
+  <text x="880.0" y="282.0" fill="#83c167" class="state">Ready</text>
+  <text x="880.0" y="317.0" fill="#aebdcc">就绪</text>
+  <rect x="60" y="100" width="190" height="96" rx="10" fill="#0d1520" stroke="#cba6f7" stroke-width="3"/>
+  <text x="155.0" y="142.0" fill="#cba6f7" class="state">Retrying</text>
+  <text x="155.0" y="177.0" fill="#aebdcc">退避重试</text>
+  <rect x="60" y="390" width="190" height="96" rx="10" fill="#0d1520" stroke="#ff9966" stroke-width="3"/>
+  <text x="155.0" y="432.0" fill="#ff9966" class="state">Failed</text>
+  <text x="155.0" y="467.0" fill="#aebdcc">失败</text>
+  <rect x="415" y="480" width="190" height="90" rx="10" fill="#0d1520" stroke="#e6edf6" stroke-width="3"/>
+  <text x="510.0" y="519.0" fill="#e6edf6" class="state">Destroy</text>
+  <text x="510.0" y="554.0" fill="#aebdcc">销毁</text>
+  <text x="510" y="60" fill="#f5f6f9">部署服务栈</text>
+  <path class="line" d="M510 78L510.0 222.0" stroke="#e6edf6"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(510 238) rotate(90.0)" fill="#e6edf6"/>
+  <path class="line" d="M622 268L782.0 268.0" stroke="#83c167"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(798 268) rotate(0.0)" fill="#83c167"/>
+  <text x="710" y="252" fill="#83c167">与定义一致</text>
+  <path class="line" d="M798 308L638.0 308.0" stroke="#ffff74"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(622 308) rotate(180.0)" fill="#ffff74"/>
+  <text x="710" y="342" fill="#ffff74">更新定义</text>
+  <text x="710" y="374" fill="#ffff74">或组件变化</text>
+  <path class="line" d="M440 238L440 125L268.0 125.0" stroke="#cba6f7"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(252 125) rotate(180.0)" fill="#cba6f7"/>
+  <text x="345" y="110" fill="#cba6f7">组件异常</text>
+  <path class="line" d="M252 170L325 170L325 268L382.0 268.0" stroke="#ffff74"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(398 268) rotate(0.0)" fill="#ffff74"/>
+  <text x="311" y="226" fill="#ffff74" style="text-anchor:end">重试</text>
+  <path class="line" d="M110 198L110.0 372.0" stroke="#ff9966"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(110 388) rotate(90.0)" fill="#ff9966"/>
+  <text x="124" y="290" fill="#ff9966" style="text-anchor:start">超过最大</text>
+  <text x="124" y="322" fill="#ff9966" style="text-anchor:start">重试次数</text>
+  <path class="line" d="M398 308L325 308L325 415L268.0 415.0" stroke="#ff9966"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(252 415) rotate(180.0)" fill="#ff9966"/>
+  <text x="311" y="372" fill="#ff9966" style="text-anchor:end">不可恢复</text>
+  <path class="line" d="M252 460L450 460L450.0 354.0" stroke="#ffff74"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(450 338) rotate(-90.0)" fill="#ffff74"/>
+  <text x="350" y="446" fill="#ffff74">更新定义</text>
+  <path class="line" d="M550 338L550.0 462.0" stroke="#e6edf6"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(550 478) rotate(90.0)" fill="#e6edf6"/>
+  <text x="564" y="428" fill="#e6edf6" style="text-anchor:start">销毁</text>
+</svg>

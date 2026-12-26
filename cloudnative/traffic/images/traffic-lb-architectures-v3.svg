@@ -1,0 +1,73 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1220" viewBox="0 0 1600 1220" role="img" aria-labelledby="title description">
+  <title id="title">均衡架构</title>
+  <desc id="description">区别在于谁维护端点并选择实例；集中式描述职责，不代表单机部署。</desc>
+  <rect x="0" y="0" width="1600" height="1220" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">均衡架构</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">区别在于谁维护端点并选择实例；集中式描述职责，不代表单机部署。</text>
+  <polyline points="60,200 130,200" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="130.00,200.00 116.00,194.00 116.00,206.00" fill="#2264AD" />
+  <text x="148" y="209" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">业务请求</text>
+  <polyline points="400,200 470,200" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="470.00,200.00 456.00,194.00 456.00,206.00" fill="#766294" />
+  <text x="488" y="209" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">规则或端点信息</text>
+  <rect x="60" y="250" width="1480" height="255" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <rect x="60" y="535" width="1480" height="255" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <rect x="60" y="820" width="1480" height="255" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="311" fill="#172B45" font-size="34" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">集中代理</text>
+  <text x="84" y="358" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">统一入口与治理</text>
+  <text x="84" y="402" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">代理需要高可用</text>
+  <rect x="380" y="330" width="325" height="140" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="404" y="376" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">调用方</text>
+  <text x="404" y="418" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">只需访问统一入口</text>
+  <rect x="820" y="330" width="270" height="140" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="844" y="376" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">代理集群</text>
+  <text x="844" y="418" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">选择后端实例</text>
+  <rect x="1235" y="330" width="280" height="140" rx="14" fill="#F5F8FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1259" y="376" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务实例</text>
+  <text x="1259" y="418" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">处理业务</text>
+  <polyline points="705,400 820,400" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="820.00,400.00 806.00,394.00 806.00,406.00" fill="#2264AD" />
+  <polyline points="1090,400 1235,400" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1235.00,400.00 1221.00,394.00 1221.00,406.00" fill="#2264AD" />
+  <text x="820" y="292" fill="#766294" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">控制面 / 服务发现</text>
+  <polyline points="955,301 955,330" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="955.00,330.00 961.00,316.00 949.00,316.00" fill="#766294" />
+  <text x="84" y="596" fill="#172B45" font-size="34" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">客户端均衡</text>
+  <text x="84" y="643" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">SDK 直接选择端点</text>
+  <text x="84" y="687" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">需管理客户端差异</text>
+  <rect x="380" y="615" width="420" height="140" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="404" y="661" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">调用方 + SDK</text>
+  <text x="404" y="703" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">维护连接并选择实例</text>
+  <rect x="1235" y="615" width="280" height="140" rx="14" fill="#F5F8FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1259" y="661" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务实例</text>
+  <text x="1259" y="703" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">接收直接调用</text>
+  <polyline points="800,685 1235,685" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1235.00,685.00 1221.00,679.00 1221.00,691.00" fill="#2264AD" />
+  <text x="1017" y="664" fill="#2264AD" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">直连端点</text>
+  <text x="820" y="577" fill="#766294" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">控制面 / 服务发现</text>
+  <polyline points="820,586 650,586 650,615" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="650.00,615.00 656.00,601.00 644.00,601.00" fill="#766294" />
+  <text x="84" y="881" fill="#172B45" font-size="34" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">本地代理</text>
+  <text x="84" y="928" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">示例：Sidecar 模式</text>
+  <text x="84" y="972" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">公共能力移出 SDK</text>
+  <rect x="380" y="900" width="325" height="140" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="404" y="946" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">调用方</text>
+  <text x="404" y="988" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">交给本地代理</text>
+  <rect x="820" y="900" width="270" height="140" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="844" y="946" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">本地代理</text>
+  <text x="844" y="988" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">选择后端实例</text>
+  <rect x="1235" y="900" width="280" height="140" rx="14" fill="#F5F8FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1259" y="946" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务实例</text>
+  <text x="1259" y="988" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">处理业务</text>
+  <polyline points="705,970 820,970" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="820.00,970.00 806.00,964.00 806.00,976.00" fill="#2264AD" />
+  <polyline points="1090,970 1235,970" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1235.00,970.00 1221.00,964.00 1221.00,976.00" fill="#2264AD" />
+  <text x="820" y="862" fill="#766294" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">控制面下发规则与端点</text>
+  <polyline points="955,871 955,900" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="955.00,900.00 961.00,886.00 949.00,886.00" fill="#766294" />
+  <text x="60" y="1130" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">同一系统可以在公网入口使用集中代理，在服务内部使用 SDK 或网格；不必强行统一为一种方式。</text>
+  <text x="60" y="1174" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">图中省略接收侧代理等细节。控制面提供配置，不是每次业务请求都要经过的转发节点。</text>
+</svg>

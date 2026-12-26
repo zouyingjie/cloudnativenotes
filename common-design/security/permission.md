@@ -1,172 +1,232 @@
 # 授权管理
 
+通过[身份认证](./auth.md)确认了用户的身份后，接下来就需要确定**用户可以对哪些资源执行哪些操作**。本篇我们介绍几种常用的访问控制方式，以及如何授权第三方应用访问我们的资源。
+
 ## ACL
+
+ACL（Access Control List，访问控制列表）将权限记录在资源上。以 Linux 文件系统为例，我们可以通过 `chmod` 分别设置文件所有者、所属组和其他用户的读、写、执行权限。有时候我们只想把一个文件共享给某个用户，又不希望修改文件的所属组，这时就可以使用 [ACL](https://man7.org/linux/man-pages/man5/acl.5.html)。
+
+假设我们生成了一份报表 `report.csv`，只有自己可以读写。现在需要让同事 `alice` 帮忙核对和修改报表，可以使用 [setfacl](https://man7.org/linux/man-pages/man1/setfacl.1.html) 单独给她增加读写权限。
+
+下面我们在支持 ACL 并安装了 `acl` 工具包的 Linux 环境中做个实验。准备一个没有设置默认 ACL 的空目录，确保已有用户 `alice` 能够进入这个目录。我们使用另一个账号创建文件并设置权限。
+
+```bash
+touch report.csv
+chmod 600 report.csv
+setfacl -m u:alice:rw- report.csv
+getfacl -c report.csv
+```
+
+[getfacl](https://man7.org/linux/man-pages/man1/getfacl.1.html) 输出的访问控制列表如下：
+
+```text
+user::rw-
+user:alice:rw-
+group::---
+mask::rw-
+other::---
+```
+
+其中 `user::rw-` 表示文件所有者有读写权限，`user:alice:rw-` 是我们刚刚增加的条目。可以看到，文件所属组和其他用户的权限都没有变化。
+
+这里多了一个权限掩码（`mask`），它限定了指定用户、文件所属组和指定组所能获得的最大权限。我们把它改成只读，再看下输出：
+
+```bash
+setfacl -m m::r-- report.csv
+getfacl -c report.csv
+```
+
+```text
+user::rw-
+user:alice:rw-             #effective:r--
+group::---
+mask::r--
+other::---
+```
+
+虽然 `alice` 对应的条目仍然是 `rw-`，但和 `mask` 取交集之后，实际生效的权限（`effective`）就只剩下读了。文件所有者和 `other` 不受 `mask` 限制。
+
+![Linux 文件 ACL 中 alice 的读写权限与 mask 取交集后变为只读](./images/acl-mask.svg)
+
+这时如果使用 `ls -l report.csv` 查看文件权限，会看到 `-rw-r-----+`。其中表示组权限的三位显示的是 `mask`，文件所属组的权限仍然是 `group::---`。
+
+由于修改 `mask` 还可能影响其他用户和组，如果只想把 `alice` 的权限改成只读，可以直接修改她的条目。报表核对完成后，再删除这个条目。
+
+```bash
+setfacl -n -m u:alice:r-- report.csv
+setfacl -n -x u:alice report.csv
+```
+
+这里的 `-n` 表示保留原来的 `mask`。默认情况下，如果没有显式指定 `mask`，`setfacl` 会根据相关用户和组的权限重新计算它。
 
 ## RBAC
 
+上面的例子中，我们把 `alice` 的权限记录在文件的 ACL 中。如果要给一个开发团队的所有成员分配一组相同的权限，比如查看 Pod、查看部署状态等，可以先把这些权限定义成一个角色，再把角色分配给相应的用户或用户组。这种方式称为 RBAC（Role-Based Access Control，基于角色的访问控制）。
+
+以 [Kubernetes 的 RBAC](https://kubernetes.io/zh-cn/docs/reference/access-authn-authz/rbac/) 为例，假设我们允许开发人员 `alice` 查看 `demo` 命名空间下的 Pod，但不允许她删除 Pod。这里涉及两个对象：
+
+- **Role** 定义可以对哪些资源执行哪些操作。
+- **RoleBinding** 将角色绑定到用户、用户组或者 ServiceAccount。
+
+![在 demo 命名空间中通过 RoleBinding 将 pod-reader 角色绑定给 alice](./images/kubernetes-rbac.svg)
+
+我们将下面的配置保存为 `pod-reader.yaml`。
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: demo
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: alice-read-pods
+  namespace: demo
+subjects:
+  - kind: User
+    name: alice
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io
+```
+
+这里的 `apiGroups: [""]` 表示核心 API 组。我们使用 `kubectl get pods` 查看 Pod 列表时，对应的操作是 `list`，指定一个 Pod 名称查看详情时，对应的操作才是 `get`。
+
+在启用了 RBAC 并且已经创建了 `demo` 命名空间的测试集群中，应用上述配置后，可以通过 [kubectl auth can-i](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/) 检查权限。`--as=alice` 表示以 `alice` 的身份进行检查，执行命令的账号需要有相应的模拟用户权限。
+
+```bash
+kubectl apply -f pod-reader.yaml
+
+kubectl auth can-i list pods -n demo --as=alice                    # yes
+kubectl auth can-i delete pods -n demo --as=alice                  # no
+kubectl auth can-i get pods --subresource=log -n demo --as=alice   # no
+kubectl auth can-i list pods -n default --as=alice                 # no
+```
+
+上面的结果假设没有其他授权。可以看到，能够查看 Pod 并不代表能够查看它的日志。在 Kubernetes 中，日志是 Pod 的子资源，需要单独授予 `pods/log` 的 `get` 权限。
+
+如果多个命名空间都需要这个角色，我们可以将规则定义成一个 **ClusterRole**，然后在各个命名空间中分别通过 **RoleBinding** 引用它。这样规则只需要定义一次，授权范围仍然限定在各自的命名空间中。如果通过 **ClusterRoleBinding** 绑定这个 ClusterRole，查看 Pod 的权限就会覆盖所有命名空间。
+
+Kubernetes 的 RBAC 权限是累加的。比如 `alice` 所在的用户组已经有了删除 Pod 的权限，再为她绑定 `pod-reader` 也不会收回原有的删除权限。
+
+## ABAC
+
+[ABAC（Attribute-Based Access Control，基于属性的访问控制）](https://csrc.nist.gov/pubs/sp/800/162/upd2/final) 根据用户、资源、操作以及环境等属性来判断是否允许访问。
+
+比如我们只允许员工查看本部门的报表，就可以将员工所属的部门和报表所属的部门作为两个属性，只有两者相同时才允许查看。员工调到其他部门后，能够查看的报表也就随之发生了变化。
+
 ## OAuth 2.0
 
-OAuth 协议最初由 Twitter 和 Google 的员工成立了一个 OAuth 小组开发并完善了协议，最终在 2010 年 4 月发布了 [RFC 5849](https://datatracker.ietf.org/doc/html/rfc5849) 定义了 OAuth 1.0 协议，之后在 2012 年又发布了 [RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749) 推出了 OAuth2.0 协议来取代 1.0。 OAuth 2.0 是不兼容 1.0 的，目前主流的服务都支持 2.0 协议。
+上面的例子中，我们讨论了系统如何判断一个用户有没有权限访问某个资源。有时候，我们还需要允许一个应用代替自己去访问另外一个系统中的资源。
 
-RFC 6749 开头就说明了，该协议旨在解决面向第三方应用应用的认证授权问题：
+比如我们在一个照片打印网站（PhotoPrinter）上冲印照片，照片保存在网盘中。打印网站只需要读取我们选中的几张照片。如果直接把网盘的用户名和密码交给它，它就有可能查看、修改甚至删除网盘中的其他文件。
 
-> The OAuth 2.0 authorization framework enables a third-party
-   application to obtain limited access to an HTTP service, either on
-   behalf of a resource owner by orchestrating an approval interaction
-   between the resource owner and the HTTP service, or by allowing the
-   third-party application to obtain access on its own behalf.
+[RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) 定义的 OAuth 2.0 授权框架就可以用来解决这类问题。以上面的例子来看，整个过程中有四个角色：
 
-不过 OAuth2 定义了多种形式的授权方式，其不仅包含了授权管理，也涉及到身份认证的处理，对于“第三方”的要求也逐渐变得模糊。因此在实际工程中，我们完全可以将自己的系统作为“第三方”，使用 OAuth2 来实现系统的身份认证和授权管理。
-
-在详细了解 OAuth2 各种授权方式之前，我们先来看下 该协议的认证授权有哪些角色参与。举个简单的例子，现在有一个照片打印网站（PhotoPrinter），我们希望将存储在某个网盘的照片打印出来，此时需要对打印网站授权，让他能访问我们网盘里的照片这时候如果直接提供用户名密码给打印网站肯定是不安全的，因此我们其他方式需要做一次授权，然后向第三方提供一个令牌，允许照片打印网站持有令牌访问我们的网盘。这里的打印网站就是第三方应用，我们是资源所有者，
-
-- **资源所有者**：拥有资源和授权权限的对象，这里就是我们，拥有网盘里的照片。
-- **三方应用**：需要得到授权访问资源的应用。
-- **资源服务器**：能够向第三方提供资源的服务，这里就是网盘服务。
-- **授权服务器**：对第三方应用进行授权的服务，通常和资源服务器隶属于相同组织。比如这里就是由网盘提供授权。
-
-这样，打印服务获取网盘照片访问权限的基本流程如下：
-
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/oauth-01.png =450x600)
-
-OAuth2 最初提供了 4 种授权模式，用于解决不同场景下的认证授权，后续又不断改进，目前支持的授权模式有如下几种，我们来分别看下。
-
-- 授权码模式 （Authorization Code）
-- PKCE 授权码模式（Proof Key for Code Exchange）
-- 客户端模式（Client Credentials）
-- 设备码模式 （Device Code）
-- 刷新令牌模式 （Refresh Token）
-- 隐式授权模式（Implicit Flow），已不推荐
-- 密码模式（Password Grant），已不推荐
-
+| 角色 | 对应的用户或服务 | 职责 |
+| --- | --- | --- |
+| 资源所有者（Resource Owner） | 我们 | 决定是否允许打印网站读取照片 |
+| 客户端（Client） | PhotoPrinter | 申请授权，获取访问令牌并调用网盘 API |
+| 授权服务器（Authorization Server） | 网盘的授权服务 | 认证用户、确认授权范围并签发令牌 |
+| 资源服务器（Resource Server） | 网盘的照片服务 | 校验访问令牌和访问权限，返回照片 |
 
 ### 授权码模式
 
-该模式是 OAuth2 最复杂的模式，站在第三方应用的视角，其整个流程如下：
+这里的客户端指的是打印网站。打印网站的开发人员需要事先在网盘的开放平台上注册应用，填写授权回调地址（`redirect_uri`）。注册成功后，网盘为应用分配一个 `client_id`，还可以为它生成一个由打印网站服务端保管的 `client_secret`，用于验证客户端的身份。
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/auth-02.png =600x600)
+::: details GitHub 注册 OAuth App 示例
 
-1. 第三方应用首先需要向授权服务注册，通常是在目标网站创建一个新的“应用”。作为开发者如果我们的服务作为第三方去访问目标资源，通常第一步就是要去注册应用。在注册时通常需要提供如下信息：
+各个平台的注册过程大同小异，下面是 [GitHub 注册 OAuth App](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) 的界面。
 
-- 应用名称
-- 回调地址（授权成功后的回调地址，也可以不填，转而在请求授权时提供）
-- 服务主页（可选）
+<img src="./images/github-oauth-app.png" alt="GitHub OAuth App 注册页面中的应用名称、主页和授权回调地址" width="440" />
 
-下面是 Github 注册 App 的界面示例：
+:::
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/oauth-auth-code-01.png =300x400)
+以授权码模式（Authorization Code）为例，我们在打印网站上选择从网盘导入照片，整个流程如下：
 
-注册成功后会得到 appID 和 appSecret，作为请求授权时的身份凭证。
+![用户通过浏览器授权，PhotoPrinter 用授权码换取访问令牌，再向网盘请求照片](./images/oauth-code.svg)
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/oauth-auth-code-02.png =700x350)
+1. 打印网站将浏览器重定向到网盘的授权页面，带上 `client_id`、回调地址和申请的权限范围（`scope`）等信息。这里假设网盘用 `photos.read` 表示读取照片的权限。
+2. 网盘根据 `client_id` 查找应用，检查回调地址是否与注册时填写的地址一致。我们在网盘上登录，选择照片并同意授权。
+3. 网盘将浏览器重定向回打印网站，在回调地址中带上授权码（`code`），并原样返回打印网站发起请求时生成的随机值 `state`。
+4. 打印网站校验 `state`，确认回调对应本次授权请求。然后由打印网站的服务端向网盘的授权服务器提交授权码，换取访问令牌（Access Token）。
+5. 打印网站携带访问令牌调用网盘 API，网盘校验通过后返回照片。
 
-2. 用户需要第三方访问资源时，第三方应用将用户导向授权界面，此时需要带上第一步申请到的 appID 以及回调地址等信息。下面是一个示例：
+可以看到，**通过浏览器传递的是授权码，打印网站用来访问照片的是访问令牌**。授权码的有效期很短，只能使用一次。整个过程中，我们只需要在网盘上登录，打印网站拿不到网盘的密码。
 
-```
-GET https://openapi.xxx.com/oauth2.authorize?
-response_type=code&
-client_id=应用的 appID&
-redirect_uri=您应用的授权回调地址&
-scope=aaa
-```
+### PKCE
 
-3. 授权服务器校验第三方应用的 appID，如果合法则向用户展示授权界面。
+上面第 3 步的授权码会经过浏览器。为了防止其他应用截获授权码后拿它去换取令牌，[RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html) 在授权码流程中增加了一次校验，称为 PKCE（Proof Key for Code Exchange）。
 
-4. 用户同意授权，授权服务器重定向至第二步传递的回调地址，并带上授权码（code）。
+![PKCE 中客户端提交 code_challenge，授权服务器根据 code_verifier 重新计算并比较摘要](./images/oauth-pkce.svg)
 
-5. 第三方服务获取到 code 后，在服务端重新请求授权服务器，获取访问令牌（Access Token）。下面是一个示例：
+以图中的 `S256` 方式为例，打印网站每次发起授权时，都会生成一个随机字符串 `code_verifier`，自己保留原文，将计算得到的摘要 `code_challenge` 发给网盘。网盘把这个摘要和签发的授权码关联起来。
 
-```
-GET https://openapi.xxx.com/oauth2/token?
-grant_type=authorization_code&
-code=第三步获取的 code值&
-client_id= 应用的 appID&
-client_secret=应用的 appSecret
-redirect_uri=回调地址
-```
+换取访问令牌时，打印网站将授权码和原文一起提交给网盘。网盘重新计算摘要，与之前保存的值进行比较。这样即使其他应用拿到了授权码，缺少对应的 `code_verifier` 也无法换取令牌。
 
-6. 授权服务器确认 code、appID 等信息正确后，向第三方应用颁发令牌。其中包括访问令牌（Access Token）、刷新令牌（Refresh Token，可选）。访问令牌用来获取资源，通常有效期较短，以分钟或小时计；刷新令牌用来在访问令牌失效后重新获取，通常有效期较长，以天或者月计。
+移动端 App、纯前端应用等公共客户端无法安全保管固定的 `client_secret`。按照 [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1) 的要求，公共客户端使用授权码模式时必须使用 PKCE，能够保管密钥的机密客户端也推荐使用。
 
+### 访问令牌和刷新令牌
 
-#### 刷新令牌模式（Refresh Token）
+打印网站拿到访问令牌后，就可以按照上一篇介绍的 [Bearer 认证](./auth.md#bearer-认证)方式向网盘请求照片了。
 
-上面提到授权码模式获取访问令牌时，授权服务器还可以返回刷新令牌（Refresh Token），在这种情况下，如果后续访问令牌过去，我们不需要在执行一次繁琐的授权码授权过程，而是可以直接拿着刷新令牌去获取新的访问令牌，整个过程对用户是无感的。下面是一个示例：
-
-```
-GET https://openapi.xxx.com/oauth2/token?
-grant_type=refresh_token&
-refresh_token=之前获取的 Refresh Token的值&
-client_id= 应用的 appID&
-client_secret=应用的 appSecret
+```http
+GET /photos/1001 HTTP/1.1
+Host: api.drive.example
+Authorization: Bearer <access-token>
 ```
 
-### 隐式授权模式（Implicit Type）
+除了校验 `photos.read` 权限，网盘还需要检查这张照片是否在我们授权打印网站读取的那几张照片中。
 
-授权码模式需要有服务端运行提供回调 URL 的请求入口才行，对于某些网页应用、移动 APP 或者公共客户端，是没有服务端可用的，另外此时存储 appSecret 信息也会被泄露。为了解决这种类型应用的授权，OAuth2 提出了隐式授权的模式。不过这种模式已经被下文提到的 PKCE 模式代替，我们这里处于完整性考虑只做简要介绍。
+假设打印网站下载照片的过程中，访问令牌过期了。如果授权服务器之前还签发了刷新令牌（Refresh Token），打印网站就可以用它换取新的访问令牌，无需我们再次打开授权页面。
 
-隐式授权模式流程如下，三方应用请求授权，用户同意后不再通过重定向返回授权码，而是直接将 Access Token 在 URI 的 fragment 中带回，下面是一个例子，# 后面的就是 [Fragment](https://en.wikipedia.org/wiki/URI_fragment) 部分。
+![打印网站用访问令牌请求照片，过期后用刷新令牌向授权服务器换取新的访问令牌](./images/oauth-refresh.svg)
 
-```
-http://xxx.app.cn/oauth2/callback/##access_token=LbtIKbg-YzWooT-1PfVM4PmrfWybL6MRucjEhLbIQUIAnTbi_fV9xuWgGkFP8Ikq3zIEQAqE&token_type=Bearer&expires_in=86400&scope=photos&state=ffYZBQl-ve-pLRqK
-```
+可以看到，访问令牌提交给照片服务，刷新令牌只提交给授权服务。如果刷新令牌也过期了，或者我们已经撤销了授权，打印网站就需要重新申请授权。
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/oauth-auth-code-04.png =700x350)
+### 客户端凭据模式
 
-可以看到隐式授权模式直接返回了 Access Token，虽然其也做了一定程度的防范，比如不允许返回 Refresh Token；回调 URL 必须与注册时的域名一致，但其安全程度相对于授权码模式是较低的，尤其是可能存在
+打印网站读取网盘中的照片，需要我们授权。如果打印网站的后台任务定期向耗材供应商查询相纸库存，供应商可以直接把查询库存的权限授予打印网站，这个过程就不需要用户参与了。
 
+这种方式称为[客户端凭据模式（Client Credentials）](https://www.rfc-editor.org/rfc/rfc6749.html#section-4.4)，只适用于能安全保管凭据的机密客户端。打印网站用供应商分配的客户端凭据申请访问令牌，然后携带令牌调用库存 API。令牌过期后，后台任务使用客户端凭据重新申请即可。
 
+### 设备授权模式
 
-### PKCE（Proof Key for Code Exchange） 模式  
+我们在电视上登录视频应用时，经常会看到电视上显示一个网址和一串短码，提示我们使用手机完成授权。[RFC 8628](https://www.rfc-editor.org/rfc/rfc8628.html) 定义的设备授权模式（Device Authorization Grant）就适用于这类不方便输入账号密码的设备。
 
-在上面授权码模式的地 5 步，第三方应用在获取访问令牌时，需要将事先申请到的 appID 和 appSecret 带上。
+![电视保存 device_code，用户用手机输入 user_code，电视轮询获取访问令牌](./images/oauth-device.svg)
 
-在有服务端程序运行的情况下，我们可以将 appID 和 appSecret 存储在服务端，泄露风险很小。但对于很多网页、移动端 APP 等没有服务端的应用，appID 和 appSecret 只能被存储在客户端，此时就会有泄漏的风险，如果恶意攻击者获取到这些数据，并且拦截到授权码，那就可以伪造请求获取访问令牌。
+授权服务器会返回两个码。电视上的应用保留设备码（`device_code`），用它定期向授权服务器查询授权结果。另一个较短的用户码（`user_code`）和验证地址一起显示在电视上。
 
-为了解决上述问题，OAuth2 提出了另一种形式的授权码认证模式 PCKE，其核心思想是通常让客户端每次请求授权时都生成一个唯一的验证码，请求授权和后续的获取令牌必须所携带的验证码必须一致才可以执行成功，否则没办法获取到访问令牌。具体流程如下：
+我们用手机打开验证地址，输入用户码，登录并确认要授权的设备和权限。电视上的应用再次查询时，就可以拿到访问令牌了。
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/oauth-auth-code-03.png =700x550)
+### 隐式授权模式和密码模式
 
-1. 三方应用生成一个长度为 43 ~ 18 的随机字符串作为 **code_verifier**，比如 ``m2RT_kGfICxLDaa9tghw_4E9282dn-oCc7u9i8ShcgYNs-fE``，然后对其进行哈希和编码 ``base64url(sha256(code_verifier))`` 生成 **code_challenge**。
+在一些早期的 OAuth 2.0 应用中，我们还会看到隐式授权模式（Implicit）和密码模式（Resource Owner Password Credentials）。
 
-2. 三方应用请求授权，此时需要将 code_challenge 和使用的哈希方法带上，示例如下：
+![隐式授权模式通过浏览器直接返回访问令牌，授权码模式通过令牌接口换取令牌](./images/oauth-implicit.svg)
 
-```
-https://authorization-server.com/authorize?
-  response_type=code
-  &client_id=5ihfa_tm9Vfkyj1pi2Lu5fSv
-  &redirect_uri=https://www.oauth.com/playground/authorization-code-with-pkce.html
-  &scope=photo+offline_access
-  &state=to7Blsi5CAcXRIA8
-  &code_challenge=jfUpPTZ9iU6HlPU95o-DgvziP_7guPMzZdWgQPTlHVw
-  &code_challenge_method=S256
-```
+隐式授权模式直接在回调地址的片段（`#` 后面的部分）中返回访问令牌，令牌经过浏览器时存在泄露和重放的风险。现在推荐使用授权码模式并结合 PKCE。
 
-3. 认证成功后，授权服务器重定向至回调 URL，返回授权码。
+密码模式则需要我们把网盘的用户名和密码交给打印网站，由打印网站拿着密码申请访问令牌。这样一来，第三方应用接触到了用户的密码，也很难支持多因素认证。[RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.4) 已明确要求不得使用这种模式。
 
-4. 三方应用请求获取访问令牌，此时需要带上授权码和 code_verifier。示例如下：
+## OpenID Connect
 
-```
-POST https://authorization-server.com/token
+前面我们已经登录了打印网站，只需要授权它读取网盘中的照片。如果希望直接使用网盘账号登录打印网站，打印网站还需要确认我们使用的是哪个网盘账号。
 
-grant_type=authorization_code
-&client_id=5ihfa_tm9Vfkyj1pi2Lu5fSv
-&client_secret=MVBZ0ubad0XavIf8hLkSx0duNzfN_deSxLC7BE5mZXDpplXc
-&redirect_uri=https://www.oauth.com/playground/authorization-code-with-pkce.html
-&code=IbJDR8wZBAZfMgr9m03TMJBjyFtTVIrb4-SviJYvx1ZZ3Ycn
-&code_verifier=m2RT_kGfICxLDaa9tghw_4E9282dn-oCc7u9i8ShcgYNs-fE
-```
+[OpenID Connect（OIDC）](https://openid.net/specs/openid-connect-core-1_0.html) 在 OAuth 2.0 的基础上增加了身份认证的能力。仍然以授权码模式为例，打印网站在申请授权时，将 `openid` 加入 `scope`，换取令牌时就可以同时拿到 ID Token 和 Access Token。
 
-5. 授权服务器校验授权码，并根据之前传递的哈希方法对 code_verifier 进行编码，检查是否与请求授权时传递的 **code_challenge** 一致。
+- 打印网站[验证 ID Token](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation) 的签名、签发方、接收方和有效期等信息后，可以根据签发方（`iss`）和用户标识（`sub`）关联本地账号，建立登录会话。
+- 如果我们同时授予了 `photos.read` 权限，打印网站还可以使用 Access Token 调用网盘 API 读取照片。
 
-6. 如果一致，则返回请求令牌、刷新令牌等信息。
+一个系统信任另一个系统对用户身份的认证结果，这种方式称为**联合身份认证（Federated Authentication）**。比如公司内部的业务系统通过 [OIDC 接入 Casdoor](https://casdoor.org/docs/how-to-connect/oidc-client/)，Casdoor 又支持[钉钉登录](https://github.com/casdoor/casdoor/blob/master/idp/dingtalk.go)。员工使用钉钉登录后，Casdoor 将钉钉账号与本地账号关联起来，业务系统通过 Casdoor 确认员工身份。
 
-可以看到，通过这种方式，OAuth2 保证了只有发起原始授权请求的客户端才能完成整个授权流程。这样只要恶意攻击者无法获取用户的用户名密码，即使 appID/appSecret 或者授权码泄露，也无法获取相应的访问令牌。
-
-
-### 客户端模式
-
-### 
-
-关于 OAuth2 的最佳实践可以参考 2025 年 1 月最新发布的 RFC 9700 [Best Current Practice for OAuth 2.0 Security](https://datatracker.ietf.org/doc/html/rfc9700)。
-
-### OpenID Connect
+如果多个业务系统都能复用员工在 Casdoor 的登录会话，就可以实现[单点登录](./roadmap.md#单点登录-sso)。员工在各个系统中的权限仍然由相应的业务系统管理。

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b3274"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3b9be0"/></marker></defs>
+<rect width="1200" height="560" fill="#fff"/>
+<rect x="430" y="24" width="340" height="76" rx="10" fill="#0b3274"/>
+<text x="600" y="57" fill="#fff" font-size="22" font-weight="600" text-anchor="middle">控制平面</text>
+<text x="600" y="84" fill="#cfe3f7" font-size="17" text-anchor="middle">服务、实例和治理规则（etcd）</text>
+<g fill="#f6f9fd" stroke="#0b3274" stroke-width="2" stroke-dasharray="7 5"><rect x="30" y="190" width="520" height="330" rx="12"/><rect x="690" y="190" width="480" height="330" rx="12"/></g>
+<g fill="#0b3274" font-size="20" font-weight="600"><text x="50" y="222">订单服务 Pod</text><text x="890" y="222">餐厅服务 Pod（10.0.2.8）</text></g>
+<g fill="#d5ecfb" stroke="#3b9be0" stroke-width="2"><rect x="54" y="250" width="150" height="240" rx="8"/><rect x="1010" y="250" width="136" height="240" rx="8"/></g>
+<g fill="#0b3274" font-size="20" font-weight="600" text-anchor="middle"><text x="129" y="350">订单服务</text><text x="1078" y="350">餐厅服务</text></g>
+<g fill="#0b3274"><rect x="54" y="440" width="150" height="50" rx="8"/><rect x="1010" y="440" width="136" height="50" rx="8"/></g>
+<g fill="#fff" font-size="18" text-anchor="middle"><text x="129" y="472">EaseAgent</text><text x="1078" y="472">EaseAgent</text></g>
+<g fill="#0b3274"><rect x="390" y="250" width="136" height="240" rx="8"/><rect x="714" y="250" width="136" height="240" rx="8"/></g>
+<g fill="#fff" text-anchor="middle"><text x="458" y="282" font-size="19" font-weight="600">边车</text><text x="782" y="282" font-size="19" font-weight="600">边车</text>
+<text x="458" y="322" font-size="17">13009 注册发现</text><text x="458" y="412" font-size="17">13002 出口</text><text x="782" y="412" font-size="17">13001 入口</text></g>
+<g fill="none" stroke="#3b9be0" stroke-width="2.5" stroke-dasharray="7 5"><path d="M458 250V150H520V104" marker-end="url(#b)"/><path d="M782 250V150H680V104" marker-end="url(#b)"/><path d="M206 316H386" marker-start="url(#b)" marker-end="url(#b)"/></g>
+<g fill="none" stroke="#0b3274" stroke-width="2.5"><path d="M206 406H386" marker-end="url(#a)"/><path d="M528 406H710" marker-end="url(#a)"/><path d="M852 406H1006" marker-end="url(#a)"/></g>
+<g fill="#1f2d3d" font-size="16" text-anchor="middle"><text x="296" y="280">② 查询餐厅服务</text><text x="296" y="303">返回 127.0.0.1:13002</text><text x="296" y="393">③ 发起调用</text><text x="620" y="371">④ 选择实例</text><text x="620" y="393">10.0.2.8:13001</text><text x="930" y="371">⑤ 转发到</text><text x="930" y="393">应用端口</text></g>
+<g fill="#1f2d3d" font-size="16"><text x="796" y="142">① 注册 10.0.2.8:13001</text><text x="404" y="142" text-anchor="end">监听实例和规则的变化</text></g>
+</svg>

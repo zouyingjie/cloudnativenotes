@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1060" height="546" viewBox="0 0 1060 546" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="architecture" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">入口限流和连接池隔离</title>
+  <desc id="desc">入口网关控制请求速率。应用分别给在线查询和报表查询分配 80 和 20 个连接。两组连接池相互独立，仍使用同一台数据库。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="arr-FFFF52" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FFFF52"/></marker>
+    <radialGradient id="glow-FFFF52"><stop stop-color="#FFFF52" stop-opacity=".96"/><stop offset=".2" stop-color="#FFFF52" stop-opacity=".65"/><stop offset=".52" stop-color="#FFFF52" stop-opacity=".16"/><stop offset="1" stop-color="#FFFF52" stop-opacity="0"/></radialGradient>
+    <marker id="arr-65D3EC" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#65D3EC"/></marker>
+    <radialGradient id="glow-65D3EC"><stop stop-color="#65D3EC" stop-opacity=".96"/><stop offset=".2" stop-color="#65D3EC" stop-opacity=".65"/><stop offset=".52" stop-color="#65D3EC" stop-opacity=".16"/><stop offset="1" stop-color="#65D3EC" stop-opacity="0"/></radialGradient>
+    <marker id="arr-66E2B8" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#66E2B8"/></marker>
+    <radialGradient id="glow-66E2B8"><stop stop-color="#66E2B8" stop-opacity=".96"/><stop offset=".2" stop-color="#66E2B8" stop-opacity=".65"/><stop offset=".52" stop-color="#66E2B8" stop-opacity=".16"/><stop offset="1" stop-color="#66E2B8" stop-opacity="0"/></radialGradient>
+    <marker id="arr-C7A6FF" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#C7A6FF"/></marker>
+    <radialGradient id="glow-C7A6FF"><stop stop-color="#C7A6FF" stop-opacity=".96"/><stop offset=".2" stop-color="#C7A6FF" stop-opacity=".65"/><stop offset=".52" stop-color="#C7A6FF" stop-opacity=".16"/><stop offset="1" stop-color="#C7A6FF" stop-opacity="0"/></radialGradient>
+    <marker id="arr-A0BDD4" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#A0BDD4"/></marker>
+    <radialGradient id="glow-A0BDD4"><stop stop-color="#A0BDD4" stop-opacity=".96"/><stop offset=".2" stop-color="#A0BDD4" stop-opacity=".65"/><stop offset=".52" stop-color="#A0BDD4" stop-opacity=".16"/><stop offset="1" stop-color="#A0BDD4" stop-opacity="0"/></radialGradient>
+    <marker id="arr-FF807B" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FF807B"/></marker>
+    <radialGradient id="glow-FF807B"><stop stop-color="#FF807B" stop-opacity=".96"/><stop offset=".2" stop-color="#FF807B" stop-opacity=".65"/><stop offset=".52" stop-color="#FF807B" stop-opacity=".16"/><stop offset="1" stop-color="#FF807B" stop-opacity="0"/></radialGradient>
+    <marker id="arr-F5F7FA" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#F5F7FA"/></marker>
+    <radialGradient id="glow-F5F7FA"><stop stop-color="#F5F7FA" stop-opacity=".96"/><stop offset=".2" stop-color="#F5F7FA" stop-opacity=".65"/><stop offset=".52" stop-color="#F5F7FA" stop-opacity=".16"/><stop offset="1" stop-color="#F5F7FA" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1060" height="546" fill="#000000" data-graph-role="background"/>
+  <g id="ingress" data-graph-role="node" data-node-id="ingress" data-graph-bounds="40 204 248 342">
+  <rect x="40" y="204" width="208" height="138" rx="20" fill="#04151C" stroke="#65D3EC" stroke-width="3.3"/>
+  <text x="144" y="260" font-size="36" fill="#F5F7FA" text-anchor="middle">入口网关</text>
+  <text x="144" y="309" font-size="31" fill="#65D3EC" text-anchor="middle">限制速率</text>
+  </g>
+  <text x="543" y="51" font-size="36" fill="#F5F7FA" text-anchor="middle" data-graph-role="label">应用的连接池</text>
+  <g id="database" data-graph-role="node" data-node-id="database" data-graph-bounds="878 179 1008 367">
+  <path d="M878 199 v148 c0 31 130 31 130 0 v-148Z" fill="#04151C" stroke="#65D3EC" stroke-width="3.5"/>
+  <ellipse cx="943" cy="199" rx="65" ry="22" stroke="#65D3EC" stroke-width="3.2" fill="#0D2938"/>
+  <path d="M878 246 c0 31 130 31 130 0" stroke="#65D3EC" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="database"/>
+  <path d="M878 297 c0 31 130 31 130 0" stroke="#65D3EC" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round" fill="none" data-graph-role="decoration" data-owner="database"/>
+  <circle cx="985" cy="244" r="4.1" fill="#65D3EC"/>
+  <circle cx="985" cy="294" r="4.1" fill="#65D3EC"/>
+  <circle cx="985" cy="344" r="4.1" fill="#65D3EC"/>
+  </g>
+  <text x="943" y="429" font-size="35" fill="#65D3EC" text-anchor="middle" data-graph-role="label">数据库</text>
+  <g id="online" data-graph-role="node" data-node-id="online" data-graph-bounds="373 91 713 227">
+  <rect x="373" y="91" width="340" height="136" rx="14" fill="#041813" stroke="#66E2B8" stroke-width="3.3"/>
+  <text x="543" y="146" font-size="33" fill="#66E2B8" text-anchor="middle">在线查询　80 个</text>
+  <ellipse cx="413.5" cy="189" rx="12" ry="12" stroke="#66E2B8" stroke-width="1" fill="#66E2B8"/>
+  <circle cx="410.5" cy="186" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  <ellipse cx="450.5" cy="189" rx="12" ry="12" stroke="#66E2B8" stroke-width="1" fill="#66E2B8"/>
+  <circle cx="447.5" cy="186" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  <ellipse cx="487.5" cy="189" rx="12" ry="12" stroke="#66E2B8" stroke-width="1" fill="#66E2B8"/>
+  <circle cx="484.5" cy="186" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  <ellipse cx="524.5" cy="189" rx="12" ry="12" stroke="#66E2B8" stroke-width="1" fill="#66E2B8"/>
+  <circle cx="521.5" cy="186" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  <ellipse cx="561.5" cy="189" rx="12" ry="12" stroke="#66E2B8" stroke-width="1" fill="#66E2B8"/>
+  <circle cx="558.5" cy="186" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  <ellipse cx="598.5" cy="189" rx="12" ry="12" stroke="#66E2B8" stroke-width="1" fill="#66E2B8"/>
+  <circle cx="595.5" cy="186" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  <ellipse cx="635.5" cy="189" rx="12" ry="12" stroke="#66E2B8" stroke-width="1" fill="#66E2B8"/>
+  <circle cx="632.5" cy="186" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  <ellipse cx="672.5" cy="189" rx="12" ry="12" stroke="#66E2B8" stroke-width="1" fill="#66E2B8"/>
+  <circle cx="669.5" cy="186" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  </g>
+  <path data-graph-role="edge" data-edge-id="ingress-online" data-source="ingress" data-target="online" d="M252 240 H308 V159 H368" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="ingress-online"><circle cx="308" cy="200" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="308" cy="200" r="6" fill="#66E2B8"/><circle cx="308" cy="200" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="online-database" data-source="online" data-target="database" d="M718 159 H788 V240 H873" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="online-database"><circle cx="788" cy="200" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="788" cy="200" r="6" fill="#66E2B8"/><circle cx="788" cy="200" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <g id="reports" data-graph-role="node" data-node-id="reports" data-graph-bounds="373 314 713 450">
+  <rect x="373" y="314" width="340" height="136" rx="14" fill="#211F05" stroke="#FFFF52" stroke-width="3.3"/>
+  <text x="543" y="369" font-size="33" fill="#FFFF52" text-anchor="middle">报表查询　20 个</text>
+  <ellipse cx="524.5" cy="412" rx="12" ry="12" stroke="#FFFF52" stroke-width="1" fill="#FFFF52"/>
+  <circle cx="521.5" cy="409" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  <ellipse cx="561.5" cy="412" rx="12" ry="12" stroke="#FFFF52" stroke-width="1" fill="#FFFF52"/>
+  <circle cx="558.5" cy="409" r="4.5" fill="#FFFFFF" opacity=".9"/>
+  </g>
+  <path data-graph-role="edge" data-edge-id="ingress-reports" data-source="ingress" data-target="reports" d="M252 306 H308 V382 H368" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="ingress-reports"><circle cx="308" cy="344" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="308" cy="344" r="6" fill="#FFFF52"/><circle cx="308" cy="344" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="reports-database" data-source="reports" data-target="database" d="M718 382 H788 V306 H873" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="reports-database"><circle cx="788" cy="344" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="788" cy="344" r="6" fill="#FFFF52"/><circle cx="788" cy="344" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <text x="543" y="512" font-size="30" fill="#A0BDD4" text-anchor="middle" data-graph-role="label">每个圆点代表 10 个连接</text>
+</svg>

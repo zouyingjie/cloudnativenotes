@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="title desc">
+  <title id="title">Lamport 时钟与向量时钟</title>
+  <desc id="desc">节点 A 在 A1 发送文档，节点 B 在 B1 收到文档。此后两个节点独立修改各自的文档，A2 和 B2 的 Lamport 时间分别是 2 和 3，向量时钟分别为 [2, 0] 和 [1, 2]，两次修改是并发的。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:25px Menlo,Consolas,monospace }
+      .a { fill:#58c4dd }
+      .b { fill:#cba6f7 }
+      .time { fill:#ffff74 }
+    </style>
+    <g id="timeline" fill="currentColor">
+      <path d="M132 0H932" opacity=".8" stroke="currentColor" stroke-width="3"/>
+      <path d="M950 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <g id="event">
+      <circle r="12" fill="#070b11" stroke="currentColor" stroke-width="3"/>
+      <circle r="6" fill="currentColor"/>
+    </g>
+  </defs>
+  <rect width="1000" height="500" rx="16" fill="#070b11"/>
+  <rect width="1000" height="500" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <text x="306" y="53"><tspan class="code time">L</tspan>　Lamport 时钟</text>
+    <text x="680" y="53"><tspan class="code">[<tspan class="a">A</tspan>, <tspan class="b">B</tspan>]</tspan>　向量时钟</text>
+    <path d="M46 80H954" stroke="#43505e" stroke-width="1.5"/>
+
+    <text x="76" y="208" class="major a">节点 A</text>
+    <use href="#timeline" y="198" color="#58c4dd"/>
+    <use href="#event" x="261" y="198" color="#58c4dd"/>
+    <text x="261" y="126"><tspan class="a">A1</tspan>　发送文档</text>
+    <text x="261" y="166" class="code"><tspan class="time">L=1</tspan> [<tspan class="a">1</tspan>, <tspan class="b">0</tspan>]</text>
+    <use href="#event" x="707" y="198" color="#58c4dd"/>
+    <text x="707" y="126"><tspan class="a">A2</tspan>　修改文档</text>
+    <text x="707" y="166" class="code"><tspan class="time">L=2</tspan> [<tspan class="a">2</tspan>, <tspan class="b">0</tspan>]</text>
+
+    <g transform="translate(261 198) rotate(35.54)" fill="#ffff74">
+      <path d="M16 0H241" stroke="#ffff74" stroke-width="3"/>
+      <path d="M258 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <g transform="translate(437 257)" stroke="#ffff74" stroke-width="2.5" fill="none" stroke-linejoin="round">
+      <path d="M-17 -23H6L17 -12V23H-17ZM6 -22V-12H16M-8 -4H8M-8 5H8M-8 14H3"/>
+    </g>
+    <text x="760" y="288" fill="#e6edf6"><tspan class="a">A2</tspan> 和 <tspan class="b">B2</tspan> 并发</text>
+    <text x="760" y="327" fill="#aebdcc">彼此没有收到对方的修改</text>
+
+    <text x="76" y="368" class="major b">节点 B</text>
+    <use href="#timeline" y="358" color="#cba6f7"/>
+    <use href="#event" x="485" y="358" color="#cba6f7"/>
+    <text x="485" y="413"><tspan class="b">B1</tspan>　收到文档</text>
+    <text x="485" y="456" class="code"><tspan class="time">L=2</tspan> [<tspan class="a">1</tspan>, <tspan class="b">1</tspan>]</text>
+    <use href="#event" x="813" y="358" color="#cba6f7"/>
+    <text x="813" y="413"><tspan class="b">B2</tspan>　修改文档</text>
+    <text x="813" y="456" class="code"><tspan class="time">L=3</tspan> [<tspan class="a">1</tspan>, <tspan class="b">2</tspan>]</text>
+  </g>
+</svg>

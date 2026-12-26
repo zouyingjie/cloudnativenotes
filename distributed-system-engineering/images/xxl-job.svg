@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 480" width="1000" height="480">
+  <title id="title">XXL-JOB 的调度中心与执行器</title>
+  <desc id="desc">调度中心 A 和 B 竞争 MySQL 中的调度锁。A 获取到锁后触发执行器 1 执行任务，执行器 1 完成后将结果回调给 A。B 等待锁，执行器 2 和执行器 3 本次未被选中。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .name { font-weight:600; font-size:26px }
+      .line { stroke-width:3; fill:none; stroke-linejoin:round }
+    </style>
+  </defs>
+  <rect width="1000" height="480" rx="16" fill="#070b11"/>
+  <rect width="1000" height="480" rx="16" fill="url(#grid)"/>
+  <g fill="#0d1520" stroke-width="3">
+    <rect x="40" y="192" width="210" height="96" rx="10" stroke="#ffff74"/>
+    <rect x="400" y="72" width="200" height="96" rx="10" stroke="#58c4dd"/>
+    <rect x="400" y="312" width="200" height="96" rx="10" stroke="#52687c"/>
+    <rect x="770" y="72" width="190" height="96" rx="10" stroke="#83c167"/>
+    <rect x="770" y="192" width="190" height="96" rx="10" stroke="#52687c"/>
+    <rect x="770" y="312" width="190" height="96" rx="10" stroke="#52687c"/>
+  </g>
+  <g fill="#aebdcc">
+    <text x="145" y="232" class="name" fill="#ffff74">MySQL</text>
+    <text x="145" y="268">任务配置、调度锁</text>
+    <text x="500" y="112" class="name" fill="#58c4dd">调度中心 A</text>
+    <text x="500" y="148">负责本次调度</text>
+    <text x="500" y="369" class="name">调度中心 B</text>
+    <text x="865" y="112" class="name" fill="#83c167">执行器 1</text>
+    <text x="865" y="148">执行任务</text>
+    <text x="865" y="249" class="name">执行器 2</text>
+    <text x="865" y="369" class="name">执行器 3</text>
+  </g>
+  <text x="322" y="100" fill="#ffff74">获取到锁</text>
+  <path class="line" d="M398 120H322V222H270" stroke="#ffff74"/>
+  <path d="M253 222l21 -8 -5 8 5 8Z" fill="#ffff74"/>
+  <text x="322" y="394" fill="#aebdcc">等待锁</text>
+  <path class="line" d="M398 360H322V258H270" stroke="#8194a6" stroke-dasharray="9 7"/>
+  <path d="M253 258l21 -8 -5 8 5 8Z" fill="#8194a6"/>
+  <text x="685" y="84" fill="#58c4dd">触发任务</text>
+  <path class="line" d="M602 102H752" stroke="#58c4dd"/>
+  <path d="M768 102l-21 -8 5 8 -5 8Z" fill="#58c4dd"/>
+  <path class="line" d="M768 142H620" stroke="#83c167"/>
+  <path d="M603 142l21 -8 -5 8 5 8Z" fill="#83c167"/>
+  <text x="685" y="176" fill="#83c167">回调结果</text>
+</svg>

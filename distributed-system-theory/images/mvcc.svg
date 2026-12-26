@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 490" width="1000" height="490">
+  <title id="title">两次查询使用的快照</title>
+  <desc id="desc">只读事务先查 A，转账提交后再查 B。读已提交时分别使用转账前和转账后的快照，读到 100 元和 80 元。可重复读时沿用转账前的快照，读到 100 元和 0 元。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle; fill:#f5f6f9 }
+      .heading { font-weight:600; font-size:31px }
+      .amount { font-weight:600; font-size:36px }
+      .before { fill:#58c4dd }
+      .after { fill:#cba6f7 }
+      .time { fill:#ffff74 }
+      .sign { fill:#aebecd; font-size:36px }
+    </style>
+  </defs>
+  <rect width="1000" height="490" rx="16" fill="#070b11"/>
+  <rect width="1000" height="490" rx="16" fill="url(#grid)"/>
+  <g>
+    <text x="115" y="99" class="heading">隔离级别</text>
+    <text x="330" y="99" class="heading">先查 A</text>
+    <text x="495" y="46" class="heading time">转账提交</text>
+    <text x="660" y="99" class="heading">再查 B</text>
+    <text x="899" y="99" class="heading">程序合计</text>
+    <path d="M330 61H650" stroke="#aebecd" stroke-width="3"/>
+    <circle cx="330" cy="61" r="5.5" fill="#aebecd"/>
+    <circle cx="495" cy="61" r="7" fill="#ffff74"/>
+    <path d="M660 61l-21 -8 5 8 -5 8Z" fill="#aebecd"/>
+    <path d="M38 128H962M38 302H962" stroke="#43505e" stroke-width="1.7"/>
+  </g>
+  <g>
+    <text x="115" y="226" class="heading">读已提交</text>
+    <rect x="222" y="157" width="216" height="116" rx="14" stroke="#58c4dd" stroke-width="2" fill="#58c4dd" fill-opacity=".065"/>
+    <text x="330" y="198" class="before">转账前的快照</text>
+    <text x="330" y="248" class="amount before">100 元</text>
+    <text x="495" y="248" class="sign">+</text>
+    <rect x="552" y="157" width="216" height="116" rx="14" stroke="#cba6f7" stroke-width="2" fill="#cba6f7" fill-opacity=".065"/>
+    <text x="660" y="198" class="after">转账后的快照</text>
+    <text x="660" y="248" class="amount after">80 元</text>
+    <text x="804" y="248" class="sign">=</text>
+    <text x="899" y="248" class="amount" style="fill:#ff9966">180 元</text>
+  </g>
+  <g>
+    <text x="115" y="400" class="heading">可重复读</text>
+    <rect x="222" y="331" width="546" height="116" rx="14" stroke="#58c4dd" stroke-width="2" fill="#58c4dd" fill-opacity=".065"/>
+    <text x="495" y="372" class="before">沿用转账前的快照</text>
+    <text x="330" y="422" class="amount before">100 元</text>
+    <text x="495" y="422" class="sign">+</text>
+    <text x="660" y="422" class="amount before">0 元</text>
+    <text x="804" y="422" class="sign">=</text>
+    <text x="899" y="422" class="amount" style="fill:#83c167">100 元</text>
+  </g>
+</svg>

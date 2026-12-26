@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 640" width="1000" height="640">
+  <title id="title">异构注册中心之间的同步</title>
+  <desc id="desc">订单、餐厅、配送服务注册在 Consul 中，奖品服务注册在 EaseMesh 中。同步器将两侧的实例互相同步，订单服务可以调用奖品服务，奖品服务可以调用配送服务。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:28px; font-weight:600 }
+      .state { font:600 26px Menlo,Consolas,monospace }
+      .code { font:21px Menlo,Consolas,monospace }
+      .line { stroke-width:3; fill:none; stroke-linejoin:round }
+      .dash { stroke-dasharray:8 7 }
+    </style>
+  </defs>
+  <rect width="1000" height="640" rx="16" fill="#070b11"/>
+  <rect width="1000" height="640" rx="16" fill="url(#grid)"/>
+  <g fill="none" stroke="#43505e" stroke-width="2"><rect x="30" y="30" width="400" height="580" rx="12"/><rect x="570" y="30" width="400" height="580" rx="12"/></g>
+  <rect x="60" y="60" width="340" height="150" rx="10" fill="#0d1520" stroke="#58c4dd" stroke-width="3"/>
+  <text x="230" y="104" fill="#58c4dd" class="major">Consul</text>
+  <text x="110" y="164" fill="#f5f6f9">订单</text>
+  <text x="190" y="164" fill="#f5f6f9">餐厅</text>
+  <text x="270" y="164" fill="#f5f6f9">配送</text>
+  <text x="350" y="164" fill="#cba6f7">奖品</text>
+  <rect x="600" y="60" width="340" height="150" rx="10" fill="#0d1520" stroke="#83c167" stroke-width="3"/>
+  <text x="770" y="104" fill="#83c167" class="major">EaseMesh 注册中心</text>
+  <text x="650" y="164" fill="#f5f6f9">奖品</text>
+  <text x="730" y="164" fill="#cba6f7">订单</text>
+  <text x="810" y="164" fill="#cba6f7">餐厅</text>
+  <text x="890" y="164" fill="#cba6f7">配送</text>
+  <rect x="445" y="95" width="110" height="80" rx="10" fill="#0d1520" stroke="#cba6f7" stroke-width="3"/>
+  <text x="500.0" y="144.0" fill="#cba6f7" class="major">同步器</text>
+  <path class="line" d="M445 120L418.0 120.0" stroke="#cba6f7"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(402 120) rotate(180.0)" fill="#cba6f7"/>
+  <path class="line" d="M555 120L582.0 120.0" stroke="#cba6f7"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(598 120) rotate(0.0)" fill="#cba6f7"/>
+  <rect x="145" y="270" width="170" height="70" rx="10" fill="#0d1520" stroke="#58c4dd" stroke-width="3"/>
+  <text x="230.0" y="314.0" fill="#58c4dd" class="major">订单服务</text>
+  <rect x="145" y="390" width="170" height="70" rx="10" fill="#0d1520" stroke="#58c4dd" stroke-width="3"/>
+  <text x="230.0" y="434.0" fill="#58c4dd" class="major">餐厅服务</text>
+  <rect x="145" y="510" width="170" height="70" rx="10" fill="#0d1520" stroke="#58c4dd" stroke-width="3"/>
+  <text x="230.0" y="554.0" fill="#58c4dd" class="major">配送服务</text>
+  <rect x="685" y="390" width="170" height="70" rx="10" fill="#0d1520" stroke="#83c167" stroke-width="3"/>
+  <text x="770.0" y="434.0" fill="#83c167" class="major">奖品服务</text>
+  <path class="line" d="M230 342L230.0 372.0" stroke="#e6edf6"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(230 388) rotate(90.0)" fill="#e6edf6"/>
+  <path class="line" d="M230 462L230.0 492.0" stroke="#e6edf6"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(230 508) rotate(90.0)" fill="#e6edf6"/>
+  <path class="line" d="M317 305L770 305L770.0 372.0" stroke="#ffff74"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(770 388) rotate(90.0)" fill="#ffff74"/>
+  <text x="500" y="290" fill="#ffff74">调用奖品</text>
+  <path class="line" d="M770 462L770 545L333.0 545.0" stroke="#ffff74"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(317 545) rotate(180.0)" fill="#ffff74"/>
+  <text x="500" y="580" fill="#ffff74">调用配送</text>
+</svg>

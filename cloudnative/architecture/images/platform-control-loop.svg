@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+<title id="title">平台运行闭环</title>
+<desc id="desc">观测、决策、执行、验证依次组成闭环。服务目录和变更记录为决策提供上下文。验证异常时停止、回退或转人工处理。</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#2563eb"/></marker></defs>
+<style>text{font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#111827}.heading{font-size:24px;font-weight:600}.body{font-size:19px;fill:#6b7280}.route{stroke:#2563eb;stroke-width:2;fill:none;marker-end:url(#arrow)}</style>
+<rect width="960" height="640" fill="#ffffff"/>
+<text x="480" y="52" text-anchor="middle" class="heading">从运行状态出发，而不是只把服务部署起来</text>
+<path d="M 408,182 H 552" class="route"/>
+<path d="M 732,264 V 376" class="route"/>
+<path d="M 552,458 H 408" class="route"/>
+<path d="M 228,376 V 264" class="route"/>
+<text x="480" y="166" text-anchor="middle" class="body">状态输入</text>
+<text x="790" y="325" text-anchor="middle" class="body">有界操作</text>
+<text x="480" y="442" text-anchor="middle" class="body">检查结果</text>
+<text x="171" y="325" text-anchor="middle" class="body">持续反馈</text>
+<rect x="48" y="100" width="360" height="164" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+<text x="72" y="138" class="heading">01 观测</text>
+<text x="72" y="176" class="body">业务成功率、延迟和积压</text>
+<text x="72" y="204" class="body">应用 / 中间件 / 基础设施状态</text>
+<rect x="552" y="100" width="360" height="164" rx="8" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+<text x="576" y="138" class="heading">02 决策</text>
+<text x="576" y="176" class="body">服务目录、依赖和最近变更</text>
+<text x="576" y="204" class="body">SLO、容量上限及风险策略</text>
+<rect x="552" y="376" width="360" height="164" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+<text x="576" y="414" class="heading">03 执行</text>
+<text x="576" y="452" class="body">资源：副本、节点和放置</text>
+<text x="576" y="480" class="body">数据：复制、切换和恢复</text>
+<text x="576" y="508" class="body">流量：限流、灰度和导流</text>
+<rect x="48" y="376" width="360" height="164" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+<text x="72" y="414" class="heading">04 验证</text>
+<text x="72" y="452" class="body">成功：进入下一轮观测</text>
+<text x="72" y="480" class="body">异常：停止、回退或转人工</text>
+<text x="480" y="590" text-anchor="middle" class="body">安全边界：超时与重试上限 · 幂等执行 · 冷却时间 · 人工审批</text>
+</svg>

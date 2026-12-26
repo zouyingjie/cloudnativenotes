@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 532" width="1000" height="532">
+  <title id="title">本地事务中的转账</title>
+  <desc id="desc">两个账户在同一个数据库中。A 扣款 80 元后，B 入账成功则一起提交。入账失败则回滚，两个账户恢复到转账前的余额。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:31px; font-weight:600 }
+      .code { font:600 29px Menlo,Consolas,monospace }
+    </style>
+    <g id="db" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><ellipse cy="-19" rx="30" ry="10"/><path d="M-30 -19V20c0 14 60 14 60 0V-19"/><path d="M-30 0c0 14 60 14 60 0" stroke="currentColor"/></g>
+    <marker id="arrow-grey" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#aebecd"/></marker>
+    <marker id="arrow-green" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#83c167"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#ff9966"/></marker>
+  </defs>
+  <rect width="1000" height="532" rx="16" fill="#070b11"/>
+  <rect width="1000" height="532" rx="16" fill="url(#grid)"/>
+  <use href="#db" x="500" y="56" color="#ffff74"/>
+  <text x="500" y="123" fill="#ffff74" class="code">BEGIN</text>
+  <text x="210" y="81" fill="#58c4dd" class="major">账户 A   100 元</text>
+  <text x="790" y="81" fill="#cba6f7" class="major">账户 B   0 元</text>
+  <path d="M42 112H399M601 112H958" fill="none" stroke="#43505e" stroke-width="1.7"/>
+  <text x="500" y="184" fill="#58c4dd" class="major">A 扣款 80 元</text>
+  <path d="M500 203V239" fill="none" stroke="#aebecd" stroke-width="3.5" marker-end="url(#arrow-grey)"/>
+  <text x="500" y="280" fill="#cba6f7" class="major">B 入账 80 元</text>
+  <path d="M500 298V322" fill="none" stroke="#aebecd" stroke-width="3.5"/>
+  <path d="M500 322H269q-14 0 -14 14V375" fill="none" stroke="#83c167" stroke-width="3.5" marker-end="url(#arrow-green)"/>
+  <path d="M500 322H731q14 0 14 14V375" fill="none" stroke="#ff9966" stroke-width="3.5" marker-end="url(#arrow-orange)"/>
+  <circle cx="500" cy="322" r="6" fill="#f5f6f9"/>
+  <text x="255" y="307" fill="#83c167">入账成功</text>
+  <rect x="40" y="384" width="430" height="114" rx="14" fill="#83c167" fill-opacity=".065" stroke="#83c167" stroke-width="2"/>
+  <text x="255" y="429" fill="#83c167" class="major">提交（COMMIT）</text>
+  <text x="154" y="475" fill="#58c4dd">A  20 元</text>
+  <path d="M255 452v26" fill="none" stroke="#657584" stroke-width="2"/>
+  <text x="356" y="475" fill="#cba6f7">B  80 元</text>
+  <text x="745" y="307" fill="#ff9966">入账失败</text>
+  <rect x="530" y="384" width="430" height="114" rx="14" fill="#ff9966" fill-opacity=".065" stroke="#ff9966" stroke-width="2"/>
+  <text x="745" y="429" fill="#ff9966" class="major">回滚（ROLLBACK）</text>
+  <text x="644" y="475" fill="#58c4dd">A  100 元</text>
+  <path d="M745 452v26" fill="none" stroke="#657584" stroke-width="2"/>
+  <text x="846" y="475" fill="#cba6f7">B  0 元</text>
+</svg>

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="607" viewBox="0 0 1440 607" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="architecture" data-quality-profile="showcase">
+  <title id="title">一次 HTTPS 请求的路径</title>
+  <desc id="desc">DNS 提供入口地址。浏览器连接 CDN，命中缓存时由边缘节点直接响应。需要回源时，四层负载均衡选择网关，七层网关按路由选择应用实例。应用先查缓存，未命中时再查数据库。控制面向网关提供路由和端点。</desc>
+  <style>
+    text {font-family:"Times New Roman","Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif; text-anchor:middle; font-weight:600}
+    .math {font-family:"Times New Roman", "STIX Two Math", serif; font-style:italic; font-weight:400}
+    .note {font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:400}
+  </style>
+  <defs>
+    <marker id="request" orient="auto" markerWidth="20" markerHeight="15" refX="10" refY="3.5" viewBox="0 0 10 7" markerUnits="userSpaceOnUse"><path d="M0 0 10 3.5 0 7 2.5 3.5Z" fill="#ffff52"/></marker>
+    <marker id="reply" orient="auto" markerWidth="20" markerHeight="15" refX="10" refY="3.5" viewBox="0 0 10 7" markerUnits="userSpaceOnUse"><path d="M0 0 10 3.5 0 7 2.5 3.5Z" fill="#5cd0b3"/></marker>
+    <radialGradient id="light"><stop stop-color="#ffff9f" stop-opacity=".68"/><stop offset=".26" stop-color="#ffee55" stop-opacity=".2"/><stop offset="1" stop-color="#fff344" stop-opacity="0"/></radialGradient>
+    <g id="spark"><circle r="21" fill="url(#light)"/><circle r="6.5" fill="#ffff65"/><circle r="3.5" fill="#ffffef"/></g>
+    <g id="browser-symbol" stroke="#f6fbff" stroke-width="3.5" fill="black" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-49" y="-36" width="98" height="72" rx="6"/>
+      <path d="M-49 -17H49 M-38 -26.5h.2 M-28 -26.5h.2 M-18 -26.5h.2"/>
+      <path d="M-9 -5 19 9 6 13 1 26Z" fill="#ffff52" stroke="#ffff52" stroke-width="2"/>
+    </g>
+    <g id="globe-symbol" stroke="#58c4dd" stroke-width="2" fill="none" transform="rotate(-19)">
+      <circle r="45" fill="#061219" stroke-width="3.5"/>
+      <ellipse rx="21" ry="45"/><path d="M-45 0H45 M-37 -25Q0 -11 37 -25 M-37 25Q0 11 37 25"/>
+      <path d="M-43 -10C-100 19 -20 33 44 6C79 -9 65 -22 44 -21" stroke="#9cdceb" stroke-width="1.8"/>
+      <use xlink:href="#spark" x="38" y="8"/>
+    </g>
+    <g id="data-symbol" stroke="currentColor" fill="black" stroke-width="3.1" stroke-linejoin="round">
+      <path d="M-38 -25V24C-38 42 38 42 38 24V-25Z"/>
+      <ellipse cy="-25" rx="38" ry="12"/>
+      <path d="M-38 -1C-38 17 38 17 38 -1" fill="none"/>
+    </g>
+    <g id="cache-symbol" fill="#03191b" stroke="#5cd0b3" stroke-width="3.3" stroke-linejoin="round">
+      <path d="M-45 16 0 -5 45 16 0 37Z"/><path d="M-45 0 0 -21 45 0 0 21Z"/><path d="M-45 -16 0 -37 45 -16 0 5Z"/>
+    </g>
+  </defs>
+  <rect width="1440" height="607" fill="black" data-graph-role="background"/>
+  <path d="M615 278Q678 194 837 194" fill="none" stroke="#36576e" stroke-width="2.5" data-graph-role="decoration" data-owner="candidates"/>
+  <path d="M615 322Q678 406 837 406" fill="none" stroke="#36576e" stroke-width="2.5" data-graph-role="decoration" data-owner="candidates"/>
+  <path d="M860 278Q923 194 1078 194" fill="none" stroke="#36576e" stroke-width="2.5" data-graph-role="decoration" data-owner="candidates"/>
+  <path d="M860 322Q923 406 1078 406" fill="none" stroke="#36576e" stroke-width="2.5" data-graph-role="decoration" data-owner="candidates"/>
+  <path d="M161 300L282 300" fill="none" stroke="#ffff52" stroke-width="3.6" marker-end="url(#request)" data-graph-role="edge" data-edge-id="browser-cdn" data-source="browser" data-target="cdn"/>
+  <path d="M414 300L543 300" fill="none" stroke="#ffff52" stroke-width="3.6" marker-end="url(#request)" data-graph-role="edge" data-edge-id="cdn-lb" data-source="cdn" data-target="lb"/>
+  <path d="M640 300L793 300" fill="none" stroke="#ffff52" stroke-width="3.6" marker-end="url(#request)" data-graph-role="edge" data-edge-id="lb-gw" data-source="lb" data-target="gw"/>
+  <path d="M881 300L1034 300" fill="none" stroke="#ffff52" stroke-width="3.6" marker-end="url(#request)" data-graph-role="edge" data-edge-id="gw-app" data-source="gw" data-target="app"/>
+  <path d="M1113 283 C1166 283 1197 208 1246 208" fill="none" stroke="#ffff52" stroke-width="3.6" data-graph-role="decoration" data-owner="app-cache"/>
+  <path d="M1245 208L1278 208" fill="none" stroke="#ffff52" stroke-width="3.6" marker-end="url(#request)" data-graph-role="edge" data-edge-id="app-cache" data-source="app" data-target="cache"/>
+  <path d="M1113 317 C1166 317 1197 391 1246 391" fill="none" stroke="#ffff52" stroke-width="3.6" data-graph-role="decoration" data-owner="app-db"/>
+  <path d="M1245 391L1278 391" fill="none" stroke="#ffff52" stroke-width="3.6" marker-end="url(#request)" data-graph-role="edge" data-edge-id="app-db" data-source="app" data-target="db"/>
+  <path d="M55 131 C60 111 78 111 105 111 H200.0 Q225.0 111 231.0 92 Q237.0 111 262.0 111 H357 C384 111 402 111 407 131 C394 117 382 117 357 117 H260.0 Q240.0 117 231.0 102 Q222.0 117 202.0 117 H105 C80 117 68 117 55 131Z" fill="#58c4dd" data-graph-role="decoration" data-owner="context"/>
+  <g id="dns" data-graph-role="reserved" data-node-id="dns" data-graph-bounds="71 36.64 391 74.92">
+    <text x="231" y="67" font-size="33" fill="#58c4dd">DNS 提供入口 IP</text>
+  </g>
+  <path d="M746 131 C751 111 769 111 796 111 H926.0 Q951.0 111 957.0 92 Q963.0 111 988.0 111 H1118 C1145 111 1163 111 1168 131 C1155 117 1143 117 1118 117 H986.0 Q966.0 117 957.0 102 Q948.0 117 928.0 117 H796 C771 117 759 117 746 131Z" fill="#58c4dd" data-graph-role="decoration" data-owner="context"/>
+  <g id="control" data-graph-role="reserved" data-node-id="control" data-graph-bounds="773 36.64 1141 74.92">
+    <text x="957" y="67" font-size="33" fill="#58c4dd">控制面下发路由与端点</text>
+  </g>
+  <path d="M341 353C321 430 113 430 107 375" fill="none" stroke="#5cd0b3" stroke-width="2.8" data-graph-role="decoration" data-owner="cdn-hit"/>
+  <path d="M107 375L107 347" fill="none" stroke="#5cd0b3" stroke-width="2.8" marker-end="url(#reply)" data-graph-role="edge" data-edge-id="cdn-browser" data-source="cdn" data-target="browser"/>
+  <g id="hit" data-graph-role="reserved" data-node-id="hit" data-graph-bounds="171 361.16 279 392.48">
+    <text x="225" y="386" font-size="27" fill="#5cd0b3">缓存命中</text>
+  </g>
+  <path d="M1078 507C1078 544 1043 554 1004 554H733 M449 554H179C133 554 105 546 105 530" fill="none" stroke="#5cd0b3" stroke-width="2.8" data-graph-role="decoration" data-owner="response"/>
+  <path d="M105 530L105 502" fill="none" stroke="#5cd0b3" stroke-width="2.8" marker-end="url(#reply)" data-graph-role="edge" data-edge-id="app-browser" data-source="app" data-target="browser"/>
+  <g id="response-caption" data-graph-role="reserved" data-node-id="response-caption" data-graph-bounds="471 537.4 711 572.2">
+    <text x="591" y="565" font-size="30" fill="#5cd0b3">响应沿调用链返回</text>
+  </g>
+  <g id="browser" data-graph-role="node" data-node-id="browser" data-graph-bounds="56 264 154 336">
+    <use xlink:href="#browser-symbol" x="105" y="300"/>
+  </g>
+  <g id="cdn" data-graph-role="node" data-node-id="cdn" data-graph-bounds="290 251 410 349">
+    <use xlink:href="#globe-symbol" x="350" y="300"/>
+  </g>
+  <g id="lb" data-graph-role="node" data-node-id="lb" data-graph-bounds="552 260 632 340">
+    <circle cx="592" cy="300" r="40" fill="#051922" stroke="#79d8ee" stroke-width="3.6"/>
+    <text x="591" y="311" font-size="40" fill="#f7f8fa" class="math">L<tspan dy="7" font-size="23">4</tspan></text>
+  </g>
+  <g id="gw-top" data-graph-role="node" data-node-id="gw-top" data-graph-bounds="813 170 861 218">
+    <circle cx="837" cy="194" r="24" fill="#04101b" stroke="#4984a4" stroke-width="2.8"/>
+    <circle cx="837" cy="194" r="5" fill="#4984a4"/>
+  </g>
+  <g id="gw" data-graph-role="node" data-node-id="gw" data-graph-bounds="802 265 872 335">
+    <circle cx="837" cy="300" r="35" fill="#051922" stroke="#79d8ee" stroke-width="3.6"/>
+    <text x="836" y="311" font-size="40" fill="#f7f8fa" class="math">L<tspan dy="7" font-size="23">7</tspan></text>
+  </g>
+  <g id="gw-bottom" data-graph-role="node" data-node-id="gw-bottom" data-graph-bounds="813 382 861 430">
+    <circle cx="837" cy="406" r="24" fill="#04101b" stroke="#4984a4" stroke-width="2.8"/>
+    <circle cx="837" cy="406" r="5" fill="#4984a4"/>
+  </g>
+  <g id="app-top" data-graph-role="node" data-node-id="app-top" data-graph-bounds="1054 170 1102 218">
+    <circle cx="1078" cy="194" r="24" fill="#04101b" stroke="#4984a4" stroke-width="2.8"/>
+    <circle cx="1078" cy="194" r="5" fill="#4984a4"/>
+  </g>
+  <g id="app" data-graph-role="node" data-node-id="app" data-graph-bounds="1043 265 1113 335">
+    <circle cx="1078" cy="300" r="35" fill="#051922" stroke="#79d8ee" stroke-width="3.6"/>
+    <use xlink:href="#spark" x="1078" y="300"/>
+  </g>
+  <g id="app-bottom" data-graph-role="node" data-node-id="app-bottom" data-graph-bounds="1054 382 1102 430">
+    <circle cx="1078" cy="406" r="24" fill="#04101b" stroke="#4984a4" stroke-width="2.8"/>
+    <circle cx="1078" cy="406" r="5" fill="#4984a4"/>
+  </g>
+  <g id="cache" data-graph-role="node" data-node-id="cache" data-graph-bounds="1286 171 1376 245">
+    <use xlink:href="#cache-symbol" x="1331" y="208"/>
+  </g>
+  <g id="db" data-graph-role="node" data-node-id="db" data-graph-bounds="1293 353 1369 429">
+    <use xlink:href="#data-symbol" x="1331" y="391" color="#58c4dd"/>
+  </g>
+  <g id="client-caption" data-graph-role="reserved" data-node-id="client-caption" data-graph-bounds="41 446.72 169 486.16">
+    <text x="105" y="478" font-size="34" fill="#f7f8fa">浏览器</text>
+  </g>
+  <g id="edge-caption" data-graph-role="reserved" data-node-id="edge-caption" data-graph-bounds="257 446.72 443 486.16">
+    <text x="350" y="478" font-size="34" fill="#f7f8fa">CDN 边缘</text>
+  </g>
+  <g id="lb-caption" data-graph-role="reserved" data-node-id="lb-caption" data-graph-bounds="487 446.72 697 486.16">
+    <text x="592" y="478" font-size="34" fill="#f7f8fa">四层负载均衡</text>
+  </g>
+  <g id="gw-caption" data-graph-role="reserved" data-node-id="gw-caption" data-graph-bounds="752 446.72 922 486.16">
+    <text x="837" y="478" font-size="34" fill="#f7f8fa">七层网关</text>
+  </g>
+  <g id="app-caption" data-graph-role="reserved" data-node-id="app-caption" data-graph-bounds="993 446.72 1163 486.16">
+    <text x="1078" y="478" font-size="34" fill="#f7f8fa">应用实例</text>
+  </g>
+  <g id="db-caption" data-graph-role="reserved" data-node-id="db-caption" data-graph-bounds="1264 446.72 1398 486.16">
+    <text x="1331" y="478" font-size="34" fill="#f7f8fa">数据库</text>
+  </g>
+  <g id="cache-caption" data-graph-role="reserved" data-node-id="cache-caption" data-graph-bounds="1297 253.72 1365 293.16">
+    <text x="1331" y="285" font-size="34" fill="#f7f8fa">缓存</text>
+  </g>
+  <g id="https" data-graph-role="reserved" data-node-id="https" data-graph-bounds="164 255.16 276 286.48">
+    <text x="220" y="280" font-size="27" fill="#ffff52">HTTPS</text>
+  </g>
+  <g id="origin" data-graph-role="reserved" data-node-id="origin" data-graph-bounds="437 255.16 517 286.48">
+    <text x="477" y="280" font-size="27" fill="#ffff52">回源</text>
+  </g>
+  <g id="connection" data-graph-role="reserved" data-node-id="connection" data-graph-bounds="672 255.16 764 286.48">
+    <text x="718" y="280" font-size="27" fill="#ffff52">按连接</text>
+  </g>
+  <g id="route" data-graph-role="reserved" data-node-id="route" data-graph-bounds="912 255.16 1004 286.48">
+    <text x="958" y="280" font-size="27" fill="#ffff52">按请求</text>
+  </g>
+  <g id="lookup" data-graph-role="reserved" data-node-id="lookup" data-graph-bounds="1152 175.16 1216 206.48">
+    <text x="1184" y="200" font-size="27" fill="#ffff52">先查</text>
+  </g>
+  <g id="miss" data-graph-role="reserved" data-node-id="miss" data-graph-bounds="1137 395.16 1233 426.48">
+    <text x="1185" y="420" font-size="27" fill="#ffff52">未命中</text>
+  </g>
+</svg>

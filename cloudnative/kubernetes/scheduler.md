@@ -46,7 +46,7 @@ spec:
 
 ### Node & Pod Affinity 亲和性调度
 
-nodeSelector 只能简单的根据标签是否相等来进行调度，会被逐渐弃用。现在更推荐使用拥有更强大的节点关联规则，调度更加灵活的 `Node/Pod Affinity` （亲和度） 进行调度。
+nodeSelector 只能简单的根据标签是否相等来进行调度。如果需要更强大的节点关联规则，可以使用调度更加灵活的 `Node/Pod Affinity` （亲和度） 进行调度。
 亲和性规则分为 `Node Affinity` 节点亲和度和 `Pod Affinity` Pod 亲和度两种。
 
 首先我们来看 `Node Affinity` （节点亲和度）的示例：
@@ -56,7 +56,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: with-node-affinity
-Spec:
+spec:
   # 设置亲和度
   affinity:
     # 设置节点亲和度
@@ -81,7 +81,7 @@ Spec:
             - another-node-label-value
   containers:
   - name: with-node-affinity
-    image: k8s.gcr.io/pause:2.0
+    image: registry.k8s.io/pause:2.0
 ```
 
 我们来看下各个配置的含义，首先 Node Affinity 要指定规则类型，有两种类型的亲和规则：
@@ -152,7 +152,7 @@ spec:
           topologyKey: topology.kubernetes.io/zone
   containers:
   - name: with-pod-affinity
-    image: k8s.gcr.io/pause:2.0
+    image: registry.k8s.io/pause:2.0
 ```
  
  不过在官网的建议中，Pod 亲和、反亲和的调度规则会降低集群的调度速度，因此不建议在超过数百个节点中的集群中使用。
@@ -191,6 +191,8 @@ spec:
 
 **Pod 对特定资源类型的请求/约束值是 Pod 中各容器对该类型资源的请求/约束值的总和。**
 
+另外从 1.38 版本开始，Kubernetes 稳定支持直接在 Pod 的 `spec.resources` 中为整个 Pod 设置 requests 和 limits，由 Pod 中的容器共享，此时以 Pod 上设置的值为准。
+
 我们看下面的例子， Pod 有两个 Container，每个 Container 请求 500 毫核 CPU 和 1GB 内存， 每个容器的资源约束为 2000 毫核 CPU 和 2GB 内存。 因此 kube-scheduler 会认为该 Pod 的资源请求数为两个容器的 request 之和，即 1 核 CPU 和 2GB 内存。kube-scheduler 会去寻找满足该资源请求的节点。
 
 ```yaml
@@ -223,7 +225,7 @@ spec:
         cpu: "2000m"
 ```
 
-谷歌在其 [Brog](https://static.googleusercontent.com/media/research.google.com/zh-CN//pubs/archive/43438.pdf) 论文中指出，在实际操作中人们往往会过度请求资源。大多数实际运行的应用真正用到的资源往往远小于其所请求的配额。
+谷歌在其 [Borg](https://static.googleusercontent.com/media/research.google.com/zh-CN//pubs/archive/43438.pdf) 论文中指出，在实际操作中人们往往会过度请求资源。大多数实际运行的应用真正用到的资源往往远小于其所请求的配额。
 
 Kubernetes 使用上述两个配置项来设定资源的使用，并且基于该配置项确定 Pod 的服务质量等级（Quality of Service Level，QoS Level）：
 
@@ -235,7 +237,7 @@ QoS 等级有三类，基于 limits 和 requests 确定：
 
 - **BestEffort**: Pod 中容器都没有设置 limits 和 requests，资源不足时优先杀死这类 Pod。
 
-简单来说，就是只有 Pod 中所有容器都达到 Guaranteed 级别，Pod 才会达到 Guaranteed 级别。而只要有一个容器没有达到 Guaranteed 级别，Pod 就会降到 Burstable 级别。如果有一个容器没有设置 limits 和 requests，则 Pod 会降到 BestEffort 级别。
+简单来说，就是只有 Pod 中所有容器都达到 Guaranteed 级别，Pod 才会达到 Guaranteed 级别。而只要有一个容器没有达到 Guaranteed 级别，Pod 就会降到 Burstable 级别。只有所有容器都没有设置 limits 和 requests 时，Pod 才是 BestEffort 级别。
 
 | CPU requests vs limits | Memory requests vs limits | Container QoS | 
 |--|--|--|
@@ -256,7 +258,7 @@ QoS 等级有三类，基于 limits 和 requests 确定：
 给 Node 打污点的命令格式如下：
 
 ```bash
-$ kubectl taint nodes node name key=value:taint effect
+$ kubectl taint nodes <node-name> <key>=<value>:<effect>
 ```
 
 - **key** 代表 taint 的键
@@ -304,6 +306,9 @@ redis   1/1     Running   0          58s   10.32.0.8   vm-0-4-ubuntu   <none>   
 移除污点的方式很简单，在污点最后面加 - 即可，如下：
 
 ```bash
+$ kubectl taint node node2 node-type=production:NoSchedule-
+node/node2 untainted
+
 $ kubectl taint node node2 isProduct=:NoSchedule-
 node/node2 untainted
 ```
@@ -346,11 +351,11 @@ spec:
 operator 有两种：
 
 - **Equal**：这是默认值，表示容忍某个 key 等于 value，并且 effect 为对应效果的污点。
-- **Exists**：用于判断没有 value 的污点，表示容忍如果某个 key 存在且 effect 为对应效果的污点。
+- **Exists**：不关心 value 的值，表示只要某个 key 存在且 effect 为对应效果，就容忍该污点。
 
 另外这里还有两种特殊情况:
 
-- key 为空并且 operator 为 Exists，表示容忍所有污点
+- key 为空并且 operator 为 Exists，表示匹配所有的 key，如果 effect 也为空，则容忍所有污点。
 - effect 为空，表示容忍所有与 key 匹配的污点。
 
 ```yaml
@@ -401,7 +406,7 @@ Kubernetes 默认设置了一系列阈值，当不可压缩资源达到阈值时
 ```bash
 - memory.available < 100Mi # 可用内存
 - nodefs.available < 10%   # 可用磁盘空间
-- nodefs.inodesFree < 5%   # 文件系统可用 inode 是数量
+- nodefs.inodesFree < 5%   # 文件系统可用 inode 的数量
 - imagefs.available < 15%  # 可用的容器运行时镜像存储空间
 ```
 
@@ -413,7 +418,7 @@ Kubernetes 默认设置了一系列阈值，当不可压缩资源达到阈值时
 
 之所以出现这样更加细化的概念，是因为驱逐 Pod 是一种危险行为，可能导致服务中断，因此需要兼顾系统短时间的资源波动和资源剧烈消耗影响到高服务质量的 Pod 甚至集群节点的情况。
 
-Kubelet 启动时默认配置文件是 `/etc/kubernetes/kubelet-config.yaml`，可以通过修改该文件 然后重启 Kubelet 来修改上述阈值配置，示例如下：
+Kubelet 的配置文件由启动参数 `--config` 指定，使用 kubeadm 部署时一般是 `/var/lib/kubelet/config.yaml`，使用 Kubespray 部署时一般是 `/etc/kubernetes/kubelet-config.yaml`。可以通过修改该文件然后重启 Kubelet 来修改上述阈值配置。需要注意的是，只要修改了其中一个硬驱逐阈值，其他没有写出的阈值默认会变为 0，因此要将所有的阈值都写上，示例如下：
 
 ```yaml
 apiVersion: kubelet.config.k8s.io/v1beta1
@@ -422,11 +427,13 @@ nodeStatusUpdateFrequency: "10s"
 failSwapOn: True
 ...
 ...
-# 配置硬驱逐阈值
 eventRecordQPS: 5
+# 配置硬驱逐阈值
 evictionHard:
-  nodefs.available:  "5%"
-  imagefs.available:  "5%"
+  memory.available: "100Mi"
+  nodefs.available: "5%"
+  nodefs.inodesFree: "5%"
+  imagefs.available: "5%"
 ```
 
 ### 调度过程
@@ -441,15 +448,15 @@ Kubernetes 调度过程图所示：
 
 主要有下面几个步骤：
 
-- **Informer Loop**: 持续监听 etcd 中的资源信息，当 Pod、Node 信息发生变化时触发监听，更新调度缓存和调度队列。
+- **Informer Loop**: 通过 api-server 持续监听集群中的资源信息，当 Pod、Node 信息发生变化时触发监听，更新调度缓存和调度队列。
 
 - **Scheduler Loop**: 该步骤主要是从优先级调度队列中获取要调度的 Pod，并基于调度缓存中的信息进行调度决策，主要有如下过程：
 
 	- **Predicates: 过滤阶段**，本质上是一组节点过滤器，基于一系列的过滤策略，包括我们上面提到的这些调度规则的设定，比如亲和度都是在这里起作用。只有满足条件的节点才会被筛选出来。
 
-	- **Priorities: 打分阶段**，所有可用节点被过滤筛选出来后会进入打分阶段，基于各种打分规则给 Node 打分以选出最合适的节点后进行调度。具体的过滤、打分策略可以参考文档  [Scheduling Policies](https://kubernetes.io/docs/reference/scheduling/policies/)。
+	- **Priorities: 打分阶段**，所有可用节点被过滤筛选出来后会进入打分阶段，基于各种打分规则给 Node 打分以选出最合适的节点后进行调度。Predicates 和 Priorities 是早期的叫法，在后面提到的调度框架中分别对应 Filter 和 Score，具体的过滤、打分插件可以参考文档 [Scheduler Configuration](https://kubernetes.io/docs/reference/scheduling/config/)。
 
-	- **Bind**：经过过滤打分最终选出合适的 Node 后，会更新本地调度缓存闭关通过异步请求的方式更新 Etcd 中 Pod 的 nodeName 属性。这样如果调度成功则本地缓存与 Etcd 中的信息向保持一致，如果调度失败，则会通过 Informer 循环更新本地缓存，重新调度。
+	- **Bind**：经过过滤打分最终选出合适的 Node 后，会更新本地调度缓存并通过异步请求的方式更新 Etcd 中 Pod 的 nodeName 属性。这样如果调度成功则本地缓存与 Etcd 中的信息相互保持一致，如果调度失败，则会通过 Informer 循环更新本地缓存，重新调度。
 
 另外为了提升调度性能：
 - 调度过程全程只和本地缓存通信，只有在最后的 bind 阶段才会向 api-server 发起异步通信。
@@ -457,7 +464,7 @@ Kubernetes 调度过程图所示：
 
 ### 自定义调度器
 
-除了默认的 Kubernetes 默认提供的调度器，我们还可以自定义调度器并在集群中部署多个调度器，然后在创建  Pod 选择使用的调度器。
+除了 Kubernetes 默认提供的调度器，我们还可以自定义调度器并在集群中部署多个调度器，然后在创建 Pod 时选择使用的调度器。
 
 下面是一个基于官方的 scheduler 的例子，在集群中部署另一个调度器。
 
@@ -492,40 +499,8 @@ spec:
         livenessProbe:
           httpGet:
             path: /healthz
-            port: 10251
-          initialDelaySeconds: 15
-        name: kube-second-scheduler
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  labels:
-    component: scheduler
-    tier: control-plane
-  name: my-scheduler
-  namespace: kube-system
-spec:
-  selector:
-    matchLabels:
-      component: scheduler
-      tier: control-plane
-  replicas: 1
-  template:
-    metadata:
-      labels:
-        component: scheduler
-        tier: control-plane
-        version: second
-    spec:
-      serviceAccountName: my-scheduler
-      containers:
-      - command:
-        - /usr/local/bin/kube-scheduler
-        - --config=/etc/kubernetes/my-scheduler/my-scheduler-config.yaml
-        image: gcr.io/my-gcp-project/my-kube-scheduler:1.0
-        livenessProbe:
-          httpGet:
-            path: /healthz
-            port: 10251
+            port: 10259
+            scheme: HTTPS
           initialDelaySeconds: 15
         name: kube-second-scheduler
 ```
@@ -544,7 +519,7 @@ spec:
 
 在开发完成后，Kubernetes 提供了 [KubeSchedulerConfiguration](https://kubernetes.io/docs/reference/scheduling/config/#multiple-profiles) 配置资源，允许我们配置多个调度器信息，并且可以为每个调度器指定不同的插件组合。
 
-比我我们基于框架实现一个 my-scheduler 调度器，然后做部署：
+比如我们基于框架实现一个 my-scheduler 调度器，然后做部署：
 
 ```yaml
 apiVersion: apps/v1
@@ -578,13 +553,12 @@ spec:
         configMap:
           name: my-scheduler-config
 ```
-部署完成后，通过 KubeSchedulerConfiguration 修改 kube-scheduler 的配置，将我们的自定义调度器配置进去。
+其中名为 my-scheduler-config 的 ConfigMap 保存的就是 KubeSchedulerConfiguration 配置，在这里启用我们自定义的插件。因为插件是编译在 my-scheduler 中的，所以该配置要提供给 my-scheduler，而不是集群默认的 kube-scheduler。
 
-```
+```yaml
 apiVersion: kubescheduler.config.k8s.io/v1
 kind: KubeSchedulerConfiguration
 profiles:
-- schedulerName: default-scheduler
 - schedulerName: my-scheduler   # Pod 用这个名字调度
   plugins:
     filter:
@@ -599,7 +573,7 @@ profiles:
       weight: 10
 ```
 
-调度可能是 Kubernetes 被讨论最多的话题之一，尤其是在现代大模型训练场景下，对调度策略的要求变得愈加严格和复杂，像 [Volcano]() 的 批处理任务（Batch）和 AI 任务调度、[Ray](https://github.com/ray-project/ray) 的资源感知调度、[Koordinator](https://koordinator.sh/) 基于异构混部的负载感知、潮汐调度都是新出的框架。
+调度可能是 Kubernetes 被讨论最多的话题之一，尤其是在现代大模型训练场景下，对调度策略的要求变得愈加严格和复杂，像 [Volcano](https://volcano.sh/) 的 批处理任务（Batch）和 AI 任务调度、[Ray](https://github.com/ray-project/ray) 的资源感知调度、[Koordinator](https://koordinator.sh/) 基于异构混部的负载感知、潮汐调度都是新出的框架。Kubernetes 自身也从 1.35 版本开始引入 [Gang Scheduling](https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/)，将一组 Pod 作为整体进行调度，目前处于 Beta 阶段。
 
 这是一个能够一通百通的技术方向，从 Linux 内核线程调度、Kubernetes Pod 调度到 Golang 的 goroutine 调度，再到各类任务调度，对技术深度有追求的同学不妨在这个领域深入钻研一下。
 

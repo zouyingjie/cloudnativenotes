@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 470" width="1000" height="470">
+  <title id="title">任务状态的流转</title>
+  <desc id="desc">调度器到点生成任务，状态为 PENDING。执行器领取任务后状态变为 RUNNING，执行编号加 1。执行成功变为 SUCCESS，心跳超时或执行失败时恢复为 PENDING 等待重试，重试次数用完后变为 FAILED。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .state { font:600 27px Menlo,Consolas,monospace }
+      .line { stroke-width:3; fill:none; stroke-linejoin:round }
+    </style>
+  </defs>
+  <rect width="1000" height="470" rx="16" fill="#070b11"/>
+  <rect width="1000" height="470" rx="16" fill="url(#grid)"/>
+  <g fill="#0d1520" stroke-width="3">
+    <rect x="50" y="180" width="200" height="96" rx="10" stroke="#ffff74"/>
+    <rect x="400" y="180" width="200" height="96" rx="10" stroke="#58c4dd"/>
+    <rect x="770" y="70" width="190" height="96" rx="10" stroke="#83c167"/>
+    <rect x="770" y="290" width="190" height="96" rx="10" stroke="#ff9966"/>
+  </g>
+  <g fill="#aebdcc">
+    <text x="150" y="221" class="state" fill="#ffff74">PENDING</text>
+    <text x="150" y="257">等待执行</text>
+    <text x="500" y="221" class="state" fill="#58c4dd">RUNNING</text>
+    <text x="500" y="257">正在执行</text>
+    <text x="865" y="111" class="state" fill="#83c167">SUCCESS</text>
+    <text x="865" y="147">执行成功</text>
+    <text x="865" y="331" class="state" fill="#ff9966">FAILED</text>
+    <text x="865" y="367">执行失败</text>
+  </g>
+  <text x="150" y="76" fill="#f5f6f9">到点生成任务</text>
+  <path class="line" d="M150 96V162" stroke="#e6edf6"/>
+  <path d="M150 178l-8 -21 8 5 8 -5Z" fill="#e6edf6"/>
+  <text x="325" y="209" fill="#58c4dd">领取任务</text>
+  <path class="line" d="M252 228H382" stroke="#58c4dd"/>
+  <path d="M398 228l-21 -8 5 8 -5 8Z" fill="#58c4dd"/>
+  <text x="325" y="263" fill="#58c4dd">执行编号 +1</text>
+  <path class="line" d="M602 212H650V118H752" stroke="#83c167"/>
+  <path d="M768 118l-21 -8 5 8 -5 8Z" fill="#83c167"/>
+  <text x="700" y="100" fill="#83c167">执行完成</text>
+  <path class="line" d="M602 244H650V338H752" stroke="#ff9966"/>
+  <path d="M768 338l-21 -8 5 8 -5 8Z" fill="#ff9966"/>
+  <text x="682" y="374" fill="#ff9966">重试次数用完</text>
+  <path class="line" d="M500 278V390H150V294" stroke="#cba6f7"/>
+  <path d="M150 278l-8 21 8 -5 8 5Z" fill="#cba6f7"/>
+  <text x="325" y="374" fill="#cba6f7">心跳超时或执行失败</text>
+  <text x="325" y="424" fill="#cba6f7">等待重试</text>
+</svg>

@@ -17,8 +17,8 @@ export const sidebar = [
         children: [
           '/common-design/modeling/history.md',
           '/common-design/modeling/innodb.md',
-          '/common-design/modeling/index.md',
           '/common-design/modeling/newsql.md',
+          '/common-design/modeling/index.md',
         ],
       },
       {
@@ -34,6 +34,7 @@ export const sidebar = [
         link: '/common-design/testing/unit-test',
         children: [
           '/common-design/testing/unit-test',
+          '/common-design/testing/integration',
           '/common-design/testing/function',
           '/common-design/testing/contract',
           '/common-design/testing/load',
@@ -57,9 +58,9 @@ export const sidebar = [
       '/distributed-system-theory/overview.md',
       '/distributed-system-theory/sharding.md',
       '/distributed-system-theory/replication.md',
-      '/distributed-system-theory/transaction.md',
       '/distributed-system-theory/clock.md',
       '/distributed-system-theory/consistency-consensus.md',
+      '/distributed-system-theory/transaction.md',
     ],
   },
   {
@@ -136,9 +137,11 @@ export const sidebar = [
         link: '/cloudnative/service/dependency',
         children: [
           '/cloudnative/service/dependency',
-          '/cloudnative/service/stack',
           '/cloudnative/service/discovery',
           '/cloudnative/service/lifecycle',
+          '/cloudnative/service/scale',
+          '/cloudnative/service/stack',
+          '/cloudnative/service/availability',
         ],
       },
       {
@@ -147,8 +150,8 @@ export const sidebar = [
         children: [
           '/cloudnative/traffic/overview',
           '/cloudnative/traffic/routing',
+          '/cloudnative/traffic/shaping',
           '/cloudnative/traffic/resilience',
-          '/cloudnative/traffic/publish',
         ],
       },
       {

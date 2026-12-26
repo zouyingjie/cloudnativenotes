@@ -1,0 +1,89 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1390" viewBox="0 0 1600 1390" role="img" aria-labelledby="title description">
+  <title id="title">多级分流</title>
+  <desc id="description">以读取请求为例：能在当前层完成的及时返回，需要继续处理的部分才进入下一层。</desc>
+  <rect x="0" y="0" width="1600" height="1390" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">多级分流</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">以读取请求为例：能在当前层完成的及时返回，需要继续处理的部分才进入下一层。</text>
+  <polyline points="60,208 130,208" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="130.00,208.00 116.00,202.00 116.00,214.00" fill="#2264AD" />
+  <text x="150" y="217" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">业务请求（响应沿调用链返回）</text>
+  <polyline points="910,208 980,208" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="980.00,208.00 966.00,202.00 966.00,214.00" fill="#766294" />
+  <text x="1000" y="217" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">寻址 / 配置，不转发业务请求</text>
+  <rect x="60" y="260" width="360" height="112" rx="14" fill="#F6F2FA" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="306" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">DNS 解析器</text>
+  <text x="84" y="348" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">需要解析时返回入口地址</text>
+  <rect x="1160" y="260" width="380" height="112" rx="14" fill="#F6F2FA" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1184" y="306" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">控制器 / 服务发现</text>
+  <text x="1184" y="348" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">下发路由与可用端点</text>
+  <polyline points="180,460 180,372" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="180.00,372.00 174.00,386.00 186.00,386.00" fill="#766294" />
+  <polyline points="300,372 300,460" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="300.00,460.00 306.00,446.00 294.00,446.00" fill="#766294" />
+  <text x="120" y="423" fill="#766294" font-size="24" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">查询</text>
+  <text x="320" y="423" fill="#766294" font-size="24" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">地址</text>
+  <polyline points="1350,372 1350,460" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="1350.00,460.00 1356.00,446.00 1344.00,446.00" fill="#766294" />
+  <text x="1374" y="423" fill="#766294" font-size="24" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">规则 / 端点</text>
+  <rect x="60" y="460" width="360" height="195" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="506" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">浏览器与本地缓存</text>
+  <text x="84" y="548" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">检查响应能否直接复用</text>
+  <text x="84" y="584" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">需要联网时解析、建连</text>
+  <rect x="610" y="460" width="380" height="195" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="634" y="506" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">边缘入口</text>
+  <text x="634" y="548" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">CDN 缓存 / WAF / TLS</text>
+  <text x="634" y="584" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">处理需到达边缘的请求</text>
+  <rect x="1160" y="460" width="380" height="195" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1184" y="506" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">源站入口</text>
+  <text x="1184" y="548" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">四层 LB / 七层网关</text>
+  <text x="1184" y="584" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">选择目标服务与实例</text>
+  <polyline points="420,556 610,556" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="610.00,556.00 596.00,550.00 596.00,562.00" fill="#2264AD" />
+  <text x="515" y="531" fill="#2264AD" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">需访问网络</text>
+  <polyline points="990,556 1160,556" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1160.00,556.00 1146.00,550.00 1146.00,562.00" fill="#2264AD" />
+  <text x="1075" y="531" fill="#2264AD" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">需回源</text>
+  <rect x="60" y="755" width="360" height="120" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="801" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">本地完成</text>
+  <text x="84" y="843" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">无需本次网络访问</text>
+  <rect x="610" y="755" width="380" height="120" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="634" y="801" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">边缘完成</text>
+  <text x="634" y="843" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">缓存命中，无需回源</text>
+  <polyline points="240,655 240,755" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="240.00,755.00 246.00,741.00 234.00,741.00" fill="#147C78" />
+  <text x="262" y="710" fill="#147C78" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">命中</text>
+  <polyline points="800,655 800,755" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="800.00,755.00 806.00,741.00 794.00,741.00" fill="#147C78" />
+  <text x="822" y="710" fill="#147C78" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">命中</text>
+  <rect x="1160" y="755" width="380" height="160" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1184" y="801" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">应用实例</text>
+  <text x="1184" y="843" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">校验请求，执行业务</text>
+  <text x="1184" y="879" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">先查询所需业务数据</text>
+  <polyline points="1350,655 1350,755" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1350.00,755.00 1356.00,741.00 1344.00,741.00" fill="#2264AD" />
+  <rect x="1160" y="1035" width="380" height="160" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1184" y="1081" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务端缓存</text>
+  <text x="1184" y="1123" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">进程内 / 共享缓存</text>
+  <text x="1184" y="1159" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">应用按业务语义使用</text>
+  <polyline points="1350,915 1350,1035" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1350.00,1035.00 1356.00,1021.00 1344.00,1021.00" fill="#2264AD" />
+  <text x="1372" y="980" fill="#2264AD" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">查询</text>
+  <rect x="610" y="1035" width="380" height="160" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="634" y="1081" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">组装应用响应</text>
+  <text x="634" y="1123" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">复用业务数据</text>
+  <text x="634" y="1159" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">减少后端查询</text>
+  <polyline points="1160,1115 990,1115" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="990.00,1115.00 1004.00,1121.00 1004.00,1109.00" fill="#147C78" />
+  <text x="1075" y="1090" fill="#147C78" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">命中</text>
+  <rect x="60" y="1035" width="360" height="160" rx="14" fill="#F5F8FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="1081" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">数据源</text>
+  <text x="84" y="1123" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">查询缺失的业务数据</text>
+  <text x="84" y="1159" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">结果按策略回填缓存</text>
+  <polyline points="1350,1195 1350,1250 240,1250 240,1195" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="240.00,1195.00 234.00,1209.00 246.00,1209.00" fill="#2264AD" />
+  <text x="720" y="1286" fill="#2264AD" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">缓存未命中，由应用查询数据源；缓存组件不负责代理全部业务访问</text>
+  <line x1="60" y1="1315" x2="1540" y2="1315" stroke="#CFD9E4" stroke-width="2" />
+  <text x="60" y="1360" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">图示为逻辑职责。缓存验证仍需联网；写入及其他依赖按业务需要访问，缓存回填和响应路径从略。</text>
+</svg>

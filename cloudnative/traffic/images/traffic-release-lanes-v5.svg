@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="562" viewBox="0 0 1080 562" role="img" aria-labelledby="title desc" xml:lang="zh-CN" data-graph-type="architecture" data-generator="fireworks-tech-graph" data-quality-profile="showcase">
+  <title id="title">版本泳道</title>
+  <desc id="desc">网关根据用户分组选择泳道。普通请求由 A v1 和 B v1 处理，灰度请求由 A v2 和 B v2 处理。两条泳道共用兼容的 C v1。</desc>
+  <style>
+    text { font-family: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; font-weight: 600; }
+    .math { font-family: "STIXGeneral", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+  </style>
+  <defs>
+    <marker id="arr-FFFF52" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FFFF52"/></marker>
+    <radialGradient id="glow-FFFF52"><stop stop-color="#FFFF52" stop-opacity=".96"/><stop offset=".2" stop-color="#FFFF52" stop-opacity=".65"/><stop offset=".52" stop-color="#FFFF52" stop-opacity=".16"/><stop offset="1" stop-color="#FFFF52" stop-opacity="0"/></radialGradient>
+    <marker id="arr-65D3EC" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#65D3EC"/></marker>
+    <radialGradient id="glow-65D3EC"><stop stop-color="#65D3EC" stop-opacity=".96"/><stop offset=".2" stop-color="#65D3EC" stop-opacity=".65"/><stop offset=".52" stop-color="#65D3EC" stop-opacity=".16"/><stop offset="1" stop-color="#65D3EC" stop-opacity="0"/></radialGradient>
+    <marker id="arr-66E2B8" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#66E2B8"/></marker>
+    <radialGradient id="glow-66E2B8"><stop stop-color="#66E2B8" stop-opacity=".96"/><stop offset=".2" stop-color="#66E2B8" stop-opacity=".65"/><stop offset=".52" stop-color="#66E2B8" stop-opacity=".16"/><stop offset="1" stop-color="#66E2B8" stop-opacity="0"/></radialGradient>
+    <marker id="arr-C7A6FF" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#C7A6FF"/></marker>
+    <radialGradient id="glow-C7A6FF"><stop stop-color="#C7A6FF" stop-opacity=".96"/><stop offset=".2" stop-color="#C7A6FF" stop-opacity=".65"/><stop offset=".52" stop-color="#C7A6FF" stop-opacity=".16"/><stop offset="1" stop-color="#C7A6FF" stop-opacity="0"/></radialGradient>
+    <marker id="arr-A0BDD4" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#A0BDD4"/></marker>
+    <radialGradient id="glow-A0BDD4"><stop stop-color="#A0BDD4" stop-opacity=".96"/><stop offset=".2" stop-color="#A0BDD4" stop-opacity=".65"/><stop offset=".52" stop-color="#A0BDD4" stop-opacity=".16"/><stop offset="1" stop-color="#A0BDD4" stop-opacity="0"/></radialGradient>
+    <marker id="arr-FF807B" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#FF807B"/></marker>
+    <radialGradient id="glow-FF807B"><stop stop-color="#FF807B" stop-opacity=".96"/><stop offset=".2" stop-color="#FF807B" stop-opacity=".65"/><stop offset=".52" stop-color="#FF807B" stop-opacity=".16"/><stop offset="1" stop-color="#FF807B" stop-opacity="0"/></radialGradient>
+    <marker id="arr-F5F7FA" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="19" markerHeight="14" refX="10" refY="3.5" orient="auto"><path d="M0 0 10 3.5 0 7 2.2 3.5Z" fill="#F5F7FA"/></marker>
+    <radialGradient id="glow-F5F7FA"><stop stop-color="#F5F7FA" stop-opacity=".96"/><stop offset=".2" stop-color="#F5F7FA" stop-opacity=".65"/><stop offset=".52" stop-color="#F5F7FA" stop-opacity=".16"/><stop offset="1" stop-color="#F5F7FA" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1080" height="562" fill="#000000" data-graph-role="background"/>
+  <g id="gateway" data-graph-role="node" data-node-id="gateway" data-graph-bounds="43 222 213 334">
+  <ellipse cx="128" cy="278" rx="85" ry="56" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="128" y="291" font-size="37" fill="#65D3EC" text-anchor="middle">网关</text>
+  </g>
+  <g id="shared" data-graph-role="node" data-node-id="shared" data-graph-bounds="873 222 1043 334">
+  <ellipse cx="958" cy="278" rx="85" ry="56" stroke="#65D3EC" stroke-width="3.2" fill="#04151C"/>
+  <text x="958" y="292" font-size="42" fill="#65D3EC" text-anchor="middle" class="math">C v1</text>
+  </g>
+  <g id="normal-a" data-graph-role="node" data-node-id="normal-a" data-graph-bounds="338 101 506 205">
+  <ellipse cx="422" cy="153" rx="84" ry="52" stroke="#66E2B8" stroke-width="3.2" fill="#041813"/>
+  <text x="422" y="167" font-size="42" fill="#66E2B8" text-anchor="middle" class="math">A v1</text>
+  </g>
+  <g id="normal-b" data-graph-role="node" data-node-id="normal-b" data-graph-bounds="623 101 791 205">
+  <ellipse cx="707" cy="153" rx="84" ry="52" stroke="#66E2B8" stroke-width="3.2" fill="#041813"/>
+  <text x="707" y="167" font-size="42" fill="#66E2B8" text-anchor="middle" class="math">B v1</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="gateway-normal-a" data-source="gateway" data-target="normal-a" d="M128 218 V153 H333" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="gateway-normal-a"><circle cx="225" cy="153" r="22.75" fill="url(#glow-66E2B8)"/><circle cx="225" cy="153" r="7" fill="#66E2B8"/><circle cx="225" cy="153" r="3.9200000000000004" fill="#FFFFF5"/></g>
+  <text x="231" y="129" font-size="34" fill="#66E2B8" text-anchor="middle" data-graph-role="label">普通流量</text>
+  <path data-graph-role="edge" data-edge-id="normal-a-normal-b" data-source="normal-a" data-target="normal-b" d="M511 153 H618" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="normal-a-normal-b"><circle cx="555" cy="153" r="19.5" fill="url(#glow-66E2B8)"/><circle cx="555" cy="153" r="6" fill="#66E2B8"/><circle cx="555" cy="153" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="normal-b-shared" data-source="normal-b" data-target="shared" d="M796 153 H958 V216" fill="none" stroke="#66E2B8" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-66E2B8)"/>
+  <g data-graph-role="decoration" data-owner="normal-b-shared"><circle cx="870" cy="153" r="22.75" fill="url(#glow-66E2B8)"/><circle cx="870" cy="153" r="7" fill="#66E2B8"/><circle cx="870" cy="153" r="3.9200000000000004" fill="#FFFFF5"/></g>
+  <g id="canary-a" data-graph-role="node" data-node-id="canary-a" data-graph-bounds="338 351 506 455">
+  <ellipse cx="422" cy="403" rx="84" ry="52" stroke="#FFFF52" stroke-width="3.2" fill="#211F05"/>
+  <text x="422" y="417" font-size="42" fill="#FFFF52" text-anchor="middle" class="math">A v2</text>
+  </g>
+  <g id="canary-b" data-graph-role="node" data-node-id="canary-b" data-graph-bounds="623 351 791 455">
+  <ellipse cx="707" cy="403" rx="84" ry="52" stroke="#FFFF52" stroke-width="3.2" fill="#211F05"/>
+  <text x="707" y="417" font-size="42" fill="#FFFF52" text-anchor="middle" class="math">B v2</text>
+  </g>
+  <path data-graph-role="edge" data-edge-id="gateway-canary-a" data-source="gateway" data-target="canary-a" d="M128 338 V403 H333" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="gateway-canary-a"><circle cx="225" cy="403" r="22.75" fill="url(#glow-FFFF52)"/><circle cx="225" cy="403" r="7" fill="#FFFF52"/><circle cx="225" cy="403" r="3.9200000000000004" fill="#FFFFF5"/></g>
+  <text x="231" y="379" font-size="34" fill="#FFFF52" text-anchor="middle" data-graph-role="label">灰度流量</text>
+  <path data-graph-role="edge" data-edge-id="canary-a-canary-b" data-source="canary-a" data-target="canary-b" d="M511 403 H618" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="canary-a-canary-b"><circle cx="555" cy="403" r="19.5" fill="url(#glow-FFFF52)"/><circle cx="555" cy="403" r="6" fill="#FFFF52"/><circle cx="555" cy="403" r="3.3600000000000003" fill="#FFFFF5"/></g>
+  <path data-graph-role="edge" data-edge-id="canary-b-shared" data-source="canary-b" data-target="shared" d="M796 403 H958 V340" fill="none" stroke="#FFFF52" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-FFFF52)"/>
+  <g data-graph-role="decoration" data-owner="canary-b-shared"><circle cx="870" cy="403" r="22.75" fill="url(#glow-FFFF52)"/><circle cx="870" cy="403" r="7" fill="#FFFF52"/><circle cx="870" cy="403" r="3.9200000000000004" fill="#FFFFF5"/></g>
+  <path data-graph-role="decoration" data-owner="brace" fill="#66E2B8" transform="translate(565 87) rotate(180)" d="M-222 0 C-218 13 -209 15 -192 15 H-23 Q-5 15 0 29 Q5 15 23 15 H192 C209 15 218 13 222 0 C214 9 205 10 192 10 H21 Q7 10 0 22 Q-7 10 -21 10 H-192 C-205 10 -214 9 -222 0Z"/>
+  <text x="565" y="47" font-size="33" fill="#66E2B8" text-anchor="middle" data-graph-role="label">默认路由</text>
+  <path data-graph-role="decoration" data-owner="brace" fill="#FFFF52" transform="translate(565 469) rotate(0)" d="M-222 0 C-218 13 -209 15 -192 15 H-23 Q-5 15 0 29 Q5 15 23 15 H192 C209 15 218 13 222 0 C214 9 205 10 192 10 H21 Q7 10 0 22 Q-7 10 -21 10 H-192 C-205 10 -214 9 -222 0Z"/>
+  <text x="565" y="532" font-size="33" fill="#FFFF52" text-anchor="middle" data-graph-role="label">x-lane: canary</text>
+</svg>

@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1090" viewBox="0 0 1600 1090" role="img" aria-labelledby="title description">
+  <title id="title">分层保护</title>
+  <desc id="description">入口限制进入速度，依赖边界限制并发与等待；如何返回结果，仍由业务语义决定。</desc>
+  <rect x="0" y="0" width="1600" height="1090" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">分层保护</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">入口限制进入速度，依赖边界限制并发与等待；如何返回结果，仍由业务语义决定。</text>
+  <rect x="60" y="285" width="190" height="220" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="331" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">调用方</text>
+  <text x="84" y="373" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">发送请求</text>
+  <rect x="330" y="285" width="240" height="220" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="354" y="331" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">入口网关</text>
+  <text x="354" y="373" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">租户 / 接口</text>
+  <text x="354" y="409" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">配额与限速</text>
+  <rect x="650" y="285" width="260" height="220" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="674" y="331" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">应用服务</text>
+  <text x="674" y="373" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">校验业务状态</text>
+  <text x="674" y="409" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">幂等与降级</text>
+  <rect x="990" y="285" width="280" height="220" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1014" y="331" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">依赖调用边界</text>
+  <text x="1014" y="373" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">并发许可</text>
+  <text x="1014" y="409" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">超时 / 熔断</text>
+  <text x="1014" y="445" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">受限重试</text>
+  <rect x="1350" y="285" width="190" height="220" rx="14" fill="#F5F8FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1374" y="331" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">下游服务</text>
+  <text x="1374" y="373" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">处理调用</text>
+  <polyline points="250,395 330,395" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="330.00,395.00 316.00,389.00 316.00,401.00" fill="#2264AD" />
+  <polyline points="570,395 650,395" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="650.00,395.00 636.00,389.00 636.00,401.00" fill="#2264AD" />
+  <polyline points="910,395 990,395" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="990.00,395.00 976.00,389.00 976.00,401.00" fill="#2264AD" />
+  <polyline points="1270,395 1350,395" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1350.00,395.00 1336.00,389.00 1336.00,401.00" fill="#2264AD" />
+  <line x1="450" y1="505" x2="450" y2="561" stroke="#CFD9E4" stroke-width="2" />
+  <line x1="450" y1="561" x2="280" y2="561" stroke="#CFD9E4" stroke-width="2" />
+  <line x1="280" y1="561" x2="280" y2="620" stroke="#CFD9E4" stroke-width="2" />
+  <line x1="780" y1="505" x2="780" y2="620" stroke="#CFD9E4" stroke-width="2" />
+  <line x1="1130" y1="505" x2="1130" y2="561" stroke="#CFD9E4" stroke-width="2" />
+  <line x1="1130" y1="561" x2="1310" y2="561" stroke="#CFD9E4" stroke-width="2" />
+  <line x1="1310" y1="561" x2="1310" y2="620" stroke="#CFD9E4" stroke-width="2" />
+  <rect x="60" y="620" width="440" height="280" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="666" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">入口额度</text>
+  <text x="84" y="708" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">超额流量尽早拒绝</text>
+  <text x="84" y="744" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">全局额度需要跨实例协调</text>
+  <text x="84" y="780" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">本地共享内存不等于全局配额</text>
+  <text x="84" y="816" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">配额依赖故障要有应急策略</text>
+  <rect x="560" y="620" width="440" height="280" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="584" y="666" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">业务结果</text>
+  <text x="584" y="708" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">降级需保持结果正确</text>
+  <text x="584" y="744" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">未知结果需要查询与核对</text>
+  <text x="584" y="780" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">缓存兜底需要标明时效</text>
+  <text x="584" y="816" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">关键记录不能静默丢弃</text>
+  <rect x="1060" y="620" width="480" height="280" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1084" y="666" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">调用保护</text>
+  <text x="1084" y="708" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">并发限制保护资源占用</text>
+  <text x="1084" y="744" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">截止时间限制无效等待</text>
+  <text x="1084" y="780" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">熔断减少持续失败的尝试</text>
+  <text x="1084" y="816" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">隔离让其他功能仍可运行</text>
+  <line x1="60" y1="964" x2="1540" y2="964" stroke="#CFD9E4" stroke-width="2" />
+  <text x="60" y="1012" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">恢复顺序：有限探测 → 确认依赖容量 → 逐步放量。新请求、重试与积压补偿共同占用容量。</text>
+  <text x="60" y="1055" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">调用保护可以位于 SDK 或代理；图中表示职责边界，不要求增加一个独立网关。</text>
+</svg>

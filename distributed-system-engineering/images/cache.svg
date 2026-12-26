@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" width="1000" height="720" role="img" aria-labelledby="title desc">
+  <title id="title">并发读写时旧值被重新写入缓存</title>
+  <desc id="desc">读请求 A 未命中缓存，从数据库读到 v1。写请求 B 提交新值 v2 并删除缓存，随后 A 才将 v1 写入缓存。此时缓存中的值是 v1，数据库中的值是 v2。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .value { font:600 27px Menlo,Consolas,monospace }
+      .lane { stroke:#687787; stroke-width:2; stroke-dasharray:5 7 }
+    </style>
+    <g id="request" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="3">
+      <rect x="-34" y="-25" width="68" height="50" rx="5" stroke="#e6edf6"/>
+      <path d="M-34 -11H34M-25 -18h3m6 0h3M-16 7h32M8 -1l8 8-8 8"/>
+    </g>
+    <g id="near" fill="currentColor">
+      <circle r="5.5"/>
+      <path d="M0 0H244" stroke="currentColor" stroke-width="3"/>
+      <path d="M260 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <g id="far" fill="currentColor">
+      <circle r="5.5"/>
+      <path d="M0 0H504" stroke="currentColor" stroke-width="3"/>
+      <path d="M520 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+  </defs>
+  <rect width="1000" height="720" rx="16" fill="#070b11"/>
+  <rect width="1000" height="720" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <use href="#request" x="110" y="54" color="#58c4dd"/>
+    <use href="#request" transform="translate(890 54) scale(-1 1)" color="#cba6f7"/>
+    <g stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round">
+      <path d="M370 26l36 16-36 16-36-16Z"/>
+      <path d="M334 54l36 16 36-16M334 66l36 16 36-16" stroke="#ff9966"/>
+      <ellipse cx="630" cy="36" rx="31" ry="10"/>
+      <path d="M599 36v36c0 13 62 13 62 0V36"/>
+      <path d="M599 54c0 13 62 13 62 0" stroke="#83c167"/>
+    </g>
+    <text x="110" y="124" class="major" fill="#58c4dd">读请求 A</text>
+    <text x="370" y="124" class="major">缓存</text>
+    <text x="630" y="124" class="major">数据库</text>
+    <text x="890" y="124" class="major" fill="#cba6f7">写请求 B</text>
+    <path class="lane" d="M110 145V380M370 145V262M370 400V610M630 145V471M630 544V610M890 145V536"/>
+    <g fill="#58c4dd" color="#58c4dd">
+      <text x="240" y="166">查询缓存</text>
+      <use href="#near" x="110" y="184"/>
+      <text x="240" y="229">未命中</text>
+      <use href="#near" transform="translate(370 247) scale(-1 1)"/>
+      <text x="370" y="294">查询数据库</text>
+      <use href="#far" x="110" y="313"/>
+      <text x="370" y="361">返回 <tspan class="value" fill="#ffff74">v1</tspan></text>
+      <use href="#far" transform="translate(630 380) scale(-1 1)"/>
+    </g>
+    <path d="M110 381V598" stroke="#58c4dd" stroke-width="3"/>
+    <circle cx="110" cy="483" r="6" fill="#ffff74"/>
+    <text x="220" y="492" fill="#aebdcc">暂存 <tspan class="value" fill="#ffff74">v1</tspan></text>
+    <g fill="#cba6f7" color="#cba6f7">
+      <text x="760" y="432">写入 <tspan class="value" fill="#83c167">v2</tspan> 并提交</text>
+      <use href="#near" transform="translate(890 450) scale(-1 1)"/>
+      <text x="630" y="505">删除对应的缓存</text>
+      <use href="#far" transform="translate(890 524) scale(-1 1)"/>
+    </g>
+    <text x="240" y="579" fill="#ff9966">回填旧值 <tspan class="value" fill="#ffff74">v1</tspan></text>
+    <use href="#near" x="110" y="598" color="#ff9966"/>
+    <path d="M45 632H955" stroke="#43505e" stroke-width="1.5"/>
+    <text x="370" y="683" class="major">缓存 <tspan fill="#ff9966">v1</tspan></text>
+    <text x="500" y="683" class="major" fill="#ff9966">≠</text>
+    <text x="630" y="683" class="major">数据库 <tspan fill="#83c167">v2</tspan></text>
+  </g>
+</svg>

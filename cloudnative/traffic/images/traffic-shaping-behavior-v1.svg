@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1530" viewBox="0 0 1600 1530" role="img" aria-labelledby="title description">
+  <title id="title">同一批请求，三种放行方式</title>
+  <desc id="description">示意条件：5 个请求同时到达，目标 10 次/秒；控制器空闲，首个可立即通过，不计处理时间。</desc>
+  <rect x="0" y="0" width="1600" height="1530" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">同一批请求，三种放行方式</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">示意条件：5 个请求同时到达，目标 10 次/秒；控制器空闲，首个可立即通过，不计处理时间。</text>
+  <rect x="60" y="210" width="1480" height="246" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <polyline points="495,373 1460,373" fill="none" stroke="#52657C" stroke-width="2" stroke-linejoin="round" />
+  <polygon points="1460.00,373.00 1446.00,367.00 1446.00,379.00" fill="#52657C" />
+  <line x1="535" y1="368" x2="535" y2="381" stroke="#52657C" stroke-width="2" />
+  <text x="535" y="419" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">0 ms</text>
+  <line x1="745" y1="368" x2="745" y2="381" stroke="#52657C" stroke-width="2" />
+  <text x="745" y="419" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">100 ms</text>
+  <line x1="955" y1="368" x2="955" y2="381" stroke="#52657C" stroke-width="2" />
+  <text x="955" y="419" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">200 ms</text>
+  <line x1="1165" y1="368" x2="1165" y2="381" stroke="#52657C" stroke-width="2" />
+  <text x="1165" y="419" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">300 ms</text>
+  <line x1="1375" y1="368" x2="1375" y2="381" stroke="#52657C" stroke-width="2" />
+  <text x="1375" y="419" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">400 ms</text>
+  <text x="84" y="272" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">直接拒绝超额请求</text>
+  <text x="84" y="316" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">不排队，也不允许突发</text>
+  <text x="84" y="356" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">最小放行间隔 100 ms</text>
+  <rect x="514" y="308" width="42" height="55" rx="6" fill="#2264AD" stroke="none" stroke-width="2" />
+  <text x="535" y="343" fill="#FFFFFF" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">1</text>
+  <text x="805" y="319" fill="#B44848" font-size="30" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">其余 4 个立即拒绝</text>
+  <rect x="60" y="490" width="1480" height="246" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <polyline points="495,653 1460,653" fill="none" stroke="#52657C" stroke-width="2" stroke-linejoin="round" />
+  <polygon points="1460.00,653.00 1446.00,647.00 1446.00,659.00" fill="#52657C" />
+  <line x1="535" y1="648" x2="535" y2="661" stroke="#52657C" stroke-width="2" />
+  <text x="535" y="699" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">0 ms</text>
+  <line x1="745" y1="648" x2="745" y2="661" stroke="#52657C" stroke-width="2" />
+  <text x="745" y="699" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">100 ms</text>
+  <line x1="955" y1="648" x2="955" y2="661" stroke="#52657C" stroke-width="2" />
+  <text x="955" y="699" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">200 ms</text>
+  <line x1="1165" y1="648" x2="1165" y2="661" stroke="#52657C" stroke-width="2" />
+  <text x="1165" y="699" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">300 ms</text>
+  <line x1="1375" y1="648" x2="1375" y2="661" stroke="#52657C" stroke-width="2" />
+  <text x="1375" y="699" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">400 ms</text>
+  <text x="84" y="552" fill="#9A6324" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">允许短时突发</text>
+  <text x="84" y="596" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">令牌桶容量 5，且已满</text>
+  <text x="84" y="636" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">令牌按 10 个/秒补充</text>
+  <rect x="513" y="629" width="44" height="17" rx="3" fill="#9A6324" stroke="none" stroke-width="2" />
+  <rect x="513" y="606" width="44" height="17" rx="3" fill="#9A6324" stroke="none" stroke-width="2" />
+  <rect x="513" y="583" width="44" height="17" rx="3" fill="#9A6324" stroke="none" stroke-width="2" />
+  <rect x="513" y="560" width="44" height="17" rx="3" fill="#9A6324" stroke="none" stroke-width="2" />
+  <rect x="513" y="537" width="44" height="17" rx="3" fill="#9A6324" stroke="none" stroke-width="2" />
+  <text x="805" y="599" fill="#9A6324" font-size="30" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">5 个在 t = 0 一起通过</text>
+  <rect x="60" y="770" width="1480" height="246" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <polyline points="495,933 1460,933" fill="none" stroke="#52657C" stroke-width="2" stroke-linejoin="round" />
+  <polygon points="1460.00,933.00 1446.00,927.00 1446.00,939.00" fill="#52657C" />
+  <line x1="535" y1="928" x2="535" y2="941" stroke="#52657C" stroke-width="2" />
+  <text x="535" y="979" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">0 ms</text>
+  <line x1="745" y1="928" x2="745" y2="941" stroke="#52657C" stroke-width="2" />
+  <text x="745" y="979" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">100 ms</text>
+  <line x1="955" y1="928" x2="955" y2="941" stroke="#52657C" stroke-width="2" />
+  <text x="955" y="979" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">200 ms</text>
+  <line x1="1165" y1="928" x2="1165" y2="941" stroke="#52657C" stroke-width="2" />
+  <text x="1165" y="979" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">300 ms</text>
+  <line x1="1375" y1="928" x2="1375" y2="941" stroke="#52657C" stroke-width="2" />
+  <text x="1375" y="979" fill="#52657C" font-size="23" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">400 ms</text>
+  <text x="84" y="832" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">匀速排队放行</text>
+  <text x="84" y="876" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">每隔 100 ms 放行一个</text>
+  <text x="84" y="916" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">等待必须有时间上限</text>
+  <rect x="514" y="868" width="42" height="55" rx="6" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="535" y="903" fill="#FFFFFF" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">1</text>
+  <rect x="724" y="868" width="42" height="55" rx="6" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="745" y="903" fill="#FFFFFF" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">2</text>
+  <rect x="934" y="868" width="42" height="55" rx="6" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="955" y="903" fill="#FFFFFF" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">3</text>
+  <rect x="1144" y="868" width="42" height="55" rx="6" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="1165" y="903" fill="#FFFFFF" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">4</text>
+  <rect x="1354" y="868" width="42" height="55" rx="6" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="1375" y="903" fill="#FFFFFF" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">5</text>
+  <text x="60" y="1063" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">若最多等待 250 ms，匀速队列中的第 4、5 个请求无法按时开始，应拒绝或改走其他处理路径。</text>
+  <text x="60" y="1105" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">这是行为对比，不是具体组件的边界测试；还需为业务处理与响应保留预算，并限制排队容量。</text>
+  <line x1="60" y1="1145" x2="1540" y2="1145" stroke="#CFD9E4" stroke-width="2" />
+  <text x="60" y="1200" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">预热控制的是另一件事：逐步提高可接纳的速率</text>
+  <text x="60" y="1250" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">新实例先承接较小负载，再逐步提高阈值。</text>
+  <text x="60" y="1295" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">阈值上升不等于请求均匀到达，也不会自动完成缓存预加载。</text>
+  <polyline points="980,1380 1490,1380" fill="none" stroke="#52657C" stroke-width="2" stroke-linejoin="round" />
+  <polygon points="1490.00,1380.00 1476.00,1374.00 1476.00,1386.00" fill="#52657C" />
+  <polyline points="980,1380 980,1210" fill="none" stroke="#52657C" stroke-width="2" stroke-linejoin="round" />
+  <polygon points="980.00,1210.00 974.00,1224.00 986.00,1224.00" fill="#52657C" />
+  <polyline points="985,1350 1110,1330 1220,1280 1360,1238 1475,1238" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1475.00,1238.00 1461.00,1232.00 1461.00,1244.00" fill="#766294" />
+  <text x="1055" y="1425" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">时间</text>
+  <text x="1000" y="1200" fill="#766294" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">允许速率（示意）</text>
+  <text x="60" y="1469" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">实际曲线由组件与配置决定；扩容、恢复和积压补偿时也要让总放行量符合下游容量。</text>
+</svg>

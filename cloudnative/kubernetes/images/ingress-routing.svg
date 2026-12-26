@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="672" height="322" role="img" aria-labelledby="title desc">
+  <title id="title">同一域名下按路径转发请求</title>
+  <desc id="desc">浏览器访问 www.example.com。四层负载均衡器将 TLS 连接转发给入口代理，代理终止 TLS，再按路径将 HTTP 请求直接转发给相应的后端 Pod。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:32px; font-weight:600 }
+      .code { font:600 26px Menlo,Consolas,monospace }
+      .note { font-size:25px }
+    </style>
+    <g id="client" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-37" y="-28" width="74" height="56" rx="5"/><path d="M-37 -12H37M-27 -20h3m6 0h3M-17 8H17M9 0l8 8-8 8" stroke="currentColor"/></g>
+    <g id="lb" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-30 0H0M0 0L24 -22M0 0L24 22" stroke="currentColor"/><circle cx="-30" r="6"/><circle r="7"/><circle cx="25" cy="-22" r="6"/><circle cx="25" cy="22" r="6"/></g>
+    <g id="proxy" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-34 28v-56H34v56M-21 28v-43H21v43"/><path d="M-39 8H39M28 -2l11 10-11 10" stroke="currentColor"/></g>
+    <g id="pod" fill="#070b11" stroke="#e6edf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -32L32 -15V17L0 34l-32 -17v-32Z"/><path d="M-32 -15L0 2l32 -17M0 2v32M-16 -23l32 17v14" stroke="currentColor"/></g>
+  </defs>
+  <rect width="960" height="460" rx="16" fill="#070b11"/>
+  <rect width="960" height="460" rx="16" fill="url(#grid)"/>
+  <g fill="#e6edf6">
+    <text x="480" y="54" class="major" fill="#58c4dd">https://www.example.com</text>
+    <path d="M57 80H903" stroke="#657689" stroke-width="2" fill="none"/>
+    <use href="#client" x="94" y="173" color="#58c4dd"/>
+    <use href="#lb" x="380" y="173" color="#cba6f7"/>
+    <use href="#proxy" x="777" y="173" color="#ff9966"/>
+    <text x="94" y="249" class="major" fill="#58c4dd">浏览器</text>
+    <text x="380" y="249" class="major" fill="#cba6f7">负载均衡器</text>
+    <text x="777" y="249" class="major" fill="#ff9966">反向代理</text>
+    <g transform="translate(151 173)" fill="#58c4dd"><circle r="5"/><path d="M0 0H157" stroke="#58c4dd" stroke-width="3" fill="none"/><path d="M169 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="235" y="145" fill="#58c4dd">HTTPS</text>
+    <g transform="translate(440 173)" fill="#cba6f7"><circle r="5"/><path d="M0 0H264" stroke="#cba6f7" stroke-width="3" fill="none"/><path d="M276 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="580" y="145" fill="#cba6f7">TCP 443</text>
+    <text x="777" y="112" class="note" fill="#ff9966">TLS 终止</text>
+    <path d="M777 266V391" stroke="#ff9966" stroke-width="3" fill="none"/>
+    <g transform="translate(777 308) rotate(180)" fill="#83c167"><circle r="5"/><path d="M0 0H441" stroke="#83c167" stroke-width="3" fill="none"/><path d="M453 0l-21 -9 5 9 -5 9Z"/></g>
+    <g transform="translate(777 391) rotate(180)" fill="#ffff74"><circle r="5"/><path d="M0 0H441" stroke="#ffff74" stroke-width="3" fill="none"/><path d="M453 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="537" y="291" class="code" fill="#83c167">GET /</text>
+    <text x="537" y="373" class="code" fill="#ffff74">GET /api/users</text>
+    <use href="#pod" x="84" y="308" color="#83c167"/>
+    <use href="#pod" x="84" y="391" color="#ffff74"/>
+    <text x="218" y="319" class="major" fill="#83c167">Nginx Pod</text>
+    <text x="218" y="401" class="major" fill="#ffff74">API Pod</text>
+    <text x="856" y="354" fill="#aebdcc">HTTP</text>
+  </g>
+</svg>

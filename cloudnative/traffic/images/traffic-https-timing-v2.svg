@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1290" viewBox="0 0 1600 1290" role="img" aria-labelledby="title description">
+  <title id="title">连接时序</title>
+  <desc id="description">TCP + TLS 1.3 的首次 HTTPS 请求：时间向下推进，斜线表示报文的单向传输。</desc>
+  <rect x="0" y="0" width="1600" height="1290" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">连接时序</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">TCP + TLS 1.3 的首次 HTTPS 请求：时间向下推进，斜线表示报文的单向传输。</text>
+  <text x="400" y="218" fill="#172B45" font-size="33" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">客户端</text>
+  <text x="1000" y="218" fill="#172B45" font-size="33" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">服务端</text>
+  <rect x="330" y="280" width="740" height="220" rx="0" fill="#F1F6FC" stroke="none" stroke-width="2" />
+  <rect x="330" y="500" width="740" height="220" rx="0" fill="#F0F8F6" stroke="none" stroke-width="2" />
+  <rect x="330" y="720" width="740" height="220" rx="0" fill="#FBF6EE" stroke="none" stroke-width="2" />
+  <line x1="300" y1="280" x2="1090" y2="280" stroke="#CFD9E4" stroke-width="2" stroke-dasharray="9 7" />
+  <text x="60" y="289" fill="#172B45" font-size="34" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">0 RTT</text>
+  <text x="60" y="330" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">发送 SYN</text>
+  <line x1="300" y1="500" x2="1090" y2="500" stroke="#CFD9E4" stroke-width="2" stroke-dasharray="9 7" />
+  <text x="60" y="509" fill="#172B45" font-size="34" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">1 RTT</text>
+  <text x="60" y="550" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">开始 TLS</text>
+  <line x1="300" y1="720" x2="1090" y2="720" stroke="#CFD9E4" stroke-width="2" stroke-dasharray="9 7" />
+  <text x="60" y="729" fill="#172B45" font-size="34" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">2 RTT</text>
+  <text x="60" y="770" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">发送请求</text>
+  <line x1="300" y1="940" x2="1090" y2="940" stroke="#CFD9E4" stroke-width="2" stroke-dasharray="9 7" />
+  <text x="60" y="949" fill="#172B45" font-size="34" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">3 RTT</text>
+  <text x="60" y="990" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">收到首字节</text>
+  <line x1="400" y1="244" x2="400" y2="972" stroke="#8EA1B8" stroke-width="2" />
+  <line x1="1000" y1="244" x2="1000" y2="972" stroke="#8EA1B8" stroke-width="2" />
+  <polyline points="400,280 1000,390" fill="none" stroke="#2264AD" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="1000.00,390.00 987.31,381.57 985.15,393.38" fill="#2264AD" />
+  <text x="700.0" y="319.0" fill="#2264AD" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" transform="rotate(10.389 700.0 319.0)">SYN</text>
+  <polyline points="1000,390 400,500" fill="none" stroke="#2264AD" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="400.00,500.00 414.85,503.38 412.69,491.57" fill="#2264AD" />
+  <text x="700.0" y="429.0" fill="#2264AD" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" transform="rotate(-10.389 700.0 429.0)">SYN + ACK</text>
+  <polyline points="400,500 1000,610" fill="none" stroke="#147C78" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="1000.00,610.00 987.31,601.57 985.15,613.38" fill="#147C78" />
+  <text x="700.0" y="539.0" fill="#147C78" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" transform="rotate(10.389 700.0 539.0)">ACK + ClientHello</text>
+  <polyline points="1000,610 400,720" fill="none" stroke="#147C78" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="400.00,720.00 414.85,723.38 412.69,711.57" fill="#147C78" />
+  <text x="700.0" y="649.0" fill="#147C78" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" transform="rotate(-10.389 700.0 649.0)">ServerHello … Finished</text>
+  <polyline points="400,720 1000,830" fill="none" stroke="#9A6324" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="1000.00,830.00 987.31,821.57 985.15,833.38" fill="#9A6324" />
+  <text x="700.0" y="759.0" fill="#9A6324" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" transform="rotate(10.389 700.0 759.0)">Finished + HTTP 请求</text>
+  <polyline points="1000,830 400,940" fill="none" stroke="#9A6324" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="400.00,940.00 414.85,943.38 412.69,931.57" fill="#9A6324" />
+  <text x="700.0" y="869.0" fill="#9A6324" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" transform="rotate(-10.389 700.0 869.0)">HTTP 响应首字节</text>
+  <line x1="1130" y1="285" x2="1130" y2="495" stroke="#2264AD" stroke-width="3" />
+  <line x1="1130" y1="285" x2="1150" y2="285" stroke="#2264AD" stroke-width="3" />
+  <line x1="1130" y1="495" x2="1150" y2="495" stroke="#2264AD" stroke-width="3" />
+  <text x="1170" y="376" fill="#2264AD" font-size="32" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">TCP 建连</text>
+  <text x="1170" y="421" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">客户端等待 1 RTT</text>
+  <line x1="1130" y1="505" x2="1130" y2="715" stroke="#147C78" stroke-width="3" />
+  <line x1="1130" y1="505" x2="1150" y2="505" stroke="#147C78" stroke-width="3" />
+  <line x1="1130" y1="715" x2="1150" y2="715" stroke="#147C78" stroke-width="3" />
+  <text x="1170" y="596" fill="#147C78" font-size="32" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">TLS 1.3 握手</text>
+  <text x="1170" y="641" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">再等待 1 RTT</text>
+  <line x1="1130" y1="725" x2="1130" y2="935" stroke="#9A6324" stroke-width="3" />
+  <line x1="1130" y1="725" x2="1150" y2="725" stroke="#9A6324" stroke-width="3" />
+  <line x1="1130" y1="935" x2="1150" y2="935" stroke="#9A6324" stroke-width="3" />
+  <text x="1170" y="816" fill="#9A6324" font-size="32" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">请求与响应</text>
+  <text x="1170" y="861" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">再经过 1 RTT</text>
+  <line x1="60" y1="1033" x2="1540" y2="1033" stroke="#CFD9E4" stroke-width="2" />
+  <text x="60" y="1080" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">理想条件：全新连接，传播时延对称，无丢包或额外握手；不含 DNS 与服务端处理时间。</text>
+  <text x="60" y="1122" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">从 TCP 开始到首字节约为 3 RTT。图中不含连接复用、0-RTT 早期数据或 QUIC。</text>
+  <text x="60" y="1164" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">服务端完整握手消息：ServerHello、EncryptedExtensions、Certificate、CertificateVerify、Finished。</text>
+  <text x="60" y="1206" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">图中将相邻发送的 ACK / ClientHello、Finished / HTTP 请求合并标注，不表示同一个协议报文。</text>
+  <text x="60" y="1248" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">RTT 表示一次网络往返。实际首字节时间还会受到排队、计算、网络波动等因素影响。</text>
+</svg>

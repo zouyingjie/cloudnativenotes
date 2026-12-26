@@ -1,128 +1,147 @@
 # NewSQL 工作原理
 
-本篇着重介绍 Aurora、PolarDB、TiDB、OceanBase 这几类 NewSQL 或新架构关系型数据库的设计思想。它们的共同目标，是在保留 SQL 和事务能力的同时，尽量获得更好的弹性、高可用和水平扩展能力。
+NewSQL 是一类面向联机事务处理（OLTP）的关系型数据库，在保留 SQL 和 ACID 事务的同时，通过增加节点来扩展数据库的处理能力。
 
-NewSQL 不是一种单一架构，而是一组工程方向：有的选择计算存储分离，有的选择共享存储，有的选择 shared-nothing 分布式事务，有的强调兼容 MySQL，有的强调跨地域一致性。理解这些差异，比简单比较“谁性能更好”更有意义。
+本文放在一起介绍两条相关但不同的演进路线：Aurora、PolarDB MySQL 的共享存储架构，以及 TiDB、OceanBase 的分布式事务数据库架构。严格分类时，前两者通常归为云原生关系型数据库，不宜将本文介绍的所有产品都视为同一种 NewSQL 架构。
 
-## NewSQL 想解决的问题
+阅读架构图时，可以先关注三个问题：**谁执行 SQL，谁保存数据，写入由谁负责**。
 
-传统单机关系型数据库在中小规模 OLTP 场景下非常稳定，但当业务增长到一定规模后，会遇到几个典型瓶颈：
+| 本文讨论的架构 | SQL 执行 | 数据存储 | 写入如何扩展 |
+| --- | --- | --- | --- |
+| Aurora MySQL 一主多读 | 一个写实例、多个只读实例 | 计算实例共享分布式存储 | 增加只读实例主要扩展读取，不能据此推导出多点写入 |
+| PolarDB MySQL 一主多读 | 主节点和只读节点 | 共享数据文件和日志 | 同样以主节点写入为主，读取可由只读节点分担 |
+| TiDB 经典架构 | 独立的 TiDB Server | 各 TiKV 节点持有部分数据的副本 | 不同 Region 的 Leader 分散在不同节点上 |
+| OceanBase 4.x 本地存储架构 | OBServer 同时执行 SQL 和存储数据 | 各 OBServer 持有 Tablet 所属日志流的副本 | 不同日志流的 Leader 分散在不同节点上 |
 
-- **容量瓶颈**：单机磁盘、内存、IOPS 有上限。
-- **可用性瓶颈**：主从切换、复制延迟、故障恢复会影响业务连续性。
-- **扩展瓶颈**：垂直扩容成本高，分库分表又会把复杂度推给应用。
-- **事务瓶颈**：应用层分片后，跨分片事务、全局唯一约束和复杂查询会变难。
+这里的“计算存储分离”和“Shared-Nothing”不是非此即彼的分类：前者说明计算与存储的职责和部署边界，后者说明节点是否共享内存、磁盘等资源。TiDB 就同时具备计算存储分离和存储节点间的 Shared-Nothing 特征。
 
-NoSQL 通过牺牲部分事务语义换取扩展性，而 NewSQL 希望把 SQL、ACID 和扩展性重新组合起来。代价是数据库内部需要引入分布式一致性协议、全局时间戳、分布式调度、复制协议和更复杂的故障恢复机制。
+下文使用官方文档的架构配图，并在图下说明来源；图片保存在本站，避免外链失效。不同版本和产品形态可能有不同实现，不能将一张经典架构图套用到所有新版本或云服务形态。
 
 ## 计算存储分离
 
-Aurora 和 PolarDB 都可以放在“计算存储分离”的方向下理解。传统 MySQL 中，计算节点和存储引擎紧密绑定，数据页、redo log、Buffer Pool、复制关系都围绕单机实例展开。计算存储分离则把数据库拆成两层：
+在 Aurora MySQL 和 PolarDB MySQL 的一主多读架构中，计算节点负责解析、优化和执行 SQL，存储节点负责数据的持久化和多副本复制。主节点处理写入，只读节点分担查询。
 
-- **计算层**：负责 SQL 解析、优化、执行、事务协调和连接管理。
-- **存储层**：负责数据持久化、多副本复制、故障恢复和高可用。
+传统 MySQL 主从复制中，主库和从库各自维护一份数据。假设主库有 2TB 的数据，增加两个完整的从库就需要额外存储 4TB 的数据。Aurora 和 PolarDB 的多个计算节点共享一份存储，增加只读节点时无需再复制整库数据。
 
-这样做的核心收益是把故障域和扩展方式拆开。计算节点可以更快地重启或替换，存储层独立维护多副本，读节点也可以更方便地扩展。
+### Aurora 的日志写入与数据页恢复
 
-## Aurora 的设计思想
+在 Amazon Aurora 中，主实例和只读实例共享一个[集群卷](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Replication.html)（Cluster Volume）。每个实例都有自己的 Buffer Pool，只有在内存中找不到需要的页时，才向存储节点请求数据。
 
-Aurora 的经典设计是兼容 MySQL/PostgreSQL 协议，同时重写底层存储架构。它把传统数据库中大量由计算节点完成的日志复制、恢复和存储容错能力下沉到分布式存储层。
+![Aurora 集群架构，一个写实例和两个读实例分布在三个可用区，共享同一个存储卷，写实例同步写入 6 份副本中的 4 份，并向读实例异步复制](./images/aurora-architecture.png)
 
-传统 MySQL 主从复制通常复制逻辑 binlog 或物理变更，并且每个副本都维护一份相对完整的数据库实例。Aurora 的思路是让计算节点把 redo 日志发送到存储层，由存储层负责多副本持久化和恢复。它常被概括为“复制日志，而不是复制数据页”。
+图：Aurora 集群架构（图片来源于 [Aurora 官方文档](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.html)）
 
-这种设计有几个好处：
+图中上半部分是计算层，负责 SQL、事务和缓存，下半部分是存储层，负责日志和数据页。主实例到只读实例之间的异步复制，用来更新只读实例内存中已经缓存的页，并不会再写入一份数据。
 
-- 写入路径更轻，计算节点不需要把完整数据页同步给多个副本。
-- 存储层可以跨多个可用区维护副本，提高故障容忍能力。
-- 崩溃恢复可以由存储层并行完成，减少实例恢复时间。
-- 读副本共享同一套底层存储，减少传统复制链路中的数据冗余和延迟。
+InnoDB 在内存中修改数据页，先将 [Redo Log](./innodb.md#redo-log-与-undo-log) 写入磁盘，稍后再将脏页写回磁盘。如果直接把磁盘换成远端存储，日志和脏页都要经过网络传输。
 
-但 Aurora 也不是没有代价。它深度依赖云厂商的存储和网络基础设施，用户获得了更好的托管能力，也把底层控制权交给了云平台。对于强依赖云生态、希望减少自建运维复杂度的系统，这是合理选择；对于需要跨云、私有化或深度定制存储层的系统，则要谨慎评估。
+Aurora 的主实例只需将 Redo Log 发送给存储节点。[存储节点根据日志更新数据页](https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases)，可以在后台完成，也可以等到读取这个页时再做。
 
-## PolarDB 的设计思想
+[Aurora 的存储层](https://docs.aws.amazon.com/dms/latest/oracle-to-aurora-mysql-migration-playbook/chap-oracle-aurora-mysql.hadr.rac.html)将集群卷划分成许多段，每段数据在 3 个可用区中各有 2 份副本。主实例向 6 份副本发送日志，收到其中 4 份的持久化确认，就满足了这次写入的要求。即使一个可用区发生故障，剩下两个可用区的 4 份副本仍然可以完成写入。
 
-PolarDB 和 Aurora 类似，也强调计算存储分离和云原生数据库架构。它通常通过一个主计算节点和多个只读计算节点共享底层分布式存储来提供服务，底层存储负责数据多副本和高可用。
+### PolarDB 的物理复制与读写分离
 
-这种架构适合读多写少、需要弹性扩展读能力的业务。只读节点不需要像传统主从复制那样完整复制一份数据，而是共享存储层的数据，理论上可以降低复制延迟和存储成本。
+PolarDB MySQL 的主节点和只读节点共享数据文件和 Redo Log，各个节点的 Buffer Pool 相互独立。
 
-需要注意的是，共享存储并不意味着所有问题都消失了：
+假设主节点和只读节点都缓存了第 15 页。主节点修改了这一页中的一条记录，提交事务后，日志已经写入了共享存储，但只读节点内存中的第 15 页可能还是原来的内容。
 
-- 写入仍然需要由主节点或写入协调者处理，写扩展能力不是无限的。
-- 只读节点读取最新数据时，仍然需要处理缓存一致性和日志可见性。
-- 复杂查询、热点行更新、大事务等问题仍然会回到数据库执行层。
+PolarDB 采用[异步物理复制](https://help.aliyun.com/zh/polardb/polardb-for-mysql/what-is-polardb-1)。只读节点从共享存储中读取并重放 Redo Log，更新内存中的数据页和事务信息。只读节点重放日志的进度，决定了它能读到哪些已经提交的修改。
 
-所以 PolarDB 这类数据库更适合把“单机 MySQL 的容量、可用性和读扩展问题”向后推，而不是把应用直接变成无限水平扩展的系统。
+![PolarDB 物理复制，主节点将 Redo Log 写入共享存储，只读节点从共享存储读取并重放日志，更新自己的 Buffer Pool](./images/polardb-physical-replication.png)
+
+图：PolarDB 的物理复制（图片来源于 [PolarDB 官方文档](https://help.aliyun.com/zh/polardb/polardb-for-mysql/what-is-polardb-1)）
+
+图中的红色虚线就是日志的路径。左侧主节点将 Redo Log 写入共享存储，右侧只读节点读取后重放，更新自己的 Buffer Pool。
+
+PolarDB 的数据库代理在做读写分离时，可以根据日志序列号（Log Sequence Number，LSN）来选择执行查询的节点。以[会话一致性](https://help.aliyun.com/zh/polardb/polardb-for-mysql/user-guide/consistency-levels)为例，代理会记录当前会话最近一次写入的日志位置，称为 Session LSN。
+
+假设 Session LSN 为 120，两个只读节点分别重放到了 115 和 125。这个会话接下来发起查询时，代理可以将查询发给第二个只读节点。第一个节点至少要重放到 120，才能满足这次查询的要求。
 
 ## Shared-Nothing 分布式数据库
 
-TiDB、OceanBase 更接近 shared-nothing 分布式数据库方向。所谓 shared-nothing，是指每个节点都有自己的 CPU、内存和存储，节点之间通过网络协作，不共享本地磁盘。
+在 **Shared-Nothing** 架构中，各个节点有自己的 CPU、内存和磁盘，通过网络交换数据。TiDB 和 OceanBase 可以将一张表的数据划分成若干部分，每一部分都有自己的主副本和从副本。不同部分的主副本分布在不同的节点上，多台机器就可以同时处理这张表的写入。
 
-这种架构的核心是把数据切成很多分片，再通过一致性协议维护每个分片的多个副本。系统需要解决几个关键问题：
+### TiDB
 
-- 数据如何自动分片和迁移。
-- 每个分片的副本如何选主和复制。
-- 跨分片事务如何提交或回滚。
-- 全局时间戳如何生成。
-- SQL 优化器如何把查询下推到数据所在节点。
-- 节点故障、扩容、缩容时如何保持一致性。
+[TiDB 的经典架构](https://docs.pingcap.com/zh/tidb/stable/tidb-architecture/)同时采用了计算存储分离和 Shared-Nothing。SQL 层和存储层分开部署，存储层的各个 TiKV 节点使用各自的磁盘。
 
-相比计算存储分离，shared-nothing 架构更强调水平扩展能力，但也引入了更多分布式系统复杂度。单条本地事务会变成跨节点通信，网络延迟、热点分片、调度策略都会影响性能。
+![TiDB 整体架构，应用通过 MySQL 协议连接 TiDB 集群，TiDB 从 PD 集群获取时间戳和数据位置，再访问由 TiKV 和 TiFlash 组成的存储集群](./images/tidb-architecture.png)
 
-## TiDB 的设计思想
+图：TiDB 整体架构（图片来源于 [TiDB 官方文档](https://docs.pingcap.com/zh/tidb/stable/tidb-architecture/)）
 
-TiDB 的整体架构可以粗略分为三层：
+- **TiDB Server** 是无状态的 SQL 层，负责接受客户端连接，解析和优化 SQL，生成并执行分布式执行计划。
+- **TiKV** 是分布式键值存储引擎，负责存储表记录和索引，提供多版本并发控制和事务支持。
+- **PD（Placement Driver）** 管理集群的元数据，记录数据分布在哪些 TiKV 节点上，负责副本调度，并为事务分配全局时间戳。
 
-- **TiDB Server**：无状态 SQL 层，负责协议兼容、SQL 解析、优化和执行。
-- **PD**：集群元信息和调度中心，负责时间戳、Region 调度和集群控制。
-- **TiKV**：分布式 KV 存储层，数据按 Region 切分，并通过 Raft 复制。
+图中的 **TiFlash** 是可选的列式存储引擎，用来加速分析型查询，下面主要介绍处理事务的 TiKV。
 
-TiDB 的一个重要思想是把 SQL 层做成无状态，把有状态的数据切分到 TiKV 中。SQL 层可以水平扩展，存储层通过 Region 自动分裂、迁移和复制。事务层通过全局时间戳和 MVCC 来提供一致性视图，并通过两阶段提交完成跨 Region 事务。
+#### 数据的存储与复制
 
-这类架构适合数据规模较大、希望保留 MySQL 使用习惯，同时又不希望在应用层维护复杂分库分表逻辑的场景。它的代价是单条事务的链路更长，性能高度依赖 SQL 是否能下推、Region 是否均衡、热点是否被打散。
+TiKV 将键值对按照键的顺序排列，整个键空间被划分成许多连续的区间，每个区间称为一个 [Region](https://docs.pingcap.com/zh/tidb/stable/tidb-storage/)。
 
-## OceanBase 的设计思想
+一个 Region 通常有 3 个副本，分别存放在不同的 TiKV 节点上。副本之间通过 Raft 协议选出一个 Leader，由它处理写入请求，将日志复制给 Follower。假设 3 个副本都有投票权，当前任期的日志复制到包括 Leader 在内的 2 个副本上，就可以提交了。
 
-OceanBase 也是面向分布式 OLTP 的数据库，强调强一致、高可用和横向扩展。它通常以分区为基本数据组织单位，通过多副本复制协议保证数据可靠性，并在 SQL 层提供关系型数据库能力。
+一台 TiKV 服务器上可以有很多个 Region 的副本。它可以是 Region A 的 Leader，同时又是 Region B 的 Follower。
 
-OceanBase 的工程重点在于把传统关系型数据库能力和分布式系统能力结合起来：
+![TiKV 中 5 个 Region 的副本分布在 4 个实例上，Region 4 的 3 个副本组成一个 Raft Group](./images/tikv-region.png)
 
-- 数据按分区分布到不同节点。
-- 分区副本通过一致性协议复制。
-- SQL 层需要处理分布式执行计划。
-- 事务层需要协调跨分区提交。
-- 多租户能力用于在同一集群内隔离资源。
+图：Region 在 TiKV 节点上的分布（图片来源于 [TiDB 官方文档](https://docs.pingcap.com/zh/tidb/stable/tidb-storage/)）
 
-这类数据库适合核心交易、金融级高可用、超大规模数据量等场景。但越是强大的系统，对团队的容量规划、SQL 治理、运维监控和故障演练要求越高。
+以图中的 Region 4 为例，它保存了键在 `[p-t]` 区间内的数据，3 个副本分别位于第 1、2、4 个 TiKV 实例上，组成一个 Raft Group。5 个 Region 各有自己的 Raft Group，独立地选举和复制日志。
 
-## NewSQL 的取舍
+随着数据量的增长，一个 Region 还可以分裂成两个 Region。PD 可以通过调度副本、转移 Leader 等方式，将存储和读写压力分散到不同的 TiKV 节点上。
 
-NewSQL 解决了很多传统数据库和分库分表的痛点，但它并不是银弹。选型时需要重点看以下问题：
+#### 分布式查询
 
-- 业务是否真的需要强一致分布式事务。
-- 数据规模是否已经超过单机数据库和合理分库分表的承载范围。
-- SQL 是否以简单 OLTP 为主，还是有大量复杂关联、聚合和分析查询。
-- 团队是否具备分布式数据库的运维、诊断和容量规划能力。
-- 是否接受对云厂商或特定数据库生态的绑定。
-- 迁移成本、回滚方案、数据校验和双写切换是否可控。
+TiDB Server 收到一条 SQL 后，会根据执行计划确定需要访问的键的范围，找到对应的 Region，再将请求发往相应的 TiKV 节点。
 
-很多时候，单机 MySQL 加合理索引、读写分离、缓存、归档、异步化，已经能覆盖相当长一段业务生命周期。只有当业务确实碰到容量、可用性或跨分片事务问题时，再引入 NewSQL 才更稳妥。
+比如执行 `SELECT COUNT(*) FROM t` 时，假设执行计划选择了全表扫描，表记录分布在 3 个 Region 中。TiDB 可以将[聚合运算下推到 TiKV](https://docs.pingcap.com/zh/tidb/stable/explain-aggregation/)，分别统计每个 Region 中的记录数。假设结果分别为 100 万、120 万和 80 万，TiDB Server 只需要将这三个数相加，就能得到总数 300 万，省去了传输 300 万条记录的开销。
 
-## 建模上的影响
+各个 Region 使用同一个快照时间戳。即使开始扫描的时间有先有后，TiKV 也能通过 MVCC 读到同一个快照中的数据。
 
-使用 NewSQL 并不意味着可以忽略建模。相反，分布式数据库会放大不良建模带来的问题：
+#### 跨 Region 的事务提交
 
-- 热点主键会导致单个分片压力过高。
-- 大事务会跨越更多节点，提交成本更高。
-- 缺少索引会造成跨分片扫描，网络和 CPU 成本都会上升。
-- 强一致读会比本地快照读更昂贵。
-- 跨地域部署下，事务延迟会受到物理距离限制。
+在 TiDB 中，表记录和二级索引分别[编码成键值对](https://docs.pingcap.com/zh/tidb/stable/tidb-computing/)。假设表 `t` 的聚簇主键为整数列 `id`，另外还有一个普通索引 `(category_id, status, create_time)`。
 
-因此 NewSQL 场景下仍然需要遵循几个原则：
+假设一条记录的 `id` 为 20，`category_id` 为 7，`status` 为 0，创建时间为 T。省略表和索引的编号，表记录的键可以简写为 `20`，二级索引的键可以简写为 `(7, 0, T, 20)`。
 
-- 让高频事务尽量落在少量分片内。
-- 避免无边界的大范围更新和删除。
-- 设计能够打散热点的主键或分片键。
-- 明确哪些查询需要强一致，哪些可以接受最终一致或异步视图。
-- 把分析型查询和交易型查询拆开治理。
+```sql
+UPDATE t SET status = 1 WHERE id = 20;
+```
 
-NewSQL 的价值不是让开发者不用思考数据模型，而是让数据库承担更多分布式一致性和弹性能力。越强的抽象越需要理解边界，只有知道底层大致如何工作，才能在业务建模时做出合适的取舍。
+这条 SQL 只更新一行数据，存储层却要修改三个键。假设表记录在 Region A，两个索引项都在 Region B，那么 A 需要更新表记录，B 需要删除原来的索引项 `(7, 0, T, 20)`，再插入新的索引项 `(7, 1, T, 20)`。
+
+![TiDB Server 协调跨 Region 的事务提交，Region A 修改表记录，Region B 更新二级索引，各 Region 内分别通过 Raft 复制日志](./images/tidb-transaction.svg)
+
+Raft 保证了每个 Region 内多个副本的一致性。即使 A 的所有副本都同意写入，B 上仍然可能发生写冲突。为了保证表记录和索引一起提交或一起回滚，TiDB 在[乐观事务的两阶段提交](https://docs.pingcap.com/zh/tidb/stable/optimistic-transaction/)中按以下步骤协调两个 Region。
+
+1. **预写（Prewrite）**。TiDB Server 从三个键中选定一个，用来存放[主锁](https://tikv.org/deep-dive/distributed-transaction/percolator/)（Primary Lock），再并行向 A 和 B 发送预写请求。TiKV 检查写冲突，写入尚未提交的新版本并加锁。假设选中的是 A 中的表记录，B 中的两把锁就都记录了 A 中主锁的位置。
+2. **提交（Commit）**。预写全部成功后，TiDB Server 向 PD 申请一个提交时间戳，先在 A 中写入提交记录，释放主锁。此时整笔事务的提交结果就确定了，B 中的两个索引项可以异步提交。
+
+假设 A 已经提交，TiDB Server 在通知 B 之前宕机了。其他事务访问 B 中的索引项时，如果遇到了尚未释放的锁，就可以根据锁中记录的位置，去 A 中查到这笔事务的提交记录，用同一个提交时间戳完成索引项的提交。
+
+### OceanBase
+
+OceanBase 4.x 将 SQL 引擎和存储引擎都部署在 OBServer 节点上。客户端通常通过 [OceanBase 数据库代理](https://www.oceanbase.com/docs/common-oceanbase-database-cn-1000000002013309)（ODP，也称为 OBProxy）访问集群。代理负责将请求转发给合适的 OBServer，SQL 的解析、优化和执行由 OBServer 完成。
+
+![OceanBase 部署架构，客户端经过负载均衡访问一组 OBProxy，由 OBProxy 将请求转发到三个 Zone 中的 OBServer](./images/oceanbase-architecture.png)
+
+图：OceanBase 的部署架构（图片来源于 [OceanBase 官方文档](https://www.oceanbase.com/docs/common-oceanbase-database-cn-1000000002013309)）
+
+与 TiDB 的架构图对比，这里没有单独的 SQL 层和存储层，每个 OBServer 都同时承担这两项工作。OBServer 分布在多个 Zone 中，数据的多个副本也分别存放在不同的 Zone。在副本布局和仲裁条件满足要求时，一个 Zone 发生故障后，剩余副本可以通过选主继续提供服务；图中画了三个 Zone，并不意味着任意部署都能自动实现容灾。
+
+如果查询需要的数据都在当前节点上，就可以在本地完成查询。如果数据分布在多个节点上，接收请求的 OBServer 可以将部分任务分配给其他 OBServer 执行，再将结果汇总后返回给客户端。
+
+#### 数据分区与日志流
+
+在 OceanBase 中，表和索引都可以划分成多个分区。每个分区在存储层都有一个对应的 [Tablet](https://www.oceanbase.com/docs/common-oceanbase-database-cn-1000000002359362)。多个 Tablet 可以归属于同一个**日志流（Log Stream，LS）**，共用一组有序的 Redo Log。
+
+OceanBase 以[日志流](https://www.oceanbase.com/docs/common-oceanbase-database-cn-1000000001500533)为单位，通过 Paxos 协议在多个副本之间同步日志。同一个日志流中的 Tablet 也就有了相同的副本分布。一个日志流的 Leader 发生故障后，新选出的 Leader 会接管这个日志流中所有 Tablet 的写入。
+
+#### 事务提交
+
+日志流也是 OceanBase [事务提交的单位](https://www.oceanbase.com/docs/common-oceanbase-database-cn-1000000001573669)。假设一条 `UPDATE` 同时修改了表记录和全局索引，表记录和索引项分别存放在两个 Tablet 中。
+
+- 两个 Tablet 属于同一个日志流时，表记录和索引项的修改可以通过同一组日志完成复制，事务可以采用一阶段提交。
+
+- 两个 Tablet 分属不同的日志流时，每个日志流都要各自完成日志复制，还需要通过两阶段提交协议协调提交结果。即使两个日志流的 Leader 恰好在同一台 OBServer 上，它们仍然是两个独立的事务参与者。

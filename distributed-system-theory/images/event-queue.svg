@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 422" width="1000" height="422">
+  <title id="title">转账成功后的事件分发</title>
+  <desc id="desc">转账服务发布转账成功事件。通知服务给收款人发送到账通知，回单服务恢复后消费同一事件并生成电子回单。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:31px; font-weight:600 }
+    </style>
+    <g id="server" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect x="-32" y="-26" width="64" height="22" rx="4"/><rect x="-32" y="4" width="64" height="22" rx="4"/><path d="M-22 -15h10m-10 30h10" stroke="currentColor" stroke-width="4"/></g>
+    <g id="queue" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect x="-36" y="-24" width="72" height="48" rx="8"/><path d="M-36 -13H36M-36 13H36"/><path d="M-18 -5v10M-6 -5v10M6 -5v10M18 -5v10" stroke="currentColor" stroke-width="5"/></g>
+    <marker id="arrow-blue" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#58c4dd"/></marker>
+    <g id="mail" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect x="-33" y="-23" width="66" height="46" rx="5"/><path d="M-31 20l20 -19M31 20L11 1"/><path d="M-31 -19L-4 6Q0 10 4 6L31 -19" stroke="currentColor"/></g>
+    <marker id="arrow-green" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#83c167"/></marker>
+    <g id="receipt" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M-24 29V-29H24V29L16 23 8 29 0 23 -8 29 -16 23Z"/><path d="M-13 -16H13M-13 -6H1M-13 7L-6 14 13 -1" stroke="currentColor"/></g>
+    <marker id="arrow-violet" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#cba6f7"/></marker>
+  </defs>
+  <rect width="1000" height="422" rx="16" fill="#070b11"/>
+  <rect width="1000" height="422" rx="16" fill="url(#grid)"/>
+  <use href="#server" transform="translate(134 195) scale(1.2)" color="#58c4dd"/>
+  <text x="134" y="279" fill="#f5f6f9" class="major">转账服务</text>
+  <use href="#queue" transform="translate(504 195) scale(1.3)" color="#ffff74"/>
+  <text x="504" y="279" fill="#f5f6f9" class="major">消息队列</text>
+  <path d="M195 195H432" fill="none" stroke="#58c4dd" stroke-width="3.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="195" cy="195" r="5.5" fill="#58c4dd"/>
+  <text x="315" y="168" fill="#58c4dd">转账成功</text>
+  <use href="#mail" x="849" y="56" color="#83c167"/>
+  <text x="849" y="121" fill="#f5f6f9" class="major">通知服务</text>
+  <text x="849" y="166" fill="#83c167">发送到账通知</text>
+  <path d="M575 181H616Q630 181 630 167V113Q630 99 644 99H742" fill="none" stroke="#83c167" stroke-width="3.5" marker-end="url(#arrow-green)"/>
+  <circle cx="575" cy="181" r="5.5" fill="#83c167"/>
+  <text x="690" y="81" fill="#83c167">投递</text>
+  <use href="#receipt" x="849" y="257" color="#cba6f7"/>
+  <text x="849" y="322" fill="#f5f6f9" class="major">回单服务</text>
+  <text x="849" y="367" fill="#cba6f7">恢复后生成回单</text>
+  <path d="M575 209H616Q630 209 630 223V286Q630 300 644 300H742" fill="none" stroke="#cba6f7" stroke-width="3.5" marker-end="url(#arrow-violet)"/>
+  <circle cx="575" cy="209" r="5.5" fill="#cba6f7"/>
+  <text x="690" y="282" fill="#cba6f7">投递</text>
+</svg>

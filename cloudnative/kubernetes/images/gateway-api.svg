@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="672" height="343" role="img" aria-labelledby="title desc">
+  <title id="title">Gateway API 资源之间的引用关系</title>
+  <desc id="desc">Gateway 选择 public 这个 GatewayClass 并引用 www-tls 证书。HTTPRoute 通过 parentRefs 关联 Gateway，通过 backendRefs 分别将根路径和 /api 的请求指向两个 Service。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:28px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:32px; font-weight:600 }
+      .code { font:600 26px Menlo,Consolas,monospace }
+      .note { font-size:25px }
+    </style>
+  </defs>
+  <rect width="960" height="490" rx="16" fill="#070b11"/>
+  <rect width="960" height="490" rx="16" fill="url(#grid)"/>
+  <g fill="#e6edf6">
+    <rect x="38" y="37" width="276" height="107" rx="10" fill="#070b11" stroke="#cba6f7" stroke-width="2.5"/>
+    <text x="176" y="81" class="major" fill="#cba6f7">GatewayClass</text>
+    <text x="176" y="119" class="code">public</text>
+    <rect x="38" y="344" width="276" height="107" rx="10" fill="#070b11" stroke="#ff9966" stroke-width="2.5"/>
+    <text x="176" y="390" class="major" fill="#ff9966">Secret</text>
+    <text x="176" y="428" class="code">www-tls</text>
+    <rect x="38" y="193" width="276" height="104" rx="10" fill="#070b11" stroke="#58c4dd" stroke-width="2.5"/>
+    <text x="176" y="235" class="major" fill="#58c4dd">Gateway</text>
+    <text x="176" y="274" class="code">website :443</text>
+    <g transform="translate(176 193) rotate(-90)" fill="#cba6f7"><path d="M0 0H36" stroke="#cba6f7" stroke-width="3" fill="none"/><path d="M48 0l-21 -9 5 9 -5 9Z"/></g>
+    <g transform="translate(176 297) rotate(90)" fill="#ff9966"><path d="M0 0H34" stroke="#ff9966" stroke-width="3" fill="none"/><path d="M46 0l-21 -9 5 9 -5 9Z"/></g>
+    <g transform="translate(611 245) rotate(180)" fill="#58c4dd"><circle r="5"/><path d="M0 0H285" stroke="#58c4dd" stroke-width="3" fill="none"/><path d="M297 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="462" y="225" class="code" fill="#58c4dd">parentRefs</text>
+    <rect x="611" y="193" width="310" height="104" rx="10" fill="#070b11" stroke="#83c167" stroke-width="2.5"/>
+    <text x="766" y="235" class="major" fill="#83c167">HTTPRoute</text>
+    <text x="766" y="274" class="code">www.example.com</text>
+    <rect x="611" y="37" width="310" height="107" rx="10" fill="#070b11" stroke="#657689" stroke-width="2.5"/>
+    <text x="766" y="79" fill="#aebdcc">Service</text>
+    <text x="766" y="119" class="code">nginx-service:80</text>
+    <rect x="611" y="344" width="310" height="107" rx="10" fill="#070b11" stroke="#657689" stroke-width="2.5"/>
+    <text x="766" y="385" fill="#aebdcc">Service</text>
+    <text x="766" y="428" class="code">api-service:8080</text>
+    <path d="M611 210H578V91" stroke="#83c167" stroke-width="3" fill="none"/>
+    <g transform="translate(578 91)" fill="#83c167"><path d="M0 0H21" stroke="#83c167" stroke-width="3" fill="none"/><path d="M33 0l-21 -9 5 9 -5 9Z"/></g>
+    <path d="M611 279H578V398" stroke="#83c167" stroke-width="3" fill="none"/>
+    <g transform="translate(578 398)" fill="#83c167"><path d="M0 0H21" stroke="#83c167" stroke-width="3" fill="none"/><path d="M33 0l-21 -9 5 9 -5 9Z"/></g>
+    <text x="448" y="82" class="code" fill="#83c167">backendRefs</text>
+    <text x="448" y="121" class="major" fill="#ffff74">/</text>
+    <text x="448" y="389" class="code" fill="#83c167">backendRefs</text>
+    <text x="448" y="428" class="major" fill="#ffff74">/api</text>
+  </g>
+</svg>
