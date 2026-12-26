@@ -26,21 +26,20 @@ Kubernetes 中网络是非常重要的一块，自己买了《TCP/IP 详解（�
 
 对于 TCP，自己参考老师傅的例子，写程序，做实验抓包，看源码。把 TCP 的各种场景全部跑了一遍，把相关知识点总结成系列文章：
 
-- [【动手实验】TCP 连接的建立与关闭抓包分析](https://blog.csdn.net/Ahri_J/article/details/146175620)
-- [【动手实验】TCP数据的发送和接收](https://blog.csdn.net/Ahri_J/article/details/149442561)
-- [【动手实验】TCP传输延迟分析与性能优化](https://blog.csdn.net/Ahri_J/article/details/149564241)
-- [【动手实验】TCP半连接队列、全连接队列实战分析](https://blog.csdn.net/Ahri_J/article/details/145948397?spm=1001.2014.3001.5502)
-- [【动手实验】TCP orphan socket 的产生与消亡](https://blog.csdn.net/Ahri_J/article/details/146089453?spm=1001.2014.3001.5502)
+- [【动手实验】TCP 连接的建立与关闭抓包分析](https://zouyingjie.github.io/posts/实验-tcp连接建立与关闭抓包/)
+- [【动手实验】TCP 数据的发送与接收抓包分析](https://zouyingjie.github.io/posts/tcp数据的发送和接收/)
+- [【动手实验】TCP 传输延迟分析与性能优化](https://zouyingjie.github.io/posts/实验-tcp-传输延迟分析与性能优化/)
+- [【动手实验】TCP半连接队列、全连接队列实战分析](https://zouyingjie.github.io/posts/tcp半连接队列全连接队列实验/)
+- [【动手实验】TCP orphan socket 的产生与消亡](https://zouyingjie.github.io/posts/tcp孤儿socket的产生与消亡/)
 
 对于Linux 内核网络，我参考《深入理解 Linux 网络》的目录，按照系统初始化，数据收包、数据发包、监控优化的流程，读内核源码，学习相关理论。最终整理成了系列文章：
 
-- [【深入理解 Linux 网络】关键术语](https://blog.csdn.net/Ahri_J/article/details/149772425)
-- [【深入理解 Linux 网络】内核初始化流程](https://blog.csdn.net/Ahri_J/article/details/150266097)
-- [【深入理解 Linux 网络】收包原理与内核实现（上） 从网卡到协议层](https://blog.csdn.net/Ahri_J/article/details/150575842)
-- [【深入理解 Linux 网络】收包原理与内核实现（中）TCP 传输层处理](https://blog.csdn.net/Ahri_J/article/details/150580355)
-- [【深入理解 Linux 网络】收包原理与内核实现（下）应用层读取与 epoll 实现](https://blog.csdn.net/Ahri_J/article/details/150651964)
-- [【深入理解 Linux 网络】数据发送处理流程与内核实现](https://blog.csdn.net/Ahri_J/article/details/150928387)
-- [【深入理解 Linux 网络】配置调优与性能优化](https://blog.csdn.net/Ahri_J/article/details/150928557)
+- [【深入理解 Linux 网络】关键术语](https://zouyingjie.github.io/posts/深入理解-linux-网络-关键术语/)
+- [【深入理解 Linux 网络】内核初始化流程](https://zouyingjie.github.io/posts/深入理解-linux-网络-内核初始化流程/)
+- [【深入理解 Linux 网络】收包原理与内核实现（上）从网卡到协议层](https://zouyingjie.github.io/posts/深入理解-linux-网络-收包原理上/)
+- [【深入理解 Linux 网络】收包原理与内核实现（中）TCP 传输层处理](https://zouyingjie.github.io/posts/深入理解-linux-网络-收包原理中/)
+- [【深入理解 Linux 网络】收包原理与内核实现（下）应用层读取与 epoll 实现](https://zouyingjie.github.io/posts/深入理解-linux-网络-收包原理下/)
+- [【深入理解 Linux 网络】数据发包原理与内核实现](https://zouyingjie.github.io/posts/深入理解-linux-网络-数据发包原理/)
 
 虽然对 Linux 网络的掌握还有很多欠缺，但在分析数据包时，脑海中已经有了一副地图记录着数据包应该到了哪个地方，以后如果有问题就可以按图索骥，对地图中任意一点做深入的学习。
 

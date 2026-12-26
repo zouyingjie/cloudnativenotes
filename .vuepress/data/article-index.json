@@ -1,5 +1,5 @@
 {
-  "totalWords": 252432,
+  "totalWords": 252552,
   "articleCount": 68,
   "readyCount": 68,
   "topicCount": 13,
@@ -1177,7 +1177,7 @@
           "hasContent": true,
           "route": "/end/learn.html",
           "group": "end",
-          "words": 1444,
+          "words": 1564,
           "order": 67,
           "trail": [
             "何以为架构师"
@@ -1186,7 +1186,7 @@
         }
       ],
       "articleCount": 3,
-      "words": 6407,
+      "words": 6527,
       "firstRoute": "/end/responsibility.html"
     }
   ],
@@ -2139,7 +2139,7 @@
       "hasContent": true,
       "route": "/end/learn.html",
       "group": "end",
-      "words": 1444,
+      "words": 1564,
       "order": 67,
       "trail": [
         "何以为架构师"
