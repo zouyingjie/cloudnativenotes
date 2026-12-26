@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1190" viewBox="0 0 1600 1190" role="img" aria-labelledby="title description">
+  <title id="title">摘流排空</title>
+  <desc id="description">计划下线需要分别处理新增分配与在途工作；配置更新、连接结束和进程退出不是同一个时刻。</desc>
+  <rect x="0" y="0" width="1600" height="1190" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">摘流排空</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">计划下线需要分别处理新增分配与在途工作；配置更新、连接结束和进程退出不是同一个时刻。</text>
+  <rect x="60" y="265" width="320" height="235" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="311" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">接替就绪</text>
+  <text x="84" y="353" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">确认接替版本容量</text>
+  <text x="84" y="389" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">验证接口与数据兼容</text>
+  <rect x="450" y="265" width="320" height="235" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="474" y="311" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">撤销路由</text>
+  <text x="474" y="353" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">停止新增分配</text>
+  <text x="474" y="389" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">核对数据面实际生效</text>
+  <rect x="840" y="265" width="320" height="235" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="864" y="311" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">处理在途</text>
+  <text x="864" y="353" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">完成或取消已有工作</text>
+  <text x="864" y="389" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">协调长连接结束</text>
+  <rect x="1230" y="265" width="310" height="235" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1254" y="311" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">退出进程</text>
+  <text x="1254" y="353" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">释放旧实例资源</text>
+  <text x="1254" y="389" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">保留必要回滚余量</text>
+  <polyline points="380,383 450,383" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="450.00,383.00 436.00,377.00 436.00,389.00" fill="#2264AD" />
+  <polyline points="770,383 840,383" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="840.00,383.00 826.00,377.00 826.00,389.00" fill="#2264AD" />
+  <polyline points="1160,383 1230,383" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1230.00,383.00 1216.00,377.00 1216.00,389.00" fill="#2264AD" />
+  <text x="60" y="557" fill="#52657C" font-size="28" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">这是计划下线的协调目标，不是 Kubernetes 自动保证的严格执行顺序。</text>
+  <line x1="60" y1="610" x2="1540" y2="610" stroke="#CFD9E4" stroke-width="2" />
+  <text x="60" y="667" fill="#172B45" font-size="30" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">Kubernetes 终止时，两条路径并行推进，没有全局摘流确认屏障。</text>
+  <text x="60" y="796" fill="#766294" font-size="32" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">端点路径</text>
+  <rect x="390" y="723" width="450" height="155" rx="14" fill="#F6F2FA" stroke="#CFD9E4" stroke-width="2" />
+  <text x="414" y="769" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">更新端点状态</text>
+  <text x="414" y="811" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">标记 terminating</text>
+  <text x="414" y="847" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">更新常规就绪状态</text>
+  <rect x="1020" y="723" width="520" height="155" rx="14" fill="#F6F2FA" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1044" y="769" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">数据面逐步收敛</text>
+  <text x="1044" y="811" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">代理、客户端异步观察变化</text>
+  <text x="1044" y="847" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">实际停止分配的时刻可能不同</text>
+  <polyline points="840,801 1020,801" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="1020.00,801.00 1006.00,795.00 1006.00,807.00" fill="#766294" />
+  <text x="60" y="1008" fill="#147C78" font-size="32" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">进程路径</text>
+  <rect x="390" y="946" width="1150" height="137" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="414" y="992" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">preStop（如有） → TERM → 应用排空 / 退出</text>
+  <text x="414" y="1034" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">这些动作使用同一份终止宽限期；超时后仍在运行的容器可能被强制终止。</text>
+  <text x="60" y="1148" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">HTTP/2、WebSocket 与流式 RPC 还需协议或应用配合；已运行的流不会随路由变更自动迁移。</text>
+</svg>

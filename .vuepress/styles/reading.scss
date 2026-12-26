@@ -1,6 +1,11 @@
+// 桌面端基准字号，正文、侧边栏、表格和代码都使用 rem，会随之一起缩放
+@media (min-width: 720px) {
+  html { font-size: 17px; }
+}
+
 // Book typography: an open chapter rail, paper tones, and restrained ink accents.
 .reading-theme {
-  --content-width: 1008px;
+  --content-width: clamp(1120px, 62vw, 1320px);
   --homepage-width: 1008px;
   --sidebar-width: 288px;
   --sidebar-width-mobile: 320px;
@@ -88,7 +93,7 @@
   width: 100%;
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: 46px 60px 24px;
+  padding: 46px 40px 24px;
 }
 .reading-theme .theme-default-content { font-size: 1rem; line-height: 1.85; }
 .book-kicker { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; color: var(--cn-accent); font-size: .73rem; letter-spacing: .1em; }
@@ -174,6 +179,7 @@ html.search-open { overflow: hidden; }
 @media (min-width: 1500px) {
   .reading-theme.has-outline .page { padding-right: var(--right-sidebar-width); }
   .reading-theme .page-outline { display: block; }
+  .reading-theme .chapter-outline { display: none; }
 }
 @media (max-width: 1199px) {
   .reading-theme .navbar { gap: 12px; padding-inline: 20px; }

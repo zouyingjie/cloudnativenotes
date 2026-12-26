@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="title description">
+  <title id="title">版本泳道</title>
+  <desc id="description">入口可信分组，沿调用链传播上下文；真实灰度与影子验证必须有不同的副作用边界。</desc>
+  <rect x="0" y="0" width="1600" height="1160" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">版本泳道</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">入口可信分组，沿调用链传播上下文；真实灰度与影子验证必须有不同的副作用边界。</text>
+  <rect x="60" y="240" width="290" height="250" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="286" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">可信入口</text>
+  <text x="84" y="328" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">认证后确定分组</text>
+  <text x="84" y="364" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">清理伪造标记</text>
+  <text x="84" y="400" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">选择版本 / 泳道</text>
+  <rect x="480" y="255" width="280" height="160" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="504" y="301" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务 A v1</text>
+  <text x="504" y="343" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">稳定版本</text>
+  <text x="504" y="379" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">返回真实业务结果</text>
+  <rect x="860" y="255" width="280" height="160" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="884" y="301" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务 B v1</text>
+  <text x="884" y="343" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">生产依赖</text>
+  <rect x="1240" y="255" width="300" height="160" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1264" y="301" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务 C v1</text>
+  <text x="1264" y="343" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">生产依赖</text>
+  <polyline points="350,335 480,335" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="480.00,335.00 466.00,329.00 466.00,341.00" fill="#2264AD" />
+  <text x="415" y="313" fill="#2264AD" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">稳定组</text>
+  <polyline points="760,335 860,335" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="860.00,335.00 846.00,329.00 846.00,341.00" fill="#2264AD" />
+  <polyline points="800,335 800,215 1390,215 1390,255" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1390.00,255.00 1396.00,241.00 1384.00,241.00" fill="#2264AD" />
+  <rect x="480" y="550" width="280" height="160" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="504" y="596" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务 A v2</text>
+  <text x="504" y="638" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">真实灰度</text>
+  <text x="504" y="674" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">返回真实业务结果</text>
+  <rect x="860" y="550" width="280" height="160" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="884" y="596" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务 B v2</text>
+  <text x="884" y="638" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">指定版本依赖</text>
+  <text x="884" y="674" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">缺失时不能盲目回落</text>
+  <rect x="1240" y="550" width="300" height="160" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1264" y="596" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务 C v1</text>
+  <text x="1264" y="638" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">共享稳定依赖</text>
+  <text x="1264" y="674" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">需明确验证兼容</text>
+  <polyline points="240,490 240,630 480,630" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="480.00,630.00 466.00,624.00 466.00,636.00" fill="#147C78" />
+  <text x="278" y="608" fill="#147C78" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">灰度用户</text>
+  <polyline points="760,630 860,630" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="860.00,630.00 846.00,624.00 846.00,636.00" fill="#147C78" />
+  <polyline points="800,630 800,500 1390,500 1390,550" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1390.00,550.00 1396.00,536.00 1384.00,536.00" fill="#147C78" />
+  <text x="480" y="770" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">逐跳识别同一发布上下文；消息和后台任务也需要显式关联，不能只靠入口 Header。</text>
+  <rect x="480" y="840" width="280" height="160" rx="14" fill="#F6F2FA" stroke="#CFD9E4" stroke-width="2" />
+  <text x="504" y="886" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">服务 A 影子版</text>
+  <text x="504" y="928" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">不向用户返回结果</text>
+  <text x="504" y="964" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">单独采集验证数据</text>
+  <rect x="860" y="840" width="280" height="160" rx="14" fill="#F6F2FA" stroke="#CFD9E4" stroke-width="2" />
+  <text x="884" y="886" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">沙箱 / 模拟依赖</text>
+  <text x="884" y="928" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">不执行真实副作用</text>
+  <rect x="1240" y="840" width="300" height="160" rx="14" fill="#F6F2FA" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1264" y="886" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">影子资源</text>
+  <text x="1264" y="928" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">DB / Cache / MQ</text>
+  <text x="1264" y="964" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">外部副作用被阻断</text>
+  <polyline points="110,490 110,920 480,920" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="480.00,920.00 466.00,914.00 466.00,926.00" fill="#766294" />
+  <text x="230" y="897" fill="#766294" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">采样副本</text>
+  <polyline points="760,920 860,920" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="860.00,920.00 846.00,914.00 846.00,926.00" fill="#766294" />
+  <polyline points="800,920 800,810 1390,810 1390,840" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="1390.00,840.00 1396.00,826.00 1384.00,826.00" fill="#766294" />
+  <line x1="60" y1="1060" x2="1540" y2="1060" stroke="#CFD9E4" stroke-width="2" />
+  <text x="60" y="1105" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">实线表示真实业务路径，虚线表示影子验证路径。本图描述版本关系，不表示实际实例数量。</text>
+  <text x="60" y="1144" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">镜像也会消耗生产资源，需要采样、限速和隔离；颜色标记本身不能阻止真实写入。</text>
+</svg>

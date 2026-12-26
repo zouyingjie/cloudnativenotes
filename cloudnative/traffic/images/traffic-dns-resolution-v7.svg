@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 710" width="1200" height="710" role="img" aria-labelledby="title description" data-generator="fireworks-tech-graph" data-graph-type="network-topology" data-quality-profile="showcase" data-style="3">
+<title id="title">DNS 解析 · 缓存未命中时查询 www.example.com</title>
+<desc id="description">相关缓存未命中时，客户端向递归解析器查询。递归解析器依次向根服务器和 .com 顶级域服务器获取委派，再从 example.com 权威服务器取得 A 记录并返回客户端。</desc>
+<style>text{font-family:"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}.mono{font-family:Menlo,Consolas,"Courier New","PingFang SC","Microsoft YaHei",monospace}</style>
+<defs>
+<pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#112240" stroke-width="1.2" fill="none"/></pattern>
+<marker id="to-flow" orient="auto" markerWidth="17" markerHeight="12" refX="10" refY="3.5" viewBox="0 0 10 7" markerUnits="userSpaceOnUse">
+<polygon points="0 0 10 3.5 0 7 2 3.5" fill="#48cae4"/></marker>
+<marker id="to-hit" orient="auto" markerWidth="17" markerHeight="12" refX="10" refY="3.5" viewBox="0 0 10 7" markerUnits="userSpaceOnUse">
+<polygon points="0 0 10 3.5 0 7 2 3.5" fill="#45dfb2"/></marker>
+<marker id="to-aux" orient="auto" markerWidth="17" markerHeight="12" refX="10" refY="3.5" viewBox="0 0 10 7" markerUnits="userSpaceOnUse">
+<polygon points="0 0 10 3.5 0 7 2 3.5" fill="#ffcf67"/></marker>
+<g id="terminal" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-31 48 0 34 30 48V52L0 66 -31 52Z" fill="#0a293e" stroke="#90e0ef" stroke-width="2" />
+<path d="M-31 48 0 34 30 48 0 62Z" fill="#215881" stroke="#90e0ef" stroke-width="2" />
+<path d="M-10 44V10H5V51Z" fill="#123d5e" stroke="#90e0ef" stroke-width="2" />
+<path d="M5 51 13 47V16H5Z" fill="#0a293e" stroke="#90e0ef" stroke-width="2" />
+<path d="M-60 -64 -52 -68 65 -28 65 39 57 43Z" fill="#215881" stroke="#90e0ef" stroke-width="2" />
+<path d="M57 -24 65 -28 65 39 57 43Z" fill="#0a293e" stroke="#90e0ef" stroke-width="2" />
+<g transform="matrix(1 .342 0 1 -60 -64)">
+<rect x="0" y="0" width="117" height="67" rx="2" fill="#0c3651" stroke="#90e0ef" stroke-width="2" />
+<rect x="1" y="1" width="115" height="13" rx="1" fill="#215881" stroke="none" stroke-width="0" />
+<circle cx="7" cy="7" r="2.1" fill="#caf0f8"/>
+<circle cx="14" cy="7" r="2.1" fill="#48cae4"/>
+<circle cx="21" cy="7" r="2.1" fill="#45dfb2"/>
+<line x1="0" y1="14" x2="117" y2="14" stroke="#90e0ef" stroke-width="1.5" />
+<rect x="9" y="22" width="36" height="35" rx="1" fill="#123d5e" stroke="#48cae4" stroke-width="1.6" />
+<circle cx="34" cy="31" r="4" fill="#ffcf67"/>
+<path d="M10 55 23 37 31 46 36 42 44 55Z" fill="#48cae4" stroke="none" stroke-width="2" />
+<line x1="55" y1="26" x2="104" y2="26" stroke="#caf0f8" stroke-width="3" />
+<line x1="55" y1="35" x2="95" y2="35" stroke="#48cae4" stroke-width="3" />
+<line x1="55" y1="44" x2="101" y2="44" stroke="#48cae4" stroke-width="3" />
+<line x1="55" y1="53" x2="82" y2="53" stroke="#48cae4" stroke-width="3" />
+</g></g>
+<g id="rack" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(0 10)">
+<path d="M-59 0 0 -26 59 0V19L0 46 -59 19Z" fill="#123d5e" stroke="#90e0ef" stroke-width="2" />
+<path d="M0 27 59 0V19L0 46Z" fill="#0a293e" stroke="#90e0ef" stroke-width="2" />
+<path d="M-59 0 0 -26 59 0 0 27Z" fill="#215881" stroke="#90e0ef" stroke-width="2" />
+<circle cx="-49" cy="14.0" r="2.4" fill="#45dfb2"/>
+<circle cx="-41" cy="17.6" r="2.4" fill="#caf0f8"/>
+<circle cx="-33" cy="21.2" r="2.4" fill="#caf0f8"/>
+<line x1="11" y1="27.0" x2="11" y2="33.0" stroke="#48cae4" stroke-width="2.2" />
+<line x1="17" y1="24.3" x2="17" y2="30.3" stroke="#48cae4" stroke-width="2.2" />
+<line x1="23" y1="21.6" x2="23" y2="27.6" stroke="#48cae4" stroke-width="2.2" />
+<line x1="29" y1="18.9" x2="29" y2="24.9" stroke="#48cae4" stroke-width="2.2" />
+<line x1="35" y1="16.2" x2="35" y2="22.2" stroke="#48cae4" stroke-width="2.2" />
+<line x1="41" y1="13.5" x2="41" y2="19.5" stroke="#48cae4" stroke-width="2.2" />
+<line x1="47" y1="10.799999999999997" x2="47" y2="16.799999999999997" stroke="#48cae4" stroke-width="2.2" />
+</g>
+<g transform="translate(0 -15)">
+<path d="M-59 0 0 -26 59 0V19L0 46 -59 19Z" fill="#123d5e" stroke="#90e0ef" stroke-width="2" />
+<path d="M0 27 59 0V19L0 46Z" fill="#0a293e" stroke="#90e0ef" stroke-width="2" />
+<path d="M-59 0 0 -26 59 0 0 27Z" fill="#215881" stroke="#90e0ef" stroke-width="2" />
+<circle cx="-49" cy="14.0" r="2.4" fill="#45dfb2"/>
+<circle cx="-41" cy="17.6" r="2.4" fill="#caf0f8"/>
+<circle cx="-33" cy="21.2" r="2.4" fill="#caf0f8"/>
+<line x1="11" y1="27.0" x2="11" y2="33.0" stroke="#48cae4" stroke-width="2.2" />
+<line x1="17" y1="24.3" x2="17" y2="30.3" stroke="#48cae4" stroke-width="2.2" />
+<line x1="23" y1="21.6" x2="23" y2="27.6" stroke="#48cae4" stroke-width="2.2" />
+<line x1="29" y1="18.9" x2="29" y2="24.9" stroke="#48cae4" stroke-width="2.2" />
+<line x1="35" y1="16.2" x2="35" y2="22.2" stroke="#48cae4" stroke-width="2.2" />
+<line x1="41" y1="13.5" x2="41" y2="19.5" stroke="#48cae4" stroke-width="2.2" />
+<line x1="47" y1="10.799999999999997" x2="47" y2="16.799999999999997" stroke="#48cae4" stroke-width="2.2" />
+</g>
+<g transform="translate(0 -40)">
+<path d="M-59 0 0 -26 59 0V19L0 46 -59 19Z" fill="#123d5e" stroke="#90e0ef" stroke-width="2" />
+<path d="M0 27 59 0V19L0 46Z" fill="#0a293e" stroke="#90e0ef" stroke-width="2" />
+<path d="M-59 0 0 -26 59 0 0 27Z" fill="#215881" stroke="#90e0ef" stroke-width="2" />
+<circle cx="-49" cy="14.0" r="2.4" fill="#45dfb2"/>
+<circle cx="-41" cy="17.6" r="2.4" fill="#caf0f8"/>
+<circle cx="-33" cy="21.2" r="2.4" fill="#caf0f8"/>
+<line x1="11" y1="27.0" x2="11" y2="33.0" stroke="#48cae4" stroke-width="2.2" />
+<line x1="17" y1="24.3" x2="17" y2="30.3" stroke="#48cae4" stroke-width="2.2" />
+<line x1="23" y1="21.6" x2="23" y2="27.6" stroke="#48cae4" stroke-width="2.2" />
+<line x1="29" y1="18.9" x2="29" y2="24.9" stroke="#48cae4" stroke-width="2.2" />
+<line x1="35" y1="16.2" x2="35" y2="22.2" stroke="#48cae4" stroke-width="2.2" />
+<line x1="41" y1="13.5" x2="41" y2="19.5" stroke="#48cae4" stroke-width="2.2" />
+<line x1="47" y1="10.799999999999997" x2="47" y2="16.799999999999997" stroke="#48cae4" stroke-width="2.2" />
+</g>
+<path d="M-24 -41 -11 -47M-24 -41 -11 -35M24 -41 11 -47M24 -41 11 -35M5 -49 -5 -33" fill="none" stroke="#caf0f8" stroke-width="2.7" />
+</g>
+</defs>
+<g data-graph-role="background">
+<rect x="0" y="0" width="1200" height="710" rx="0" fill="#0a1628" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="1200" height="710" rx="0" fill="url(#grid)" stroke="none" stroke-width="1" opacity="0.7"/>
+</g>
+<g data-graph-role="reserved" data-graph-bounds="48 32 696 86">
+<text x="48" y="74" font-size="38" font-weight="700" text-anchor="start" fill="#ffffff" >DNS 解析</text>
+<line x1="239" y1="41" x2="239" y2="79" stroke="#28425d" stroke-width="2" />
+<text x="264" y="70" font-size="24" font-weight="400" text-anchor="start" fill="#9ab5cc" >缓存未命中时查询 www.example.com</text>
+</g>
+<g data-graph-role="legend">
+<line x1="853" y1="61" x2="901" y2="61" stroke="#48cae4" stroke-width="2.8" marker-end="url(#to-flow)" />
+<text x="913" y="68" font-size="21" font-weight="500" text-anchor="start" fill="#caf0f8" >查询</text>
+<line x1="1008" y1="61" x2="1056" y2="61" stroke="#45dfb2" stroke-width="2.8" marker-end="url(#to-hit)" />
+<text x="1068" y="68" font-size="21" font-weight="500" text-anchor="start" fill="#caf0f8" >应答</text>
+</g>
+<g data-graph-role="decoration" data-owner="title">
+<line x1="48" y1="107" x2="1152" y2="107" stroke="#28425d" stroke-width="1.5" />
+</g>
+<line x1="202" y1="394" x2="404" y2="394" stroke="#48cae4" stroke-width="2.8" data-graph-role="edge" data-edge-id="client-resolver" data-source="client" data-target="resolver" marker-end="url(#to-flow)" />
+<text x="303" y="379" font-size="21" font-weight="500" text-anchor="middle" fill="#48cae4" data-graph-role="label" data-owner="client-resolver">递归查询</text>
+<line x1="404" y1="458" x2="202" y2="458" stroke="#45dfb2" stroke-width="2.8" data-graph-role="edge" data-edge-id="resolver-client" data-source="resolver" data-target="client" marker-end="url(#to-hit)" />
+<text x="303" y="494" font-size="21" font-weight="500" text-anchor="middle" fill="#45dfb2" data-graph-role="label" data-owner="resolver-client">IP 地址与 TTL</text>
+<line x1="664" y1="240" x2="967" y2="240" stroke="#48cae4" stroke-width="2.8" data-graph-role="edge" data-edge-id="resolver-root" data-source="resolver" data-target="root" marker-end="url(#to-flow)" />
+<line x1="967" y1="292" x2="664" y2="292" stroke="#45dfb2" stroke-width="2.8" data-graph-role="edge" data-edge-id="root-resolver" data-source="root" data-target="resolver" marker-end="url(#to-hit)" />
+<text x="815" y="327" font-size="21" font-weight="500" text-anchor="middle" fill="#45dfb2" data-graph-role="label" data-owner="root-resolver">.com 的委派信息</text>
+<line x1="664" y1="400" x2="967" y2="400" stroke="#48cae4" stroke-width="2.8" data-graph-role="edge" data-edge-id="resolver-tld" data-source="resolver" data-target="tld" marker-end="url(#to-flow)" />
+<line x1="967" y1="452" x2="664" y2="452" stroke="#45dfb2" stroke-width="2.8" data-graph-role="edge" data-edge-id="tld-resolver" data-source="tld" data-target="resolver" marker-end="url(#to-hit)" />
+<text x="815" y="487" font-size="21" font-weight="500" text-anchor="middle" fill="#45dfb2" data-graph-role="label" data-owner="tld-resolver">example.com 的委派信息</text>
+<line x1="664" y1="560" x2="967" y2="560" stroke="#48cae4" stroke-width="2.8" data-graph-role="edge" data-edge-id="resolver-auth" data-source="resolver" data-target="auth" marker-end="url(#to-flow)" />
+<line x1="967" y1="612" x2="664" y2="612" stroke="#45dfb2" stroke-width="2.8" data-graph-role="edge" data-edge-id="auth-resolver" data-source="auth" data-target="resolver" marker-end="url(#to-hit)" />
+<text x="815" y="647" font-size="21" font-weight="500" text-anchor="middle" fill="#45dfb2" data-graph-role="label" data-owner="auth-resolver">A 记录与 TTL</text>
+<g id="client" data-graph-role="node" data-node-id="client" data-graph-bounds="48 311 202 525">
+<use href="#terminal" xlink:href="#terminal" transform="translate(125 389) scale(1)"/>
+<text x="125" y="486" font-size="27" font-weight="600" text-anchor="middle" fill="#ffffff" >客户端</text>
+<text x="125" y="521" font-size="20" font-weight="400" text-anchor="middle" fill="#9ab5cc" >本机解析模块</text>
+</g>
+<g id="resolver" data-graph-role="node" data-node-id="resolver" data-graph-bounds="404 134 664 666">
+<rect x="404" y="134" width="260" height="532" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="1.8" />
+<rect x="405" y="135" width="258" height="51" rx="2" fill="#0c3651" stroke="none" stroke-width="1" />
+<text x="534" y="170" font-size="26" font-weight="600" text-anchor="middle" fill="#ffffff" >递归解析器</text>
+<text x="534" y="254" font-size="28" font-weight="700" text-anchor="middle" fill="#ffcf67" class="mono">01</text>
+<text x="534" y="298" font-size="24" font-weight="600" text-anchor="middle" fill="#ffffff" >查找顶级域服务器</text>
+<line x1="426" y1="346" x2="642" y2="346" stroke="#28425d" stroke-width="1.5" />
+<text x="534" y="414" font-size="28" font-weight="700" text-anchor="middle" fill="#ffcf67" class="mono">02</text>
+<text x="534" y="458" font-size="24" font-weight="600" text-anchor="middle" fill="#ffffff" >查找权威服务器</text>
+<line x1="426" y1="506" x2="642" y2="506" stroke="#28425d" stroke-width="1.5" />
+<text x="534" y="574" font-size="28" font-weight="700" text-anchor="middle" fill="#ffcf67" class="mono">03</text>
+<text x="534" y="618" font-size="24" font-weight="600" text-anchor="middle" fill="#ffffff" >获取 A 记录</text>
+</g>
+<g id="root" data-graph-role="node" data-node-id="root" data-graph-bounds="967 206 1152 326">
+<use href="#rack" xlink:href="#rack" transform="translate(1059 236) scale(0.48)"/>
+<text x="1059" y="293" font-size="23" font-weight="600" text-anchor="middle" fill="#ffffff" >根服务器</text>
+<text x="1059" y="321" font-size="21" font-weight="500" text-anchor="middle" fill="#9ab5cc" >根区 (.)</text>
+</g>
+<g id="tld" data-graph-role="node" data-node-id="tld" data-graph-bounds="967 366 1152 486">
+<use href="#rack" xlink:href="#rack" transform="translate(1059 396) scale(0.48)"/>
+<text x="1059" y="453" font-size="23" font-weight="600" text-anchor="middle" fill="#ffffff" >顶级域服务器</text>
+<text x="1059" y="481" font-size="21" font-weight="500" text-anchor="middle" fill="#9ab5cc" >.com</text>
+</g>
+<g id="auth" data-graph-role="node" data-node-id="auth" data-graph-bounds="967 526 1152 646">
+<use href="#rack" xlink:href="#rack" transform="translate(1059 556) scale(0.48)"/>
+<text x="1059" y="613" font-size="23" font-weight="600" text-anchor="middle" fill="#ffffff" >权威服务器</text>
+<text x="1059" y="641" font-size="21" font-weight="500" text-anchor="middle" fill="#9ab5cc" >example.com</text>
+</g>
+</svg>

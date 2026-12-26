@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title description">
+  <title id="title">域名解析</title>
+  <desc id="description">缓存未命中时，递归解析器逐级寻找答案；各级服务器返回答案或委派信息。</desc>
+  <rect x="0" y="0" width="1600" height="1040" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">域名解析</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">缓存未命中时，递归解析器逐级寻找答案；各级服务器返回答案或委派信息。</text>
+  <rect x="60" y="448" width="320" height="216" rx="14" fill="#F5F8FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="494" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">客户端</text>
+  <text x="84" y="536" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">浏览器与本机解析模块</text>
+  <text x="84" y="572" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">查询 www.example.com</text>
+  <text x="84" y="608" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">本地无可用缓存</text>
+  <rect x="600" y="208" width="370" height="655" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="626" y="255" fill="#2264AD" font-size="34" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">递归解析器</text>
+  <text x="626" y="294" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">负责查询，并缓存结果</text>
+  <line x1="625" y1="326" x2="945" y2="326" stroke="#CFD9E4" stroke-width="2" />
+  <rect x="627" y="335" width="36" height="36" rx="6" fill="#2264AD" stroke="none" stroke-width="2" />
+  <text x="645" y="362" fill="#FFFFFF" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">1</text>
+  <text x="680" y="362" fill="#172B45" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">寻找顶级域</text>
+  <text x="680" y="401" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">向根服务器查询</text>
+  <rect x="627" y="485" width="36" height="36" rx="6" fill="#2264AD" stroke="none" stroke-width="2" />
+  <text x="645" y="512" fill="#FFFFFF" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">2</text>
+  <text x="680" y="512" fill="#172B45" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">寻找权威服务器</text>
+  <text x="680" y="551" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">向 .com 服务器查询</text>
+  <rect x="627" y="685" width="36" height="36" rx="6" fill="#2264AD" stroke="none" stroke-width="2" />
+  <text x="645" y="712" fill="#FFFFFF" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="middle">3</text>
+  <text x="680" y="712" fill="#172B45" font-size="29" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">取得地址记录</text>
+  <text x="680" y="751" fill="#52657C" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">向权威服务器查询</text>
+  <rect x="1230" y="230" width="310" height="155" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1254" y="276" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">根域名服务器</text>
+  <text x="1254" y="318" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">.（根区）</text>
+  <rect x="1230" y="445" width="310" height="155" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1254" y="491" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">顶级域服务器</text>
+  <text x="1254" y="533" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">.com</text>
+  <rect x="1230" y="660" width="310" height="170" rx="14" fill="#FAFBFD" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1254" y="706" fill="#172B45" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">权威域名服务器</text>
+  <text x="1254" y="748" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">example.com</text>
+  <text x="1254" y="784" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">持有目标地址记录</text>
+  <polyline points="970,270 1230,270" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1230.00,270.00 1216.00,264.00 1216.00,276.00" fill="#2264AD" />
+  <text x="1100" y="256" fill="#2264AD" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">查询</text>
+  <polyline points="1230,347 970,347" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="970.00,347.00 984.00,353.00 984.00,341.00" fill="#147C78" />
+  <text x="1100" y="333" fill="#147C78" font-size="24" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">.com 委派</text>
+  <polyline points="970,485 1230,485" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1230.00,485.00 1216.00,479.00 1216.00,491.00" fill="#2264AD" />
+  <text x="1100" y="471" fill="#2264AD" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">查询</text>
+  <polyline points="1230,562 970,562" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="970.00,562.00 984.00,568.00 984.00,556.00" fill="#147C78" />
+  <text x="1100" y="548" fill="#147C78" font-size="24" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">example.com 委派</text>
+  <polyline points="970,700 1230,700" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1230.00,700.00 1216.00,694.00 1216.00,706.00" fill="#2264AD" />
+  <text x="1100" y="686" fill="#2264AD" font-size="25" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">查询</text>
+  <polyline points="1230,777 970,777" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="970.00,777.00 984.00,783.00 984.00,771.00" fill="#147C78" />
+  <text x="1100" y="763" fill="#147C78" font-size="24" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">A 记录 + TTL</text>
+  <polyline points="380,510 600,510" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="600.00,510.00 586.00,504.00 586.00,516.00" fill="#2264AD" />
+  <text x="490" y="490" fill="#2264AD" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">请求解析</text>
+  <polyline points="600,610 380,610" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="380.00,610.00 394.00,616.00 394.00,604.00" fill="#147C78" />
+  <text x="490" y="590" fill="#147C78" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">返回地址</text>
+  <line x1="60" y1="917" x2="1540" y2="917" stroke="#CFD9E4" stroke-width="2" />
+  <text x="60" y="965" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">命中任一级相关缓存即可缩短查询路径；本图省略转发器、CNAME 与额外的子域委派。</text>
+</svg>

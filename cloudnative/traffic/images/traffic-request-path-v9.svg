@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="title desc" xml:lang="zh-CN" width="960" height="820" viewBox="0 0 960 820" data-generator="fireworks-tech-graph" data-graph-type="architecture" data-quality-profile="showcase">
+  <title id="title">同一篇文章的 100 次访问会走多远？</title>
+  <desc id="desc">示例中的每条线代表 5 次访问。浏览器直接复用 40 次，余下 60 次访问 CDN，其中 40 次由边缘缓存响应。20 次回源请求经四层负载均衡分到两台七层网关，再路由到文章服务。15 次命中服务端缓存，只有 5 次需要查询数据库。DNS 提供入口地址，控制面提供路由和端点。</desc>
+  <style>
+    text {font-family: "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}
+    .number {font-family:"Helvetica Neue",Arial,sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-1px}
+    .illustration {stroke:#254862; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; fill:#fcfbf8}
+  </style>
+  <defs>
+    <g id="i-window" class="illustration">
+      <rect x="-34" y="-25" width="65" height="48" rx="5" fill="#e2edf3"/>
+      <path d="M-34 -11H31 M-19 -19h.1 M-26 -19h.1 M-12 -19h.1" stroke-width="2.8"/>
+      <path d="M-24 -2H1V14H-24Z" fill="#fefcf7" stroke="none"/>
+      <path d="m-23 12 8-8 5 4 4-4 6 8Z" fill="#498d88" stroke="none"/>
+      <circle cx="-5" cy="1" r="2.7" fill="#c87550" stroke="none"/>
+      <path d="M8 0H22 M8 7H18"/>
+      <path d="M17 10 35 19 28 21 33 30 28 33 23 24 17 30Z" fill="#fcfbf8"/>
+    </g>
+    <g id="i-edge" class="illustration">
+      <circle r="27" fill="#e1edf5"/>
+      <ellipse rx="13" ry="27" fill="none" stroke-width="1.8"/>
+      <path d="M-26 0H26 M-22 -15Q0 -7 22 -15 M-22 15Q0 7 22 15" fill="none" stroke-width="1.8"/>
+      <path d="M-22 -17C-42 -7 -42 10 -31 15C-15 22 32 4 35 -8Q38 -17 23 -16" stroke="#137969" fill="none"/>
+      <circle cx="-27" cy="15" r="4.5" fill="#14816d" stroke="#fcfbf8" stroke-width="1.5"/>
+      <circle cx="27" cy="1" r="4.5" fill="#c46542" stroke="#fcfbf8" stroke-width="1.5"/>
+    </g>
+    <g id="i-lb" class="illustration">
+      <path d="M0 -14V0 M-23 11V4Q-23 0 -18 0H18Q23 0 23 4V11 M0 0V11" fill="none"/>
+      <rect x="-14" y="-27" width="28" height="15" rx="4" fill="#c9e0ee"/>
+      <path d="M-7 -19.5H1 M7 -19.5h.1" stroke-width="2.6"/>
+      <rect x="-32" y="11" width="18" height="14" rx="3" fill="#e2edf3"/>
+      <rect x="-9" y="11" width="18" height="14" rx="3" fill="#a9d8c9"/>
+      <rect x="14" y="11" width="18" height="14" rx="3" fill="#e2edf3"/>
+    </g>
+    <g id="i-gateway" class="illustration">
+      <path d="M-27 -15 0 -30 27 -15V15L0 30 -27 15Z" fill="#e2edf3"/>
+      <path d="M-17 0H-9C1 0 -5 -11 7 -11H16M-9 0C1 0 -5 11 7 11H16 M10 -17 16 -11 10 -5 M10 5 16 11 10 17" fill="none" stroke-width="2.8"/>
+      <circle cx="-16" r="4.5" fill="#137969" stroke="#fcfbf8" stroke-width="1.4"/>
+    </g>
+    <g id="i-app" class="illustration">
+      <rect x="-23" y="-26" width="54" height="42" rx="4" fill="#c7dfed"/>
+      <rect x="-31" y="-17" width="54" height="42" rx="4" fill="#fcfbf8"/>
+      <path d="M-31 -6H23 M-23 -11h.1 M-17 -11h.1" stroke-width="2.4"/>
+      <path d="M-14 3 -21 9 -14 15 M6 3 13 9 6 15 M-1 1 -7 17" fill="none" stroke="#137969" stroke-width="2.7"/>
+    </g>
+    <g id="i-db" class="illustration">
+      <path d="M-26 -20V19C-26 32 26 32 26 19V-20Z" fill="#dcebf3"/>
+      <ellipse cy="-20" rx="26" ry="9" fill="#f4f9fa"/>
+      <path d="M-26 -7C-26 6 26 6 26 -7 M-26 6C-26 19 26 19 26 6" fill="none"/>
+      <path d="M-17 -7h.1 M-17 6h.1 M-17 19h.1" stroke-width="3.3" stroke="#137969"/>
+    </g>
+  </defs>
+  <rect width="960" height="820" fill="#fcfbf8" data-graph-role="background"/>
+  <g id="heading" data-graph-role="reserved" data-node-id="heading" data-graph-bounds="36 16 402 65">
+    <text x="38" y="50" text-anchor="start" font-size="30" font-weight="650" fill="#20374b">一篇文章的 100 次访问</text>
+    <text x="365" y="48" text-anchor="start" font-size="18" font-weight="450" fill="#597081">示例</text>
+  </g>
+  <g data-graph-role="legend">
+    <path d="M452 42h34" stroke-width="5.6" stroke="#36658c" fill="none"/>
+    <text x="496" y="49" text-anchor="start" font-size="19" font-weight="500" fill="#43586a">继续访问</text>
+    <path d="M603 42h34" stroke-width="5.6" stroke="#137969" fill="none"/>
+    <text x="647" y="49" text-anchor="start" font-size="19" font-weight="500" fill="#43586a">命中缓存</text>
+    <text x="922" y="49" text-anchor="end" font-size="18" font-weight="400" fill="#597081">每条线代表 5 次访问</text>
+  </g>
+  <path d="M38 79H922M38 806H922" fill="none" stroke="#cfd8d8" stroke-width="1.5" data-graph-role="decoration" data-owner="heading"/>
+  <g id="browser" data-graph-role="node" data-node-id="browser" data-graph-bounds="40 124 212 188">
+    <use xlink:href="#i-window" x="76" y="156"/>
+    <text x="132" y="165" text-anchor="start" font-size="25" font-weight="600" fill="#20374b">浏览器</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="browser" d="M228 156H360" fill="none" stroke="#b6c4c7" stroke-width="2" stroke-dasharray="2 6"/>
+  <g id="cdn" data-graph-role="node" data-node-id="cdn" data-graph-bounds="40 266 290 330">
+    <use xlink:href="#i-edge" x="76" y="298"/>
+    <text x="132" y="307" text-anchor="start" font-size="25" font-weight="600" fill="#20374b">CDN 边缘节点</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="cdn" d="M306 298H360" fill="none" stroke="#b6c4c7" stroke-width="2" stroke-dasharray="2 6"/>
+  <g id="balancer" data-graph-role="node" data-node-id="balancer" data-graph-bounds="40 399 285 451">
+    <use xlink:href="#i-lb" x="76" y="426"/>
+    <text x="132" y="435" text-anchor="start" font-size="25" font-weight="600" fill="#20374b">四层负载均衡</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="balancer" d="M301 426H352" fill="none" stroke="#b6c4c7" stroke-width="2" stroke-dasharray="2 6"/>
+  <g id="proxy" data-graph-role="node" data-node-id="proxy" data-graph-bounds="40 492 232 556">
+    <use xlink:href="#i-gateway" x="76" y="524"/>
+    <text x="132" y="533" text-anchor="start" font-size="25" font-weight="600" fill="#20374b">七层网关</text>
+  </g>
+  <g id="article" data-graph-role="node" data-node-id="article" data-graph-bounds="40 624 232 688">
+    <use xlink:href="#i-app" x="76" y="656"/>
+    <text x="132" y="665" text-anchor="start" font-size="25" font-weight="600" fill="#20374b">文章服务</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="article" d="M248 656H360" fill="none" stroke="#b6c4c7" stroke-width="2" stroke-dasharray="2 6"/>
+  <g id="database" data-graph-role="node" data-node-id="database" data-graph-bounds="40 731 212 795">
+    <use xlink:href="#i-db" x="76" y="763"/>
+    <text x="132" y="772" text-anchor="start" font-size="25" font-weight="600" fill="#20374b">数据库</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="database" d="M228 763H360" fill="none" stroke="#b6c4c7" stroke-width="2" stroke-dasharray="2 6"/>
+  <!-- A bundle of parallel strokes. Each strand accounts for five reads. -->
+  <g id="browser-local-turn" fill="none" stroke="#137969" stroke-width="5.6" data-graph-role="decoration" data-owner="browser-local">
+    <path d="M474 87V106a78 78 0 0 0 78 78H553"/>
+    <path d="M482 87V106a70 70 0 0 0 70 70H553"/>
+    <path d="M490 87V106a62 62 0 0 0 62 62H553"/>
+    <path d="M498 87V106a54 54 0 0 0 54 54H553"/>
+    <path d="M506 87V106a46 46 0 0 0 46 46H553"/>
+    <path d="M514 87V106a38 38 0 0 0 38 38H553"/>
+    <path d="M522 87V106a30 30 0 0 0 30 30H553"/>
+    <path d="M530 87V106a22 22 0 0 0 22 22H553"/>
+  </g>
+  <path d="M552 128H574 M552 136H574 M552 144H574 M552 152H574 M552 160H574 M552 168H574 M552 176H574 M552 184H574" stroke="#137969" stroke-width="5.6" data-graph-role="edge" data-edge-id="browser-local" data-source="browser" data-target="local"/>
+  <path d="M378 87V227 M386 87V227 M394 87V227 M402 87V227 M410 87V227 M418 87V227 M426 87V227 M434 87V227 M442 87V227 M450 87V227 M458 87V227 M466 87V227" stroke="#36658c" stroke-width="5.6" data-graph-role="edge" data-edge-id="browser-cdn" data-source="browser" data-target="cdn"/>
+  <g id="cdn-cached-turn" fill="none" stroke="#137969" stroke-width="5.6" data-graph-role="decoration" data-owner="cdn-cached">
+    <path d="M410 227V248a78 78 0 0 0 78 78H553"/>
+    <path d="M418 227V248a70 70 0 0 0 70 70H553"/>
+    <path d="M426 227V248a62 62 0 0 0 62 62H553"/>
+    <path d="M434 227V248a54 54 0 0 0 54 54H553"/>
+    <path d="M442 227V248a46 46 0 0 0 46 46H553"/>
+    <path d="M450 227V248a38 38 0 0 0 38 38H553"/>
+    <path d="M458 227V248a30 30 0 0 0 30 30H553"/>
+    <path d="M466 227V248a22 22 0 0 0 22 22H553"/>
+  </g>
+  <path d="M552 270H574 M552 278H574 M552 286H574 M552 294H574 M552 302H574 M552 310H574 M552 318H574 M552 326H574" stroke="#137969" stroke-width="5.6" data-graph-role="edge" data-edge-id="cdn-cached" data-source="cdn" data-target="cached"/>
+  <path d="M378 227V426 M386 227V426 M394 227V426 M402 227V426" stroke="#36658c" stroke-width="5.6" data-graph-role="edge" data-edge-id="cdn-balancer" data-source="cdn" data-target="balancer"/>
+  <!-- Split by connection. Both gateways route the article path to the same service. -->
+    <path d="M378 426V438a17 17 0 0 1 -17 17h-18a25 25 0 0 0 -25 25V503" stroke="#36658c" fill="none" stroke-width="5.6" data-graph-role="decoration" data-owner="balancer-gateway-A"/>
+    <path d="M318 545V564a25 25 0 0 0 25 25h18a17 17 0 0 1 17 17V615" stroke="#36658c" fill="none" stroke-width="5.6" data-graph-role="decoration" data-owner="gateway-A-article"/>
+    <path d="M386 426V438a25 25 0 0 1 -25 25h-18a17 17 0 0 0 -17 17V503" stroke="#36658c" fill="none" stroke-width="5.6" data-graph-role="decoration" data-owner="balancer-gateway-A"/>
+    <path d="M326 545V564a17 17 0 0 0 17 17h18a25 25 0 0 1 25 25V615" stroke="#36658c" fill="none" stroke-width="5.6" data-graph-role="decoration" data-owner="gateway-A-article"/>
+    <path d="M394 426V438a25 25 0 0 0 25 25h18a17 17 0 0 1 17 17V503" stroke="#36658c" fill="none" stroke-width="5.6" data-graph-role="decoration" data-owner="balancer-gateway-B"/>
+    <path d="M454 545V564a17 17 0 0 1 -17 17h-18a25 25 0 0 0 -25 25V615" stroke="#36658c" fill="none" stroke-width="5.6" data-graph-role="decoration" data-owner="gateway-B-article"/>
+    <path d="M402 426V438a17 17 0 0 0 17 17h18a25 25 0 0 1 25 25V503" stroke="#36658c" fill="none" stroke-width="5.6" data-graph-role="decoration" data-owner="balancer-gateway-B"/>
+    <path d="M462 545V564a25 25 0 0 1 -25 25h-18a17 17 0 0 0 -17 17V615" stroke="#36658c" fill="none" stroke-width="5.6" data-graph-role="decoration" data-owner="gateway-B-article"/>
+  <g id="article-app-hit-turn" fill="none" stroke="#137969" stroke-width="5.6" data-graph-role="decoration" data-owner="article-app-hit">
+    <path d="M386 615V626a38 38 0 0 0 38 38H553"/>
+    <path d="M394 615V626a30 30 0 0 0 30 30H553"/>
+    <path d="M402 615V626a22 22 0 0 0 22 22H553"/>
+  </g>
+  <path d="M552 648H574 M552 656H574 M552 664H574" stroke="#137969" stroke-width="5.6" data-graph-role="edge" data-edge-id="article-app-hit" data-source="article" data-target="app-hit"/>
+  <path d="M378 615V719" stroke="#36658c" stroke-width="5.6" data-graph-role="edge" data-edge-id="article-database" data-source="article" data-target="database"/>
+  <g id="database-query-turn" fill="none" stroke="#36658c" stroke-width="5.6" data-graph-role="decoration" data-owner="database-query">
+    <path d="M378 719V741a22 22 0 0 0 22 22H553"/>
+  </g>
+  <path d="M552 763H574" stroke="#36658c" stroke-width="5.6" data-graph-role="edge" data-edge-id="database-query" data-source="database" data-target="query"/>
+  <g id="local" data-graph-role="node" data-node-id="local" data-graph-bounds="590 124 928 188">
+    <text x="648" y="173" text-anchor="end" font-size="48" font-weight="650" fill="#137969" class="number">40</text>
+    <text x="655" y="171" text-anchor="start" font-size="20" font-weight="500" fill="#137969">次</text>
+    <text x="700" y="153" text-anchor="start" font-size="23" font-weight="600" fill="#20374b">命中本地缓存</text>
+    <text x="700" y="181" text-anchor="start" font-size="18" font-weight="400" fill="#43586a">浏览器无需联网</text>
+  </g>
+  <g id="cached" data-graph-role="node" data-node-id="cached" data-graph-bounds="590 266 928 330">
+    <text x="648" y="315" text-anchor="end" font-size="48" font-weight="650" fill="#137969" class="number">40</text>
+    <text x="655" y="313" text-anchor="start" font-size="20" font-weight="500" fill="#137969">次</text>
+    <text x="700" y="295" text-anchor="start" font-size="23" font-weight="600" fill="#20374b">命中边缘缓存</text>
+    <text x="700" y="323" text-anchor="start" font-size="18" font-weight="400" fill="#43586a">CDN 无需回源</text>
+  </g>
+  <g id="app-hit" data-graph-role="node" data-node-id="app-hit" data-graph-bounds="590 624 928 688">
+    <text x="648" y="673" text-anchor="end" font-size="48" font-weight="650" fill="#137969" class="number">15</text>
+    <text x="655" y="671" text-anchor="start" font-size="20" font-weight="500" fill="#137969">次</text>
+    <text x="700" y="653" text-anchor="start" font-size="23" font-weight="600" fill="#20374b">命中服务端缓存</text>
+    <text x="700" y="681" text-anchor="start" font-size="18" font-weight="400" fill="#43586a">文章服务无需查库</text>
+  </g>
+  <g id="query" data-graph-role="node" data-node-id="query" data-graph-bounds="590 731 928 795">
+    <text x="648" y="780" text-anchor="end" font-size="48" font-weight="650" fill="#36658c" class="number">5</text>
+    <text x="655" y="778" text-anchor="start" font-size="20" font-weight="500" fill="#36658c">次</text>
+    <text x="700" y="760" text-anchor="start" font-size="23" font-weight="600" fill="#20374b">查询数据库</text>
+    <text x="700" y="788" text-anchor="start" font-size="18" font-weight="400" fill="#43586a">文章服务据此生成响应</text>
+  </g>
+  <g id="net" data-graph-role="reserved" data-node-id="net" data-graph-bounds="493 202 929 252">
+    <text x="498" y="233" text-anchor="start" font-size="21" font-weight="600" fill="#36658c">60 次联网</text>
+    <text x="613" y="233" text-anchor="start" font-size="18" font-weight="400" fill="#43586a">按需进行 DNS 解析、建立连接</text>
+  </g>
+  <g id="origin" data-graph-role="reserved" data-node-id="origin" data-graph-bounds="430 353 575 395">
+    <text x="430" y="383" text-anchor="start" font-size="21" font-weight="600" fill="#36658c">20 次回源</text>
+  </g>
+  <g id="gateway-A" data-graph-role="node" data-node-id="gateway-A" data-graph-bounds="276 503 368 545">
+    <rect x="276" y="503" width="92" height="42" rx="7" stroke="#36658c" stroke-width="1.8" fill="#e7f0f5"/>
+    <text x="322" y="531" text-anchor="middle" font-size="20" font-weight="600" fill="#36658c">网关 A</text>
+  </g>
+  <g id="gateway-B" data-graph-role="node" data-node-id="gateway-B" data-graph-bounds="412 503 504 545">
+    <rect x="412" y="503" width="92" height="42" rx="7" stroke="#36658c" stroke-width="1.8" fill="#e7f0f5"/>
+    <text x="458" y="531" text-anchor="middle" font-size="20" font-weight="600" fill="#36658c">网关 B</text>
+  </g>
+  <rect x="364" y="419" width="52" height="14" rx="6" fill="#20374b" data-graph-role="decoration" data-owner="balancer"/>
+  <g id="connection" data-graph-role="reserved" data-node-id="connection" data-graph-bounds="591 396 928 456">
+    <text x="595" y="423" text-anchor="start" font-size="22" font-weight="600" fill="#20374b">按连接选择网关</text>
+    <text x="595" y="451" text-anchor="start" font-size="18" font-weight="400" fill="#43586a">同一条连接交给同一台网关</text>
+  </g>
+  <g id="route" data-graph-role="reserved" data-node-id="route" data-graph-bounds="591 494 928 554">
+    <text x="595" y="521" text-anchor="start" font-size="22" font-weight="600" fill="#20374b">按路径选服务，再选实例</text>
+    <text x="595" y="549" text-anchor="start" font-size="18" font-weight="400" fill="#43586a">控制面提供路由规则和可用端点</text>
+  </g>
+  <path data-graph-role="decoration" data-owner="connection" d="M432 426H575" fill="none" stroke="#b6c4c7" stroke-width="2" stroke-dasharray="2 6"/>
+  <path data-graph-role="decoration" data-owner="route" d="M520 524H575" fill="none" stroke="#b6c4c7" stroke-width="2" stroke-dasharray="2 6"/>
+</svg>

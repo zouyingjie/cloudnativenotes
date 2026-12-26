@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="718" viewBox="0 0 1200 718"
+     role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">多级分流 · 读请求的四条路径</title>
+  <desc id="desc">每一行都是一次独立的读取。可直接复用浏览器缓存时无需联网。CDN 命中时无需回源。服务端缓存命中时，应用复用数据。各级均未命中时，应用查询数据源。DNS 解析器提供入口 IP，控制面提供路由与端点。</desc>
+  <style>
+    text { font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; font-size: 25px; fill: #edf3f8 }
+    .title { font-size: 38px; font-weight: 600 }
+    .sub { font-size: 24px; fill: #bcc9d6 }
+    .note { font-size: 22px; fill: #b8c6d4 }
+    .role { font-weight: 600 }
+    .guide { stroke: #293543; stroke-width: 1.5 }
+    .forward { fill: none; stroke: #61c7e6; stroke-width: 3.5; marker-end: url(#arrow) }
+    .control { fill: none; stroke: #bca5ed; stroke-width: 2.5; stroke-dasharray: 7 6; marker-end: url(#hint) }
+    .aux { fill: #ccbbf1; font-size: 21px }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 14 12" refX="13" refY="6" markerUnits="userSpaceOnUse"
+            markerWidth="17" markerHeight="15" orient="auto">
+      <path d="M0 0 14 6 0 12 3 6Z" fill="#61c7e6"/>
+    </marker>
+    <marker id="hint" viewBox="0 0 12 10" refX="11" refY="5" markerUnits="userSpaceOnUse"
+            markerWidth="14" markerHeight="12" orient="auto">
+      <path d="M0 0 12 5 0 10Z" fill="#bca5ed"/>
+    </marker>
+    <g id="hop">
+      <circle r="8" fill="#0b1018" stroke="#61c7e6" stroke-width="3.5"/>
+      <path class="forward" d="M10 0H172"/>
+    </g>
+    <g id="end">
+      <circle r="14" fill="#0b1018" stroke="#f9d76a" stroke-width="2"/>
+      <circle r="7.5" fill="#f9d76a"/>
+    </g>
+  </defs>
+  <rect width="1200" height="718" fill="#0b1018"/>
+  <text class="title" x="48" y="68">多级分流</text>
+  <path d="M246 36V71" stroke="#485360" stroke-width="2"/>
+  <text class="sub" x="276" y="65">读请求的四条路径</text>
+  <path class="forward" d="M765 56H819"/>
+  <text class="note" x="837" y="64">请求方向</text>
+  <use href="#end" x="982" y="56"/>
+  <text class="note" x="1010" y="64">最远访问点</text>
+  <path class="guide" d="M48 102H1152 M48 611H1152"/>
+
+  <!-- Fixed actor columns. The dashed guides carry no flow. -->
+  <g stroke="#c4d3e2" stroke-width="2.8" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(326 157)">
+      <rect x="-24" y="-18" width="48" height="36" rx="4"/>
+      <path d="M-24 -6H24 M-17 -12h1 M-10 -12h1"/>
+    </g>
+    <g transform="translate(518 157)">
+      <path d="M0 -21 25 -9 0 3 -25 -9Z M-25 0 0 12 25 0 M-25 9 0 21 25 9"/>
+    </g>
+    <g transform="translate(710 157)">
+      <path d="M-23 0H-5V-15H22 M-5 0H22 M-5 0V15H22 M16 -21 22 -15 16 -9 M16 -6 22 0 16 6 M16 9 22 15 16 21"/>
+    </g>
+    <g transform="translate(902 157)">
+      <path d="M-13 -12 -25 0 -13 12 M13 -12 25 0 13 12 M5 -19 -5 19"/>
+    </g>
+    <g transform="translate(1094 157)">
+      <ellipse cy="-14" rx="21" ry="7"/>
+      <path d="M-21 -14V14 A21 7 0 0 0 21 14V-14 M-21 0 A21 7 0 0 0 21 0"/>
+    </g>
+  </g>
+  <g text-anchor="middle">
+    <text class="role" x="326" y="219">浏览器</text>
+    <text class="role" x="518" y="219">CDN 边缘</text>
+    <text class="role" x="710" y="219">源站网关</text>
+    <text class="role" x="902" y="219">应用服务</text>
+    <text class="role" x="1094" y="219">数据源</text>
+  </g>
+  <text class="note" x="48" y="219">缓存情况</text>
+  <path class="guide" stroke-dasharray="5 7" d="M326 242V582 M518 242V582 M710 242V582 M902 242V582 M1094 242V582"/>
+
+  <g transform="translate(0 282)">
+    <text x="48" y="9">浏览器直接复用缓存</text>
+    <use href="#end" x="326"/>
+    <text class="sub" x="356" y="9">无需联网</text>
+  </g>
+  <g transform="translate(0 374)">
+    <text x="48" y="9">CDN 缓存命中</text>
+    <use href="#hop" x="326"/>
+    <use href="#end" x="518"/>
+    <text class="sub" x="548" y="9">无需回源</text>
+  </g>
+  <g transform="translate(0 466)">
+    <text x="48" y="9">服务端缓存命中</text>
+    <use href="#hop" x="326"/>
+    <use href="#hop" x="518"/>
+    <use href="#hop" x="710"/>
+    <use href="#end" x="902"/>
+    <text class="sub" x="932" y="9">直接组装响应</text>
+  </g>
+  <g transform="translate(0 558)">
+    <text x="48" y="9">各级缓存均未命中</text>
+    <use href="#hop" x="326"/>
+    <use href="#hop" x="518"/>
+    <use href="#hop" x="710"/>
+    <use href="#hop" x="902"/>
+    <use href="#end" x="1094"/>
+  </g>
+
+  <text class="note" x="48" y="677">寻址与配置</text>
+  <text x="229" y="678">DNS 解析器</text>
+  <path class="control" d="M386 673H535"/>
+  <text class="aux" x="460" y="658" text-anchor="middle">入口 IP</text>
+  <text x="552" y="678">浏览器</text>
+  <text x="744" y="678">控制面</text>
+  <path class="control" d="M839 673H1028"/>
+  <text class="aux" x="933" y="658" text-anchor="middle">路由与端点</text>
+  <text x="1046" y="678">源站网关</text>
+</svg>

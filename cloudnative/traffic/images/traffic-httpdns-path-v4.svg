@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="930" viewBox="0 0 1600 930" role="img" aria-labelledby="title description">
+  <title id="title">直连解析</title>
+  <desc id="description">HTTPDNS 只提供解析结果；拿到地址后，仍由应用与目标服务建立业务连接。</desc>
+  <rect x="0" y="0" width="1600" height="930" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+  <rect x="60" y="54" width="7" height="47" rx="2" fill="#147C78" stroke="none" stroke-width="2" />
+  <text x="86" y="94" fill="#172B45" font-size="42" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">直连解析</text>
+  <text x="60" y="147" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">HTTPDNS 只提供解析结果；拿到地址后，仍由应用与目标服务建立业务连接。</text>
+  <rect x="60" y="245" width="440" height="510" rx="14" fill="#F0F7FB" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="291" fill="#2264AD" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">App / HTTPDNS SDK</text>
+  <text x="84" y="364" fill="#172B45" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">查询 www.example.com</text>
+  <text x="84" y="412" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">维护解析缓存与失败回退</text>
+  <line x1="84" y1="475" x2="476" y2="475" stroke="#CFD9E4" stroke-width="2" />
+  <text x="84" y="532" fill="#172B45" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">根据返回的 IP 发起连接</text>
+  <text x="84" y="580" fill="#52657C" font-size="27" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">业务域名保持不变</text>
+  <rect x="1060" y="245" width="480" height="195" rx="14" fill="#F6F2FA" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1084" y="291" fill="#766294" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">HTTPDNS 服务</text>
+  <text x="1084" y="333" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">通过 HTTPS API 接收查询</text>
+  <text x="1084" y="369" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">返回 IP 列表及 TTL</text>
+  <rect x="1060" y="575" width="480" height="180" rx="14" fill="#F0F8F6" stroke="#CFD9E4" stroke-width="2" />
+  <text x="1084" y="621" fill="#147C78" font-size="31" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">目标服务 / 边缘入口</text>
+  <text x="1084" y="663" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">接收 HTTPS 业务请求</text>
+  <text x="1084" y="699" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">不经由 HTTPDNS 转发</text>
+  <polyline points="500,300 1060,300" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="1060.00,300.00 1046.00,294.00 1046.00,306.00" fill="#766294" />
+  <text x="780" y="281" fill="#766294" font-size="28" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">1  HTTPS 查询域名</text>
+  <polyline points="1060,396 500,396" fill="none" stroke="#766294" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+  <polygon points="500.00,396.00 514.00,402.00 514.00,390.00" fill="#766294" />
+  <text x="780" y="377" fill="#766294" font-size="28" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">2  返回 IP 列表 + TTL</text>
+  <polyline points="500,622 1060,622" fill="none" stroke="#2264AD" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="1060.00,622.00 1046.00,616.00 1046.00,628.00" fill="#2264AD" />
+  <text x="780" y="603" fill="#2264AD" font-size="28" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">3  连接目标 IP，发送请求</text>
+  <polyline points="1060,719 500,719" fill="none" stroke="#147C78" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="500.00,719.00 514.00,725.00 514.00,713.00" fill="#147C78" />
+  <text x="780" y="700" fill="#147C78" font-size="28" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="middle">4  返回业务响应</text>
+  <line x1="60" y1="809" x2="1540" y2="809" stroke="#CFD9E4" stroke-width="2" />
+  <text x="60" y="855" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">连接目标是 IP，HTTP Host / :authority、TLS SNI 与证书主机名校验仍使用原域名。</text>
+  <text x="60" y="898" fill="#52657C" font-size="26" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="400" text-anchor="start">本图采用 HTTPS 解析接口；HTTPDNS 厂商 API 与浏览器使用的标准 DoH 并非同一协议。</text>
+</svg>

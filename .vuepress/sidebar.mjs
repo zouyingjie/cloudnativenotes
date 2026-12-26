@@ -141,6 +141,7 @@ export const sidebar = [
           '/cloudnative/service/lifecycle',
           '/cloudnative/service/scale',
           '/cloudnative/service/stack',
+          '/cloudnative/service/availability',
         ],
       },
       {
