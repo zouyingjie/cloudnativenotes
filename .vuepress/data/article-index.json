@@ -1,7 +1,7 @@
 {
-  "totalWords": 252552,
-  "articleCount": 68,
-  "readyCount": 68,
+  "totalWords": 251373,
+  "articleCount": 67,
+  "readyCount": 67,
   "topicCount": 13,
   "sections": [
     {
@@ -456,11 +456,11 @@
             {
               "type": "article",
               "filePath": "cloudnative/architecture/architecture.md",
-              "title": "分布式系统的演进",
+              "title": "软件架构的演进",
               "hasContent": true,
               "route": "/cloudnative/architecture/architecture.html",
               "group": "cloudnative",
-              "words": 1746,
+              "words": 1747,
               "order": 26,
               "trail": [
                 "云原生架构",
@@ -475,7 +475,7 @@
               "hasContent": true,
               "route": "/cloudnative/architecture/definition.html",
               "group": "cloudnative",
-              "words": 1116,
+              "words": 1127,
               "order": 27,
               "trail": [
                 "云原生架构",
@@ -490,7 +490,7 @@
               "hasContent": true,
               "route": "/cloudnative/architecture/pass.html",
               "group": "cloudnative",
-              "words": 7433,
+              "words": 6175,
               "order": 28,
               "trail": [
                 "云原生架构",
@@ -500,7 +500,7 @@
             }
           ],
           "articleCount": 3,
-          "words": 10295,
+          "words": 9049,
           "firstRoute": "/cloudnative/architecture/architecture.html"
         },
         {
@@ -534,7 +534,7 @@
                   "hasContent": true,
                   "route": "/cloudnative/container/docker-cgroups.html",
                   "group": "cloudnative",
-                  "words": 3724,
+                  "words": 3645,
                   "order": 30,
                   "trail": [
                     "云原生架构",
@@ -550,24 +550,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/container/docker-filesystem.html",
                   "group": "cloudnative",
-                  "words": 2537,
+                  "words": 3421,
                   "order": 31,
-                  "trail": [
-                    "云原生架构",
-                    "不可变基础设施",
-                    "容器"
-                  ],
-                  "groupName": "云原生架构"
-                },
-                {
-                  "type": "article",
-                  "filePath": "cloudnative/container/docker-devicemapper.md",
-                  "title": "容器基础技术：devicemapper",
-                  "hasContent": true,
-                  "route": "/cloudnative/container/docker-devicemapper.html",
-                  "group": "cloudnative",
-                  "words": 1962,
-                  "order": 32,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -582,8 +566,8 @@
                   "hasContent": true,
                   "route": "/cloudnative/container/docker.html",
                   "group": "cloudnative",
-                  "words": 2796,
-                  "order": 33,
+                  "words": 4358,
+                  "order": 32,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -592,8 +576,8 @@
                   "groupName": "云原生架构"
                 }
               ],
-              "articleCount": 5,
-              "words": 17741,
+              "articleCount": 4,
+              "words": 18146,
               "firstRoute": "/cloudnative/container/docker-namespace.html"
             },
             {
@@ -608,7 +592,7 @@
                   "route": "/cloudnative/kubernetes/architecture.html",
                   "group": "cloudnative",
                   "words": 2686,
-                  "order": 34,
+                  "order": 33,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -624,7 +608,7 @@
                   "route": "/cloudnative/kubernetes/pod.html",
                   "group": "cloudnative",
                   "words": 5076,
-                  "order": 35,
+                  "order": 34,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -640,7 +624,7 @@
                   "route": "/cloudnative/kubernetes/controller.html",
                   "group": "cloudnative",
                   "words": 7462,
-                  "order": 36,
+                  "order": 35,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -656,7 +640,7 @@
                   "route": "/cloudnative/kubernetes/config.html",
                   "group": "cloudnative",
                   "words": 1084,
-                  "order": 37,
+                  "order": 36,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -672,7 +656,7 @@
                   "route": "/cloudnative/kubernetes/network.html",
                   "group": "cloudnative",
                   "words": 11552,
-                  "order": 38,
+                  "order": 37,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -688,7 +672,7 @@
                   "route": "/cloudnative/kubernetes/storage.html",
                   "group": "cloudnative",
                   "words": 5984,
-                  "order": 39,
+                  "order": 38,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -704,7 +688,7 @@
                   "route": "/cloudnative/kubernetes/scheduler.html",
                   "group": "cloudnative",
                   "words": 4878,
-                  "order": 40,
+                  "order": 39,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -720,7 +704,7 @@
                   "route": "/cloudnative/kubernetes/security.html",
                   "group": "cloudnative",
                   "words": 10763,
-                  "order": 41,
+                  "order": 40,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -736,7 +720,7 @@
                   "route": "/cloudnative/kubernetes/application.html",
                   "group": "cloudnative",
                   "words": 6392,
-                  "order": 42,
+                  "order": 41,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -752,7 +736,7 @@
                   "route": "/cloudnative/kubernetes/monitoring.html",
                   "group": "cloudnative",
                   "words": 3902,
-                  "order": 43,
+                  "order": 42,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -777,7 +761,7 @@
                   "route": "/cloudnative/servicemesh/communication.html",
                   "group": "cloudnative",
                   "words": 2859,
-                  "order": 44,
+                  "order": 43,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -793,7 +777,7 @@
                   "route": "/cloudnative/servicemesh/servicemesh.html",
                   "group": "cloudnative",
                   "words": 2679,
-                  "order": 45,
+                  "order": 44,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -809,7 +793,7 @@
                   "route": "/cloudnative/servicemesh/design.html",
                   "group": "cloudnative",
                   "words": 5391,
-                  "order": 46,
+                  "order": 45,
                   "trail": [
                     "云原生架构",
                     "不可变基础设施",
@@ -823,8 +807,8 @@
               "firstRoute": "/cloudnative/servicemesh/communication.html"
             }
           ],
-          "articleCount": 18,
-          "words": 88449,
+          "articleCount": 17,
+          "words": 88854,
           "firstRoute": "/cloudnative/container/docker-namespace.html"
         },
         {
@@ -838,8 +822,8 @@
               "hasContent": true,
               "route": "/cloudnative/service/dependency.html",
               "group": "cloudnative",
-              "words": 2598,
-              "order": 47,
+              "words": 2537,
+              "order": 46,
               "trail": [
                 "云原生架构",
                 "服务治理"
@@ -853,8 +837,8 @@
               "hasContent": true,
               "route": "/cloudnative/service/discovery.html",
               "group": "cloudnative",
-              "words": 4549,
-              "order": 48,
+              "words": 4505,
+              "order": 47,
               "trail": [
                 "云原生架构",
                 "服务治理"
@@ -868,8 +852,8 @@
               "hasContent": true,
               "route": "/cloudnative/service/lifecycle.html",
               "group": "cloudnative",
-              "words": 2608,
-              "order": 49,
+              "words": 2541,
+              "order": 48,
               "trail": [
                 "云原生架构",
                 "服务治理"
@@ -883,8 +867,8 @@
               "hasContent": true,
               "route": "/cloudnative/service/scale.html",
               "group": "cloudnative",
-              "words": 2827,
-              "order": 50,
+              "words": 2757,
+              "order": 49,
               "trail": [
                 "云原生架构",
                 "服务治理"
@@ -898,8 +882,8 @@
               "hasContent": true,
               "route": "/cloudnative/service/stack.html",
               "group": "cloudnative",
-              "words": 3303,
-              "order": 51,
+              "words": 3239,
+              "order": 50,
               "trail": [
                 "云原生架构",
                 "服务治理"
@@ -913,8 +897,8 @@
               "hasContent": true,
               "route": "/cloudnative/service/availability.html",
               "group": "cloudnative",
-              "words": 3523,
-              "order": 52,
+              "words": 3515,
+              "order": 51,
               "trail": [
                 "云原生架构",
                 "服务治理"
@@ -923,7 +907,7 @@
             }
           ],
           "articleCount": 6,
-          "words": 19408,
+          "words": 19094,
           "firstRoute": "/cloudnative/service/dependency.html"
         },
         {
@@ -937,8 +921,8 @@
               "hasContent": true,
               "route": "/cloudnative/traffic/overview.html",
               "group": "cloudnative",
-              "words": 4190,
-              "order": 53,
+              "words": 4182,
+              "order": 52,
               "trail": [
                 "云原生架构",
                 "流量治理"
@@ -952,8 +936,8 @@
               "hasContent": true,
               "route": "/cloudnative/traffic/routing.html",
               "group": "cloudnative",
-              "words": 5575,
-              "order": 54,
+              "words": 5567,
+              "order": 53,
               "trail": [
                 "云原生架构",
                 "流量治理"
@@ -967,8 +951,8 @@
               "hasContent": true,
               "route": "/cloudnative/traffic/shaping.html",
               "group": "cloudnative",
-              "words": 2328,
-              "order": 55,
+              "words": 2320,
+              "order": 54,
               "trail": [
                 "云原生架构",
                 "流量治理"
@@ -983,7 +967,7 @@
               "route": "/cloudnative/traffic/resilience.html",
               "group": "cloudnative",
               "words": 3162,
-              "order": 56,
+              "order": 55,
               "trail": [
                 "云原生架构",
                 "流量治理"
@@ -992,7 +976,7 @@
             }
           ],
           "articleCount": 4,
-          "words": 15255,
+          "words": 15231,
           "firstRoute": "/cloudnative/traffic/overview.html"
         },
         {
@@ -1007,7 +991,7 @@
               "route": "/cloudnative/observability/definition.html",
               "group": "cloudnative",
               "words": 881,
-              "order": 57,
+              "order": 56,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -1022,7 +1006,7 @@
               "route": "/cloudnative/observability/metrics.html",
               "group": "cloudnative",
               "words": 2416,
-              "order": 58,
+              "order": 57,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -1037,7 +1021,7 @@
               "route": "/cloudnative/observability/logging.html",
               "group": "cloudnative",
               "words": 4397,
-              "order": 59,
+              "order": 58,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -1052,7 +1036,7 @@
               "route": "/cloudnative/observability/trace.html",
               "group": "cloudnative",
               "words": 4897,
-              "order": 60,
+              "order": 59,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -1067,7 +1051,7 @@
               "route": "/cloudnative/observability/monitoring.html",
               "group": "cloudnative",
               "words": 5104,
-              "order": 61,
+              "order": 60,
               "trail": [
                 "云原生架构",
                 "可观测性"
@@ -1091,7 +1075,7 @@
               "route": "/cloudnative/devops/devops.html",
               "group": "cloudnative",
               "words": 2430,
-              "order": 62,
+              "order": 61,
               "trail": [
                 "云原生架构",
                 "DevOps"
@@ -1106,7 +1090,7 @@
               "route": "/cloudnative/devops/gitflow.html",
               "group": "cloudnative",
               "words": 2953,
-              "order": 63,
+              "order": 62,
               "trail": [
                 "云原生架构",
                 "DevOps"
@@ -1121,7 +1105,7 @@
               "route": "/cloudnative/devops/cicd.html",
               "group": "cloudnative",
               "words": 3761,
-              "order": 64,
+              "order": 63,
               "trail": [
                 "云原生架构",
                 "DevOps"
@@ -1134,8 +1118,8 @@
           "firstRoute": "/cloudnative/devops/devops.html"
         }
       ],
-      "articleCount": 40,
-      "words": 161293,
+      "articleCount": 39,
+      "words": 160114,
       "firstRoute": "/cloudnative/summary.html"
     },
     {
@@ -1150,7 +1134,7 @@
           "route": "/end/responsibility.html",
           "group": "end",
           "words": 1493,
-          "order": 65,
+          "order": 64,
           "trail": [
             "何以为架构师"
           ],
@@ -1164,7 +1148,7 @@
           "route": "/end/perspective.html",
           "group": "end",
           "words": 3470,
-          "order": 66,
+          "order": 65,
           "trail": [
             "何以为架构师"
           ],
@@ -1178,7 +1162,7 @@
           "route": "/end/learn.html",
           "group": "end",
           "words": 1564,
-          "order": 67,
+          "order": 66,
           "trail": [
             "何以为架构师"
           ],
@@ -1545,11 +1529,11 @@
     },
     {
       "filePath": "cloudnative/architecture/architecture.md",
-      "title": "分布式系统的演进",
+      "title": "软件架构的演进",
       "hasContent": true,
       "route": "/cloudnative/architecture/architecture.html",
       "group": "cloudnative",
-      "words": 1746,
+      "words": 1747,
       "order": 26,
       "trail": [
         "云原生架构",
@@ -1563,7 +1547,7 @@
       "hasContent": true,
       "route": "/cloudnative/architecture/definition.html",
       "group": "cloudnative",
-      "words": 1116,
+      "words": 1127,
       "order": 27,
       "trail": [
         "云原生架构",
@@ -1577,7 +1561,7 @@
       "hasContent": true,
       "route": "/cloudnative/architecture/pass.html",
       "group": "cloudnative",
-      "words": 7433,
+      "words": 6175,
       "order": 28,
       "trail": [
         "云原生架构",
@@ -1606,7 +1590,7 @@
       "hasContent": true,
       "route": "/cloudnative/container/docker-cgroups.html",
       "group": "cloudnative",
-      "words": 3724,
+      "words": 3645,
       "order": 30,
       "trail": [
         "云原生架构",
@@ -1621,23 +1605,8 @@
       "hasContent": true,
       "route": "/cloudnative/container/docker-filesystem.html",
       "group": "cloudnative",
-      "words": 2537,
+      "words": 3421,
       "order": 31,
-      "trail": [
-        "云原生架构",
-        "不可变基础设施",
-        "容器"
-      ],
-      "groupName": "云原生架构"
-    },
-    {
-      "filePath": "cloudnative/container/docker-devicemapper.md",
-      "title": "容器基础技术：devicemapper",
-      "hasContent": true,
-      "route": "/cloudnative/container/docker-devicemapper.html",
-      "group": "cloudnative",
-      "words": 1962,
-      "order": 32,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1651,8 +1620,8 @@
       "hasContent": true,
       "route": "/cloudnative/container/docker.html",
       "group": "cloudnative",
-      "words": 2796,
-      "order": 33,
+      "words": 4358,
+      "order": 32,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1667,7 +1636,7 @@
       "route": "/cloudnative/kubernetes/architecture.html",
       "group": "cloudnative",
       "words": 2686,
-      "order": 34,
+      "order": 33,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1682,7 +1651,7 @@
       "route": "/cloudnative/kubernetes/pod.html",
       "group": "cloudnative",
       "words": 5076,
-      "order": 35,
+      "order": 34,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1697,7 +1666,7 @@
       "route": "/cloudnative/kubernetes/controller.html",
       "group": "cloudnative",
       "words": 7462,
-      "order": 36,
+      "order": 35,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1712,7 +1681,7 @@
       "route": "/cloudnative/kubernetes/config.html",
       "group": "cloudnative",
       "words": 1084,
-      "order": 37,
+      "order": 36,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1727,7 +1696,7 @@
       "route": "/cloudnative/kubernetes/network.html",
       "group": "cloudnative",
       "words": 11552,
-      "order": 38,
+      "order": 37,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1742,7 +1711,7 @@
       "route": "/cloudnative/kubernetes/storage.html",
       "group": "cloudnative",
       "words": 5984,
-      "order": 39,
+      "order": 38,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1757,7 +1726,7 @@
       "route": "/cloudnative/kubernetes/scheduler.html",
       "group": "cloudnative",
       "words": 4878,
-      "order": 40,
+      "order": 39,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1772,7 +1741,7 @@
       "route": "/cloudnative/kubernetes/security.html",
       "group": "cloudnative",
       "words": 10763,
-      "order": 41,
+      "order": 40,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1787,7 +1756,7 @@
       "route": "/cloudnative/kubernetes/application.html",
       "group": "cloudnative",
       "words": 6392,
-      "order": 42,
+      "order": 41,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1802,7 +1771,7 @@
       "route": "/cloudnative/kubernetes/monitoring.html",
       "group": "cloudnative",
       "words": 3902,
-      "order": 43,
+      "order": 42,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1817,7 +1786,7 @@
       "route": "/cloudnative/servicemesh/communication.html",
       "group": "cloudnative",
       "words": 2859,
-      "order": 44,
+      "order": 43,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1832,7 +1801,7 @@
       "route": "/cloudnative/servicemesh/servicemesh.html",
       "group": "cloudnative",
       "words": 2679,
-      "order": 45,
+      "order": 44,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1847,7 +1816,7 @@
       "route": "/cloudnative/servicemesh/design.html",
       "group": "cloudnative",
       "words": 5391,
-      "order": 46,
+      "order": 45,
       "trail": [
         "云原生架构",
         "不可变基础设施",
@@ -1861,8 +1830,8 @@
       "hasContent": true,
       "route": "/cloudnative/service/dependency.html",
       "group": "cloudnative",
-      "words": 2598,
-      "order": 47,
+      "words": 2537,
+      "order": 46,
       "trail": [
         "云原生架构",
         "服务治理"
@@ -1875,8 +1844,8 @@
       "hasContent": true,
       "route": "/cloudnative/service/discovery.html",
       "group": "cloudnative",
-      "words": 4549,
-      "order": 48,
+      "words": 4505,
+      "order": 47,
       "trail": [
         "云原生架构",
         "服务治理"
@@ -1889,8 +1858,8 @@
       "hasContent": true,
       "route": "/cloudnative/service/lifecycle.html",
       "group": "cloudnative",
-      "words": 2608,
-      "order": 49,
+      "words": 2541,
+      "order": 48,
       "trail": [
         "云原生架构",
         "服务治理"
@@ -1903,8 +1872,8 @@
       "hasContent": true,
       "route": "/cloudnative/service/scale.html",
       "group": "cloudnative",
-      "words": 2827,
-      "order": 50,
+      "words": 2757,
+      "order": 49,
       "trail": [
         "云原生架构",
         "服务治理"
@@ -1917,8 +1886,8 @@
       "hasContent": true,
       "route": "/cloudnative/service/stack.html",
       "group": "cloudnative",
-      "words": 3303,
-      "order": 51,
+      "words": 3239,
+      "order": 50,
       "trail": [
         "云原生架构",
         "服务治理"
@@ -1931,8 +1900,8 @@
       "hasContent": true,
       "route": "/cloudnative/service/availability.html",
       "group": "cloudnative",
-      "words": 3523,
-      "order": 52,
+      "words": 3515,
+      "order": 51,
       "trail": [
         "云原生架构",
         "服务治理"
@@ -1945,8 +1914,8 @@
       "hasContent": true,
       "route": "/cloudnative/traffic/overview.html",
       "group": "cloudnative",
-      "words": 4190,
-      "order": 53,
+      "words": 4182,
+      "order": 52,
       "trail": [
         "云原生架构",
         "流量治理"
@@ -1959,8 +1928,8 @@
       "hasContent": true,
       "route": "/cloudnative/traffic/routing.html",
       "group": "cloudnative",
-      "words": 5575,
-      "order": 54,
+      "words": 5567,
+      "order": 53,
       "trail": [
         "云原生架构",
         "流量治理"
@@ -1973,8 +1942,8 @@
       "hasContent": true,
       "route": "/cloudnative/traffic/shaping.html",
       "group": "cloudnative",
-      "words": 2328,
-      "order": 55,
+      "words": 2320,
+      "order": 54,
       "trail": [
         "云原生架构",
         "流量治理"
@@ -1988,7 +1957,7 @@
       "route": "/cloudnative/traffic/resilience.html",
       "group": "cloudnative",
       "words": 3162,
-      "order": 56,
+      "order": 55,
       "trail": [
         "云原生架构",
         "流量治理"
@@ -2002,7 +1971,7 @@
       "route": "/cloudnative/observability/definition.html",
       "group": "cloudnative",
       "words": 881,
-      "order": 57,
+      "order": 56,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -2016,7 +1985,7 @@
       "route": "/cloudnative/observability/metrics.html",
       "group": "cloudnative",
       "words": 2416,
-      "order": 58,
+      "order": 57,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -2030,7 +1999,7 @@
       "route": "/cloudnative/observability/logging.html",
       "group": "cloudnative",
       "words": 4397,
-      "order": 59,
+      "order": 58,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -2044,7 +2013,7 @@
       "route": "/cloudnative/observability/trace.html",
       "group": "cloudnative",
       "words": 4897,
-      "order": 60,
+      "order": 59,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -2058,7 +2027,7 @@
       "route": "/cloudnative/observability/monitoring.html",
       "group": "cloudnative",
       "words": 5104,
-      "order": 61,
+      "order": 60,
       "trail": [
         "云原生架构",
         "可观测性"
@@ -2072,7 +2041,7 @@
       "route": "/cloudnative/devops/devops.html",
       "group": "cloudnative",
       "words": 2430,
-      "order": 62,
+      "order": 61,
       "trail": [
         "云原生架构",
         "DevOps"
@@ -2086,7 +2055,7 @@
       "route": "/cloudnative/devops/gitflow.html",
       "group": "cloudnative",
       "words": 2953,
-      "order": 63,
+      "order": 62,
       "trail": [
         "云原生架构",
         "DevOps"
@@ -2100,7 +2069,7 @@
       "route": "/cloudnative/devops/cicd.html",
       "group": "cloudnative",
       "words": 3761,
-      "order": 64,
+      "order": 63,
       "trail": [
         "云原生架构",
         "DevOps"
@@ -2114,7 +2083,7 @@
       "route": "/end/responsibility.html",
       "group": "end",
       "words": 1493,
-      "order": 65,
+      "order": 64,
       "trail": [
         "何以为架构师"
       ],
@@ -2127,7 +2096,7 @@
       "route": "/end/perspective.html",
       "group": "end",
       "words": 3470,
-      "order": 66,
+      "order": 65,
       "trail": [
         "何以为架构师"
       ],
@@ -2140,7 +2109,7 @@
       "route": "/end/learn.html",
       "group": "end",
       "words": 1564,
-      "order": 67,
+      "order": 66,
       "trail": [
         "何以为架构师"
       ],

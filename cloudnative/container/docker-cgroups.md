@@ -266,7 +266,3 @@ sudo cat "$cg/worker/cpu.stat"
 sudo rmdir $cg/web $cg/worker
 sudo rmdir $cg
 ```
-
-前面我们通过 namespace 实现了进程间的隔离，通过 cgroup 限制了进程的资源使用，但在几个实验中启动的 Shell 用的都是宿主机上的 `/bin/bash`。下一篇我们来介绍下容器的根文件系统。
-
-[下一篇：容器的文件系统](docker-filesystem.md)

@@ -1,6 +1,6 @@
 # Docker 最佳实践
 
-前面几篇介绍了容器的基本原理，本篇我们回到日常开发，以一个 Java 服务为例，对编写 Dockerfile 和使用镜像的一些最佳实践做简要总结。
+前面几篇介绍了容器的基本原理，本篇我们回到日常开发，以一个 Java 服务为例，对编写 Dockerfile 和使用镜像的一些最佳实践做简要总结。最后再以一个视频生成模型为例，看看部署 AI 服务时有哪些不同。
 
 假设有一个订单服务 order-service，使用 Spring Boot 开发，JDK 版本为 21，通过 Maven 管理依赖，执行 `mvn package` 后会生成 `target/app.jar`。项目的目录结构如下：
 
@@ -230,3 +230,130 @@ $ docker image inspect --format '{{ json .Config.Labels }}' order-service:v1
 - **[Trivy](https://github.com/aquasecurity/trivy)**：扫描镜像中的系统软件包和应用依赖，发现已知的安全漏洞。
 
 基础镜像的漏洞会不断被发现，因此即使代码没有变化，也应该定期更新基础镜像并重新构建。
+## 案例：部署视频生成模型
+
+前面的订单服务，镜像只有几百 MB。而 AI 模型的镜像动辄几十 GB，还要用到 GPU，有些做法需要相应地调整。下面以视频生成模型 [MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) 为例，使用 [ComfyUI](https://github.com/comfyanonymous/ComfyUI) 加载模型并对外提供接口，运行在一张 24 GB 显存的 RTX 4090 上。
+
+文生视频需要以下四个权重文件，合计约 42.5 GB。
+
+| 文件 | 作用 | 大小 |
+| --- | --- | --- |
+| `minimax_h3_fl2va_pruned_int8_convrot` | 扩散模型，生成视频和音频 | 20.97 GB |
+| `qwen3vl_32b_minimax_h3_nvfp4_awq` | 文本编码器，理解提示词 | 15.69 GB |
+| `minimax_h3_video_vae_fp16` | 视频解码 | 5.21 GB |
+| `minimax_h3_audio_vae_fp32` | 音频解码 | 0.61 GB |
+
+### 编写 Dockerfile
+
+先将权重下载到项目之外的目录，并通过 `--revision` 固定版本，避免仓库更新后构建出不同的镜像。
+
+```bash
+hf download Comfy-Org/MiniMax-H3 \
+  diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors \
+  text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors \
+  vae/minimax_h3_video_vae_fp16.safetensors \
+  vae/minimax_h3_audio_vae_fp32.safetensors \
+  --revision 7361244d1a5a44bb6d1b3e72b9b2fe3d7bba968e \
+  --local-dir /data/minimax-h3
+```
+
+Dockerfile 同样分为编译和运行两个阶段。
+
+```dockerfile
+# syntax=docker/dockerfile:1
+
+# 编译阶段：包含 nvcc 等编译工具
+FROM nvidia/cuda:13.0.1-devel-ubuntu24.04 AS builder
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git python3-dev python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH CUDA_HOME=/usr/local/cuda
+
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install torch==2.13.0 torchvision==0.28.0 torchaudio==2.11.0 \
+    --index-url https://download.pytorch.org/whl/cu130
+
+ADD https://github.com/comfyanonymous/ComfyUI.git#v0.34.0 /app
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r /app/requirements.txt
+
+# 编译注意力加速库，8.9 对应 RTX 4090 的架构
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install setuptools wheel packaging ninja \
+    && TORCH_CUDA_ARCH_LIST=8.9 pip install --no-build-isolation \
+    git+https://github.com/thu-ml/SageAttention.git@eed55afe8c3213a2e32a7d6aec150fd79d6e49f5
+
+# 运行阶段
+FROM ubuntu:24.04
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# 模型权重，每个文件单独一层
+COPY --link --from=models diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors /models/diffusion_models/
+COPY --link --from=models text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors /models/text_encoders/
+COPY --link --from=models vae/minimax_h3_video_vae_fp16.safetensors /models/vae/
+COPY --link --from=models vae/minimax_h3_audio_vae_fp32.safetensors /models/vae/
+
+# Python 依赖和应用代码
+COPY --link --from=builder /opt/venv /opt/venv
+COPY --link --from=builder --chown=10001:10001 /app /app
+
+WORKDIR /app
+ENV PATH=/opt/venv/bin:$PATH HOME=/tmp
+USER 10001:10001
+STOPSIGNAL SIGINT
+ENTRYPOINT ["python", "main.py", "--models-directory", "/models", "--disable-auto-launch"]
+CMD ["--listen", "0.0.0.0", "--port", "8188", "--use-sage-attention"]
+```
+
+构建时通过 [--build-context](https://docs.docker.com/reference/cli/docker/buildx/build/#build-context) 指定权重所在的目录，对应 Dockerfile 中的 `--from=models`。
+
+```bash
+docker buildx build --load --build-context models=/data/minimax-h3 -t minimax-h3:v1 .
+```
+
+这里有几点和订单服务不同。
+
+- **编译依赖 CUDA 工具链**：SageAttention 需要用 nvcc 编译，所在的基础镜像压缩后就有约 3.95 GB。编译完成后不再需要这些工具，PyTorch 运行时用到的 CUDA 库会随 Python 依赖一起安装，因此运行阶段使用普通的 Ubuntu 镜像即可。
+- **指定 GPU 架构**：构建机器上通常没有 GPU，无法自动识别型号，需要通过 `TORCH_CUDA_ARCH_LIST` 指定。更换 GPU 型号时，要确认镜像是否支持对应的架构。
+- **权重和代码分层**：权重很少变化，单独分层后，修改代码时就不需要重新推送这 42.5 GB。`--link` 让每一层不依赖前面的层，即使更换了基础镜像，权重层也可以复用。
+- **显卡驱动不放进镜像**：驱动由宿主机提供，通过 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html) 挂载到容器中。宿主机的驱动版本要满足镜像中 CUDA 版本的要求。
+
+### 权重放在哪里
+
+多阶段构建可以去掉编译工具，但权重是运行时必需的，无法通过这种方式减小。除了打包到镜像中，也可以在运行时挂载。
+
+| 方式 | 优点 | 不足 | 适用场景 |
+| --- | --- | --- | --- |
+| 打包到镜像 | 代码和权重版本一致，便于回滚 | 镜像很大，新节点首次拉取慢 | 模型固定，版本要求严格 |
+| 挂载共享存储或本地磁盘 | 镜像小，多个服务可以共用权重 | 需要单独管理权重的版本和分发 | 模型较多，或者经常更换 |
+
+如果打包到镜像中，可以配合[镜像的按需加载](docker-filesystem.md#镜像的按需加载)来缩短容器的启动时间。但生成视频时仍然要读取完整的权重，首次任务还是会比较慢，可以将镜像提前拉取到 GPU 节点上。另外，对外分发包含权重的镜像之前，要先确认模型的许可证是否允许。
+
+### 运行容器
+
+```bash
+docker run -d --name minimax-h3 \
+  --gpus '"device=0"' \
+  --memory=64g \
+  --shm-size=8g \
+  -p 127.0.0.1:8188:8188 \
+  -v h3-output:/app/output \
+  minimax-h3:v1
+```
+
+- **显存**：`--memory` 只能限制内存，cgroup 的内存控制器并不管理显存。这里通过 `--gpus` 指定使用哪张卡，但它不会阻止其他容器使用同一张卡，需要由调度系统来保证独占。
+- **内存**：权重合计超过了 24 GB 显存，无法同时放入，ComfyUI 会将暂时不用的模型放到内存中，因此内存也要留足。这里的 64 GB 只是一个起始值，要根据压测时的实际使用量调整。
+- **共享内存**：容器的 `/dev/shm` 默认只有 64 MB，多进程之间传递较大的数据时可能不够用，可以通过 `--shm-size` 调大。
+- **访问控制**：ComfyUI 默认没有登录认证，因此示例中只监听了本机地址，对外提供服务时要在前面加上网关和认证。
+- **生成结果**：视频写入到单独的 Volume 中，避免删除容器后丢失。
+
+### 就绪与退出
+
+ComfyUI 启动后，访问 `/system_stats` 就可以得到响应，但这只能说明 HTTP 服务正常。模型要到执行第一个任务时才会加载，因此上线前最好先提交一个小任务进行预热，成功后再接收用户的请求。
+
+退出时也要注意。前面提到 `docker stop` 默认发送 `SIGTERM`，但这个版本的 ComfyUI 并没有处理该信号，而对于 PID 为 1 的进程，内核会忽略它没有处理的 `SIGTERM`，结果就是等待超时后被强制杀死。ComfyUI 可以响应 `SIGINT`，因此 Dockerfile 中通过 `STOPSIGNAL SIGINT` 修改了停止信号。
+
+不过，这只能让进程正常退出，正在生成的视频仍然会中断。生成一个视频可能需要几分钟甚至更久，因此发布时应该先停止分配新任务，通过 `/queue` 接口确认队列已经清空，再停止容器。

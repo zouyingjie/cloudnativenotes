@@ -147,5 +147,3 @@ DNS 记录的 TTL 决定解析结果能缓存多久。图片的缓存时间由�
 网关的路由规则和后端实例会经常变化，开头架构图中的控制面就负责更新这些配置。以 Kubernetes 为例，控制器将 [Ingress 或 Gateway API](../kubernetes/network.md#ingress-与-gateway) 声明的规则转换成网关配置。网关可以通过 Service 的虚拟 IP 访问后端，也可以根据 [EndpointSlice](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/) 中的地址直接访问 Pod。
 
 请求经过网关到达商品服务后，商品服务先从[分布式缓存](../../distributed-system-engineering/cache.md#缓存的读写)读取商品详情，未命中时再查询数据库并回填缓存。查询结果沿着原路，经网关和 CDN 边缘节点返回给浏览器，一次完整的访问就结束了。
-
-[下一篇：流量路由](routing.md)

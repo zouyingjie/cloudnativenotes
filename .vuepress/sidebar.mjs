@@ -101,7 +101,6 @@ export const sidebar = [
               '/cloudnative/container/docker-namespace',
               '/cloudnative/container/docker-cgroups',
               '/cloudnative/container/docker-filesystem',
-              '/cloudnative/container/docker-devicemapper',
               '/cloudnative/container/docker',
             ],
           },

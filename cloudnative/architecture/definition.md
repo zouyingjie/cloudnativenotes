@@ -28,28 +28,24 @@
 - **CI/CD**: 实现持续集成和持续交付的自动化流程。做到不停机快速迭代和高频发布。
 - **Microservices**: 通过高内聚低耦合的微服务架构，加快软件的开发、发布、扩缩容速度。
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/20250804-cloudnative-def.png)
+![云原生技术全景](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/20250804-cloudnative-def.png =500x)
 
 ### CNCF 云原生定义
 2015 年，Google 联合 Pivotal、Red Hat、IBM 等公司共同成立了云原生计算基金会（CNCF），旨在推动云原生技术的发展和普及，并对云原生做了更加标准化的定义，最新的 [v1.1](https://github.com/cncf/toc/blob/main/DEFINITION.md) 版本对云原生定义如下：
 
-**英文版本**
-
-> Cloud native practices empower organizations to develop, build, and deploy workloads in computing environments (public, private, hybrid cloud) to meet their organizational needs at scale in a programmatic and repeatable manner. It is **characterized by loosely coupled systems that interoperate in a manner that is secure, resilient, manageable, sustainable, and observable.**
-> 
-> Cloud native technologies and architectures typically consist of some combination of containers, service meshes, multi-tenancy, microservices, immutable infrastructure, serverless, and declarative APIs — this list is non-exhaustive.
-
-**中文版本**
-
 > 云原生技术有利于各组织在公有云、私有云和混合云等新型动态环境中，构建和运行可弹性扩展的应用。云原生的代表技术包括容器、服务网格、微服务、不可变基础设施和声明式API。
 >
->这些技术能够构建容错性好、易于管理和便于观察的松耦合系统。结合可靠的自动化手段，云原生技术使工程师能够轻松地对系统作出频繁和可预测的重大变更。
+> 这些技术能够构建容错性好、易于管理和便于观察的松耦合系统。结合可靠的自动化手段，云原生技术使工程师能够轻松地对系统作出频繁和可预测的重大变更。
+>
+> Cloud native practices empower organizations to develop, build, and deploy workloads in computing environments (public, private, hybrid cloud) to meet their organizational needs at scale in a programmatic and repeatable manner. It is **characterized by loosely coupled systems that interoperate in a manner that is secure, resilient, manageable, sustainable, and observable.**
+>
+> Cloud native technologies and architectures typically consist of some combination of containers, service meshes, multi-tenancy, microservices, immutable infrastructure, serverless, and declarative APIs — this list is non-exhaustive.
 >
 > — [CNCF Cloud Native Definition](https://github.com/cncf/toc/blob/main/DEFINITION.md)
 
 上述定义强调了云原生的 5 个核心技术：
 
-![](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/20250804-cloudnative-01.jpg)
+![云原生的5个核心技术](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/20250804-cloudnative-01.jpg =600x)
 
 - **容器**：基于容器技术和 Kubernetes 编排，为应用提供稳定的基础资源。
 - **服务网格**：作为基础设施接管服务间的通信，并提供强大的服务治理、流量治理、可观测性等能力。
