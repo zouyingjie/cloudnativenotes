@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1080" width="1000" height="1080" role="img" aria-labelledby="title desc">
+  <title id="title">HTTP 源服务器认证与代理认证</title>
+  <desc id="desc">源服务器返回 401，代理转发响应，客户端用 Authorization 提交凭据。代理服务器要求认证时直接返回 407，客户端用 Proxy-Authorization 向代理提交凭据。代理验证通过后才向源服务器转发请求。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432" stroke-width="1"/>
+    </pattern>
+    <g id="arrow" fill="currentColor">
+      <circle r="5.5"/>
+      <path d="M0 0H382" stroke="currentColor" stroke-width="3"/>
+      <path d="M400 0L377 -9L382 0L377 9Z"/>
+    </g>
+    <g id="request">
+      <use href="#arrow" x="95"/>
+      <use href="#arrow" x="500" y="15"/>
+    </g>
+    <g id="response" transform="translate(1000 0) scale(-1 1)">
+      <use href="#request"/>
+    </g>
+    <path id="divider" d="M44 0H355M645 0H956" stroke="#43505e" stroke-width="1.5"/>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:25px; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+      .lane { fill:none; stroke:#687787; stroke-width:2; stroke-dasharray:5 7 }
+      .yellow { color:#ffff74; fill:#ffff74 }
+      .blue { color:#58c4dd; fill:#58c4dd }
+      .purple { color:#cba6f7; fill:#cba6f7 }
+      .green { color:#83c167; fill:#83c167 }
+    </style>
+  </defs>
+  <rect width="1000" height="1080" rx="16" fill="#070b11"/>
+  <rect width="1000" height="1080" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g fill="none" stroke="#e6edf6" stroke-width="3" stroke-linejoin="round">
+      <rect x="58" y="25" width="74" height="46" rx="4"/>
+      <path d="M58 38H132M84 81H106M95 71V81"/>
+      <path d="M66 32h4m5 0h4" stroke="#58c4dd"/>
+      <rect x="465" y="25" width="70" height="55" rx="7"/>
+      <path d="M477 42H521L512 33M523 63H479L488 72" stroke="#cba6f7"/>
+      <rect x="872" y="24" width="66" height="24" rx="4"/>
+      <rect x="872" y="56" width="66" height="24" rx="4"/>
+      <path d="M882 36h7m-7 32h7" stroke="#83c167" stroke-width="5"/>
+    </g>
+    <text x="95" y="121" class="major">客户端</text>
+    <text x="500" y="121" class="major">代理服务器</text>
+    <text x="905" y="121" class="major">源服务器</text>
+
+    <use href="#divider" y="170"/>
+    <text x="500" y="180" class="major">源服务器认证</text>
+    <path class="lane" d="M95 196V522M500 196V522M905 196V522"/>
+    <g class="yellow">
+      <text x="298" y="225">请求资源，未携带凭据</text>
+      <text x="702" y="240">转发请求</text>
+      <use href="#request" y="243"/>
+    </g>
+    <g class="blue">
+      <text x="702" y="298" class="code">401 Unauthorized</text>
+      <text x="702" y="330" class="code">WWW-Authenticate</text>
+      <text x="298" y="345">转发 401 和认证方案</text>
+      <use href="#response" y="348"/>
+    </g>
+    <g class="purple">
+      <text x="298" y="409" class="code">Authorization</text>
+      <text x="702" y="424">转发带凭据的请求</text>
+      <use href="#request" y="427"/>
+    </g>
+    <g class="green">
+      <text x="702" y="488">允许访问，返回 200 OK</text>
+      <text x="298" y="503">转发响应</text>
+      <use href="#response" y="506"/>
+    </g>
+    <path d="M42 555H958" stroke="#43505e"/>
+    <text x="205" y="598" class="code" fill="#83c167">200 OK</text>
+    <text x="500" y="598" class="code" fill="#ff9966">401 Unauthorized</text>
+    <text x="795" y="598" class="code" fill="#ff9966">403 Forbidden</text>
+    <text x="205" y="635">公开资源或已获授权</text>
+    <text x="500" y="635">凭据缺失或无效</text>
+    <text x="795" y="635">已认证但权限不足</text>
+
+    <use href="#divider" y="688"/>
+    <text x="500" y="698" class="major">代理服务器认证</text>
+    <path class="lane" d="M95 717V1043M500 717V1043M905 717V1043"/>
+    <g class="yellow">
+      <text x="298" y="748">请求资源，未携带代理凭据</text>
+      <use href="#arrow" x="95" y="766"/>
+    </g>
+    <g class="blue">
+      <text x="298" y="812">407 需要代理认证</text>
+      <text x="298" y="844" class="code">Proxy-Authenticate</text>
+      <use href="#arrow" transform="translate(500 862) scale(-1 1)"/>
+    </g>
+    <text x="702" y="802" fill="#aebdcc">代理凭据无效时</text>
+    <text x="702" y="839" fill="#aebdcc">仍返回 407，不转发请求</text>
+    <g class="purple">
+      <text x="298" y="913" class="code">Proxy-Authorization</text>
+      <use href="#arrow" x="95" y="931"/>
+    </g>
+    <g class="green">
+      <text x="702" y="932">验证通过，转发请求</text>
+      <use href="#arrow" x="500" y="950"/>
+      <text x="702" y="1001">返回响应</text>
+      <text x="298" y="1016">转发响应</text>
+      <use href="#response" y="1019"/>
+    </g>
+  </g>
+</svg>

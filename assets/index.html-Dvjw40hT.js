@@ -1,0 +1,1 @@
+const e=JSON.parse('{"key":"v-1f0f80e6","path":"/cloudnative/kubernetes/","title":"","lang":"zh-CN","frontmatter":{},"headers":[],"git":{"updatedTime":1798338449000,"contributors":[{"name":"zouyingjie","email":"zouyingjie@yuaiweiwu.com","commits":1}]},"filePathRelative":"cloudnative/kubernetes/README.md","readingTime":{"minutes":0.44,"words":133}}');export{e as data};

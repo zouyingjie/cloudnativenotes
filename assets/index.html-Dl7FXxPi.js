@@ -1,0 +1,1 @@
+const e=JSON.parse('{"key":"v-baae9332","path":"/common-design/security/","title":"","lang":"zh-CN","frontmatter":{},"headers":[],"git":{"updatedTime":1798338449000,"contributors":[{"name":"zouyingjie","email":"zouyingjie@yuaiweiwu.com","commits":1}]},"filePathRelative":"common-design/security/README.md","readingTime":{"minutes":1.14,"words":342}}');export{e as data};

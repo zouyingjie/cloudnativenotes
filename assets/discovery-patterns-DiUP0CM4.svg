@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 640" width="1000" height="640">
+  <title id="title">客户端发现与服务端发现</title>
+  <desc id="desc">左侧为客户端发现，订单服务从注册中心查询实例列表，再直接调用选中的餐厅服务实例。右侧为服务端发现，订单服务只访问负载均衡器，由负载均衡器从注册中心获取实例列表并转发请求。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:28px; font-weight:600 }
+      .state { font:600 26px Menlo,Consolas,monospace }
+      .code { font:21px Menlo,Consolas,monospace }
+      .line { stroke-width:3; fill:none; stroke-linejoin:round }
+      .dash { stroke-dasharray:8 7 }
+    </style>
+  </defs>
+  <rect width="1000" height="640" rx="16" fill="#070b11"/>
+  <rect width="1000" height="640" rx="16" fill="url(#grid)"/>
+  <text x="250" y="56" fill="#f5f6f9" class="major">客户端发现</text>
+  <text x="750" y="56" fill="#f5f6f9" class="major">服务端发现</text>
+  <path d="M500 30V610" stroke="#43505e" stroke-width="1.5"/>
+  <rect x="40" y="100" width="170" height="84" rx="10" fill="#0d1520" stroke="#58c4dd" stroke-width="3"/>
+  <text x="125.0" y="151.0" fill="#58c4dd" class="major">订单服务</text>
+  <rect x="290" y="100" width="170" height="84" rx="10" fill="#0d1520" stroke="#83c167" stroke-width="3"/>
+  <text x="375.0" y="151.0" fill="#83c167" class="major">注册中心</text>
+  <path class="line dash" d="M212 142L272.0 142.0" stroke="#83c167"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(288 142) rotate(0.0)" fill="#83c167"/>
+  <text x="250" y="216" fill="#83c167">查询实例</text>
+  <rect x="40" y="450" width="120" height="96" rx="10" fill="#0d1520" stroke="#ffff74" stroke-width="3"/>
+  <text x="100.0" y="492.0" fill="#ffff74" class="major">餐厅</text>
+  <text x="100.0" y="527.0" fill="#aebdcc">实例 1</text>
+  <rect x="190" y="450" width="120" height="96" rx="10" fill="#0d1520" stroke="#e6edf6" stroke-width="3"/>
+  <text x="250.0" y="492.0" fill="#e6edf6" class="major">餐厅</text>
+  <text x="250.0" y="527.0" fill="#aebdcc">实例 2</text>
+  <rect x="340" y="450" width="120" height="96" rx="10" fill="#0d1520" stroke="#e6edf6" stroke-width="3"/>
+  <text x="400.0" y="492.0" fill="#e6edf6" class="major">餐厅</text>
+  <text x="400.0" y="527.0" fill="#aebdcc">实例 3</text>
+  <path class="line" d="M100 186L100.0 432.0" stroke="#ffff74"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(100 448) rotate(90.0)" fill="#ffff74"/>
+  <text x="114" y="330" fill="#ffff74" style="text-anchor:start">选中实例 1</text>
+  <text x="114" y="362" fill="#ffff74" style="text-anchor:start">直接调用</text>
+  <path class="line dash" d="M130 448V410H400V448M250 448V410" stroke="#aebdcc"/>
+  <path class="line dash" d="M375 410L375.0 202.0" stroke="#aebdcc"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(375 186) rotate(-90.0)" fill="#aebdcc"/>
+  <text x="390" y="300" fill="#aebdcc" style="text-anchor:start">注册</text>
+  <rect x="540" y="100" width="170" height="84" rx="10" fill="#0d1520" stroke="#58c4dd" stroke-width="3"/>
+  <text x="625.0" y="151.0" fill="#58c4dd" class="major">订单服务</text>
+  <rect x="790" y="100" width="170" height="84" rx="10" fill="#0d1520" stroke="#83c167" stroke-width="3"/>
+  <text x="875.0" y="151.0" fill="#83c167" class="major">注册中心</text>
+  <rect x="540" y="270" width="170" height="84" rx="10" fill="#0d1520" stroke="#cba6f7" stroke-width="3"/>
+  <text x="625.0" y="321.0" fill="#cba6f7" class="major">负载均衡</text>
+  <path class="line" d="M625 186L625.0 252.0" stroke="#ffff74"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(625 268) rotate(90.0)" fill="#ffff74"/>
+  <text x="612" y="236" fill="#ffff74" style="text-anchor:end">调用</text>
+  <path class="line dash" d="M712 312L810 312L810.0 202.0" stroke="#83c167"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(810 186) rotate(-90.0)" fill="#83c167"/>
+  <text x="722" y="346" fill="#83c167" style="text-anchor:start">获取实例</text>
+  <rect x="540" y="450" width="120" height="96" rx="10" fill="#0d1520" stroke="#ffff74" stroke-width="3"/>
+  <text x="600.0" y="492.0" fill="#ffff74" class="major">餐厅</text>
+  <text x="600.0" y="527.0" fill="#aebdcc">实例 1</text>
+  <rect x="690" y="450" width="120" height="96" rx="10" fill="#0d1520" stroke="#e6edf6" stroke-width="3"/>
+  <text x="750.0" y="492.0" fill="#e6edf6" class="major">餐厅</text>
+  <text x="750.0" y="527.0" fill="#aebdcc">实例 2</text>
+  <rect x="840" y="450" width="120" height="96" rx="10" fill="#0d1520" stroke="#e6edf6" stroke-width="3"/>
+  <text x="900.0" y="492.0" fill="#e6edf6" class="major">餐厅</text>
+  <text x="900.0" y="527.0" fill="#aebdcc">实例 3</text>
+  <path class="line" d="M600 356L600.0 432.0" stroke="#ffff74"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(600 448) rotate(90.0)" fill="#ffff74"/>
+  <text x="586" y="412" fill="#ffff74" style="text-anchor:end">转发</text>
+  <path class="line dash" d="M630 448V410H900V448M750 448V410" stroke="#aebdcc"/>
+  <path class="line dash" d="M900 410L900.0 202.0" stroke="#aebdcc"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(900 186) rotate(-90.0)" fill="#aebdcc"/>
+  <text x="914" y="300" fill="#aebdcc" style="text-anchor:start">注册</text>
+  <text x="250" y="596" fill="#aebdcc">调用方选择实例</text>
+  <text x="750" y="596" fill="#aebdcc">负载均衡器选择实例</text>
+</svg>

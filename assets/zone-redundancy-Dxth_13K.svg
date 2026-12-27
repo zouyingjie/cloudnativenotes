@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 560" width="1000" height="560">
+  <title id="title">三个可用区的容量冗余</title>
+  <desc id="desc">高峰期需要 12 个实例，三个可用区各部署 6 个，共 18 个。可用区 C 故障后，流量由可用区 A 和 B 承担，剩余 12 个实例，仍然满足高峰期的需求。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:24px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:28px; font-weight:600 }
+      .state { font:600 26px Menlo,Consolas,monospace }
+      .code { font:21px Menlo,Consolas,monospace }
+      .line { stroke-width:3; fill:none; stroke-linejoin:round }
+      .dash { stroke-dasharray:8 7 }
+    </style>
+  </defs>
+  <rect width="1000" height="560" rx="16" fill="#070b11"/>
+  <rect width="1000" height="560" rx="16" fill="url(#grid)"/>
+  <rect x="390" y="40" width="220" height="76" rx="10" fill="#0d1520" stroke="#cba6f7" stroke-width="3"/>
+  <text x="500.0" y="87.0" fill="#cba6f7" class="major">负载均衡</text>
+  <rect x="50" y="220" width="270" height="230" rx="10" fill="#0d1520" stroke="#83c167" stroke-width="3"/>
+  <text x="185" y="264" fill="#83c167" class="major">可用区 A</text>
+  <rect x="86" y="290" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="156" y="290" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="226" y="290" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="86" y="360" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="156" y="360" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="226" y="360" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="365" y="220" width="270" height="230" rx="10" fill="#0d1520" stroke="#83c167" stroke-width="3"/>
+  <text x="500" y="264" fill="#83c167" class="major">可用区 B</text>
+  <rect x="401" y="290" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="471" y="290" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="541" y="290" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="401" y="360" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="471" y="360" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="541" y="360" width="58" height="54" rx="8" fill="#16301f" stroke="#83c167" stroke-width="2"/>
+  <rect x="680" y="220" width="270" height="230" rx="10" fill="#0d1520" stroke="#ff9966" stroke-width="3" stroke-dasharray="8 7"/>
+  <text x="815" y="264" fill="#ff9966" class="major">可用区 C 故障</text>
+  <rect x="716" y="290" width="58" height="54" rx="8" fill="none" stroke="#43505e" stroke-width="2"/>
+  <rect x="786" y="290" width="58" height="54" rx="8" fill="none" stroke="#43505e" stroke-width="2"/>
+  <rect x="856" y="290" width="58" height="54" rx="8" fill="none" stroke="#43505e" stroke-width="2"/>
+  <rect x="716" y="360" width="58" height="54" rx="8" fill="none" stroke="#43505e" stroke-width="2"/>
+  <rect x="786" y="360" width="58" height="54" rx="8" fill="none" stroke="#43505e" stroke-width="2"/>
+  <rect x="856" y="360" width="58" height="54" rx="8" fill="none" stroke="#43505e" stroke-width="2"/>
+  <path class="line" d="M388 78L185 78L185.0 202.0" stroke="#83c167"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(185 218) rotate(90.0)" fill="#83c167"/>
+  <text x="200" y="150" fill="#83c167" style="text-anchor:start">50% 流量</text>
+  <path class="line" d="M500 118L500.0 202.0" stroke="#83c167"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(500 218) rotate(90.0)" fill="#83c167"/>
+  <text x="515" y="176" fill="#83c167" style="text-anchor:start">50% 流量</text>
+  <path class="line dash" d="M612 78L815 78L815.0 202.0" stroke="#ff9966"/>
+  <path d="M0 0l-21 -8 5 8 -5 8Z" transform="translate(815 218) rotate(90.0)" fill="#ff9966"/>
+  <text x="830" y="150" fill="#ff9966" style="text-anchor:start">停止分配</text>
+  <text x="185" y="490" fill="#aebdcc">6 个实例</text>
+  <text x="500" y="490" fill="#aebdcc">6 个实例</text>
+  <text x="815" y="490" fill="#aebdcc">6 个实例不可用</text>
+  <text x="500" y="532" fill="#ffff74">剩余 12 个实例，满足高峰期需要的 12 个</text>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 775" width="1000" height="775" role="img" aria-labelledby="title desc">
+  <title id="title">多个应用实例通过 Redis 共享会话</title>
+  <desc id="desc">登录请求由实例 A 处理，A 将会话写入 Redis，浏览器保存会话 ID。后续请求被转发到实例 B，B 使用 Cookie 中的会话 ID 从 Redis 读取同一个会话并识别用户。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#172432"/>
+    </pattern>
+    <style>
+      text { font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:30px; font-weight:600 }
+      .code { font:23px Menlo,Consolas,monospace }
+      .id { fill:#ffff74 }
+      .lane { stroke:#687787; stroke-width:2; stroke-dasharray:5 7 }
+    </style>
+    <g id="server" stroke="#e6edf6" stroke-width="3" fill="none">
+      <rect x="-33" y="-27" width="66" height="23" rx="4"/>
+      <rect x="-33" y="4" width="66" height="23" rx="4"/>
+      <path d="M-23 -15h9m-9 30h9" stroke="currentColor" stroke-width="4"/>
+    </g>
+    <g id="near" fill="currentColor">
+      <circle r="5.5"/>
+      <path d="M0 0H270" stroke="currentColor" stroke-width="3"/>
+      <path d="M286 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+    <g id="far" fill="currentColor">
+      <circle r="5.5"/>
+      <path d="M0 0H508" stroke="currentColor" stroke-width="3"/>
+      <path d="M524 0l-22 -9 5 9 -5 9Z"/>
+    </g>
+  </defs>
+  <rect width="1000" height="775" rx="16" fill="#070b11"/>
+  <rect width="1000" height="775" rx="16" fill="url(#grid)"/>
+  <g fill="#f5f6f9">
+    <g stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round">
+      <rect x="58" y="26" width="74" height="46" rx="4"/>
+      <path d="M58 39H132M84 82H106M95 72V82"/>
+      <path d="M66 33h4m5 0h4" stroke="#58c4dd"/>
+      <path d="M905 26l36 16-36 16-36-16Z"/>
+      <path d="M869 54l36 16 36-16M869 66l36 16 36-16" stroke="#83c167"/>
+    </g>
+    <use href="#server" x="381" y="54" color="#58c4dd"/>
+    <use href="#server" x="619" y="54" color="#cba6f7"/>
+    <text x="95" y="124" class="major">浏览器</text>
+    <text x="381" y="124" class="major" fill="#58c4dd">实例 A</text>
+    <text x="619" y="124" class="major" fill="#cba6f7">实例 B</text>
+    <text x="905" y="124" class="major">Redis</text>
+    <path d="M45 162H410M590 162H955M45 449H410M590 449H955" stroke="#43505e" stroke-width="1.5"/>
+    <text x="500" y="172" class="major">用户登录</text>
+    <path class="lane" d="M95 187V404M381 187V404M905 187V404"/>
+    <g fill="#58c4dd" color="#58c4dd">
+      <text x="238" y="212" class="code">POST /login</text>
+      <use href="#near" x="95" y="230"/>
+      <text x="643" y="265">保存会话 <tspan class="code id">a7f9…</tspan></text>
+      <use href="#far" x="381" y="283"/>
+      <text x="643" y="322" fill="#83c167">保存成功</text>
+      <use href="#far" transform="translate(905 340) scale(-1 1)" color="#83c167"/>
+      <text x="238" y="344" class="code">Set-Cookie:</text>
+      <text x="238" y="380" class="code">session_id=<tspan class="id">a7f9…</tspan></text>
+      <use href="#near" transform="translate(381 399) scale(-1 1)"/>
+    </g>
+    <text x="500" y="459" class="major">后续请求</text>
+    <path class="lane" d="M95 475V735M619 475V735M905 475V670"/>
+    <text x="357" y="499" class="code" fill="#aebdcc">GET /profile</text>
+    <text x="357" y="536" class="code" fill="#cba6f7">Cookie: session_id=<tspan class="id">a7f9…</tspan></text>
+    <use href="#far" x="95" y="555" color="#cba6f7"/>
+    <text x="762" y="592" fill="#cba6f7">查询会话 <tspan class="code id">a7f9…</tspan></text>
+    <use href="#near" x="619" y="610" color="#cba6f7"/>
+    <text x="762" y="648" fill="#83c167">返回会话数据</text>
+    <use href="#near" transform="translate(905 666) scale(-1 1)" color="#83c167"/>
+    <text x="357" y="711" fill="#83c167">200 OK · 返回用户信息</text>
+    <use href="#far" transform="translate(619 730) scale(-1 1)" color="#83c167"/>
+  </g>
+</svg>

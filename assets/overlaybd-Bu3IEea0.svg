@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 830" width="960" height="830" role="img" aria-labelledby="title desc">
+  <title id="title">overlaybd 按需读取一个数据块的过程</title>
+  <desc id="desc">容器读取文件，文件系统将其转换为对数据块 5 的读取。虚拟块设备是各镜像层合并后的视图。overlaybd 查索引得知数据块 5 在应用层，本地没有缓存时，只从镜像仓库下载这一块。</desc>
+  <defs>
+    <style>text {font: 27px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-anchor:middle;fill:#e6edf6} .title {font-weight:600;font-size:30px} .code {font: 25px Menlo,Consolas,monospace} .muted {fill:#acbbcb} .green {fill:#98d97a} .blue {fill:#60cfe6} .hit {fill:#070b11;font-weight:700}</style>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" fill="none" stroke="#172432"/></pattern>
+    <marker id="next" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><path d="M0 0L10 3.5 0 7 2 3.5Z" fill="#e6edf6"/></marker>
+  </defs>
+  <rect width="960" height="830" rx="16" fill="#070b11"/>
+  <rect width="960" height="830" rx="16" fill="url(#grid)"/>
+  <rect x="44" y="32" width="356" height="86" rx="10" stroke="#99a9be" stroke-width="2.5" fill="#99a9be" fill-opacity=".065"/>
+  <text x="222" y="66" class="title">容器</text>
+  <text x="222" y="99" class="muted">读取 libtorch.so</text>
+  <rect x="560" y="32" width="356" height="86" rx="10" stroke="#99a9be" stroke-width="2.5" fill="#99a9be" fill-opacity=".065"/>
+  <text x="738" y="66" class="title">文件系统 ext4</text>
+  <text x="738" y="99" class="muted">文件 → 数据块</text>
+  <path d="M400 75H560" stroke="#e6edf6" stroke-width="3" fill="none" marker-end="url(#next)"/>
+  <text x="480" y="60" class="muted">读文件</text>
+  <path d="M702 118V182" stroke="#e6edf6" stroke-width="3" fill="none" marker-end="url(#next)"/>
+  <text x="600" y="160" class="muted">读数据块 5</text>
+  <rect x="44" y="182" width="872" height="108" rx="10" stroke="#99a9be" stroke-width="2.5" fill="#99a9be" fill-opacity=".065"/>
+  <text x="168" y="230" class="title">虚拟块设备</text>
+  <text x="168" y="266" class="muted">合并后的视图</text>
+  <rect x="300" y="206" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="332" y="245" class="code blue">0</text>
+  <rect x="374" y="206" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="406" y="245" class="code blue">1</text>
+  <rect x="448" y="206" width="64" height="60" rx="6" fill="#98d97a" fill-opacity="0.1" stroke="#98d97a" stroke-width="2"/>
+  <text x="480" y="245" class="code green">2</text>
+  <rect x="522" y="206" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="554" y="245" class="code blue">3</text>
+  <rect x="596" y="206" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="628" y="245" class="code blue">4</text>
+  <rect x="670" y="206" width="64" height="60" rx="6" fill="#98d97a" fill-opacity="1" stroke="#98d97a" stroke-width="2"/>
+  <text x="702" y="245" class="code hit">5</text>
+  <rect x="744" y="206" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="776" y="245" class="code blue">6</text>
+  <rect x="818" y="206" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="850" y="245" class="code blue">7</text>
+  <path d="M702 290V354" stroke="#e6edf6" stroke-width="3" fill="none" marker-end="url(#next)"/>
+  <text x="618" y="332" class="muted">查找</text>
+  <rect x="44" y="354" width="872" height="96" rx="10" stroke="#e6b866" stroke-width="2.5" fill="#e6b866" fill-opacity=".065"/>
+  <text x="168" y="412" class="title">overlaybd</text>
+  <text x="591" y="394" class="">查索引：数据块 5 在应用层</text>
+  <text x="591" y="431" class="muted">先读本地缓存，没有再下载</text>
+  <rect x="44" y="518" width="872" height="246" rx="10" stroke="#8793a3" stroke-width="2.5" fill="#8793a3" fill-opacity=".065" stroke-dasharray="9 7"/>
+  <text x="168" y="562" class="title">镜像仓库</text>
+  <path d="M702 450V590" stroke="#e6edf6" stroke-width="3" fill="none" marker-end="url(#next)"/>
+  <text x="560" y="494" class="green">只下载这一块</text>
+  <text x="168" y="630" class="green">应用层</text>
+  <text x="168" y="712" class="blue">基础层</text>
+  <rect x="300" y="590" width="64" height="60" rx="6" fill="none" stroke="#485a70" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="300" y="672" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="332" y="711" class="code blue">0</text>
+  <rect x="374" y="590" width="64" height="60" rx="6" fill="none" stroke="#485a70" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="374" y="672" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="406" y="711" class="code blue">1</text>
+  <rect x="448" y="590" width="64" height="60" rx="6" fill="#98d97a" fill-opacity="0.1" stroke="#98d97a" stroke-width="2"/>
+  <text x="480" y="629" class="code green">2</text>
+  <rect x="448" y="672" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="480" y="711" class="code blue">2</text>
+  <rect x="522" y="590" width="64" height="60" rx="6" fill="none" stroke="#485a70" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="522" y="672" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="554" y="711" class="code blue">3</text>
+  <rect x="596" y="590" width="64" height="60" rx="6" fill="none" stroke="#485a70" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="596" y="672" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="628" y="711" class="code blue">4</text>
+  <rect x="670" y="590" width="64" height="60" rx="6" fill="#98d97a" fill-opacity="1" stroke="#98d97a" stroke-width="2"/>
+  <text x="702" y="629" class="code hit">5</text>
+  <rect x="670" y="672" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="702" y="711" class="code blue">5</text>
+  <rect x="744" y="590" width="64" height="60" rx="6" fill="none" stroke="#485a70" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="744" y="672" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="776" y="711" class="code blue">6</text>
+  <rect x="818" y="590" width="64" height="60" rx="6" fill="none" stroke="#485a70" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="818" y="672" width="64" height="60" rx="6" fill="#60cfe6" fill-opacity="0.1" stroke="#60cfe6" stroke-width="2"/>
+  <text x="850" y="711" class="code blue">7</text>
+  <text x="480" y="804" class="muted">其余数据块留在仓库中，用到时再下载</text>
+</svg>

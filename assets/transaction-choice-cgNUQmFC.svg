@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 656" width="1000" height="656">
+  <title id="title">分布式事务的方案选择</title>
+  <desc id="desc">依次判断四个问题。数据能放在同一个数据库，使用本地事务。各个数据库能加入同一个全局事务，使用两阶段提交。后续操作重试一定能成功，使用本地消息表。资源能预留，使用 TCC，否则使用 Saga。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:28px; text-anchor:middle }
+      .plan { font-size:31px; font-weight:600 }
+      .label { font-size:25px }
+    </style>
+    <marker id="arrow" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#aebecd"/></marker>
+  </defs>
+  <rect width="1000" height="656" rx="16" fill="#070b11"/>
+  <rect width="1000" height="656" rx="16" fill="url(#grid)"/>
+  <rect x="50" y="40" width="470" height="80" rx="14" fill="#aebecd" fill-opacity=".065" stroke="#aebecd" stroke-width="2"/>
+  <text x="285" y="90" fill="#f5f6f9">数据能否放在同一个数据库？</text>
+  <path d="M520 80H690" fill="none" stroke="#aebecd" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="599" y="68" class="label" fill="#aebecd">能</text>
+  <path d="M285 120V164" fill="none" stroke="#aebecd" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="327" y="150" class="label" fill="#aebecd">不能</text>
+  <rect x="690" y="40" width="260" height="80" rx="14" fill="#98d97a" fill-opacity=".1" stroke="#98d97a" stroke-width="2"/>
+  <text x="820" y="91" class="plan" fill="#98d97a">本地事务</text>
+  <rect x="50" y="164" width="470" height="80" rx="14" fill="#aebecd" fill-opacity=".065" stroke="#aebecd" stroke-width="2"/>
+  <text x="285" y="214" fill="#f5f6f9">各库能否加入同一全局事务？</text>
+  <path d="M520 204H690" fill="none" stroke="#aebecd" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="599" y="192" class="label" fill="#aebecd">能</text>
+  <path d="M285 244V288" fill="none" stroke="#aebecd" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="327" y="274" class="label" fill="#aebecd">不能</text>
+  <rect x="690" y="164" width="260" height="80" rx="14" fill="#58c4dd" fill-opacity=".1" stroke="#58c4dd" stroke-width="2"/>
+  <text x="820" y="215" class="plan" fill="#58c4dd">两阶段提交</text>
+  <rect x="50" y="288" width="470" height="80" rx="14" fill="#aebecd" fill-opacity=".065" stroke="#aebecd" stroke-width="2"/>
+  <text x="285" y="338" fill="#f5f6f9">后续操作重试一定能成功？</text>
+  <path d="M520 328H690" fill="none" stroke="#aebecd" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="599" y="316" class="label" fill="#aebecd">能</text>
+  <path d="M285 368V412" fill="none" stroke="#aebecd" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="327" y="398" class="label" fill="#aebecd">不能</text>
+  <rect x="690" y="288" width="260" height="80" rx="14" fill="#cba6f7" fill-opacity=".1" stroke="#cba6f7" stroke-width="2"/>
+  <text x="820" y="339" class="plan" fill="#cba6f7">本地消息表</text>
+  <rect x="50" y="412" width="470" height="80" rx="14" fill="#aebecd" fill-opacity=".065" stroke="#aebecd" stroke-width="2"/>
+  <text x="285" y="462" fill="#f5f6f9">资源能否预留？</text>
+  <path d="M520 452H690" fill="none" stroke="#aebecd" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="599" y="440" class="label" fill="#aebecd">能</text>
+  <path d="M285 492V536" fill="none" stroke="#aebecd" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="327" y="522" class="label" fill="#aebecd">不能</text>
+  <rect x="690" y="412" width="260" height="80" rx="14" fill="#ff9966" fill-opacity=".1" stroke="#ff9966" stroke-width="2"/>
+  <text x="820" y="463" class="plan" fill="#ff9966">TCC</text>
+  <rect x="155" y="536" width="260" height="80" rx="14" fill="#ffff74" fill-opacity=".1" stroke="#ffff74" stroke-width="2"/>
+  <text x="285" y="587" class="plan" fill="#ffff74">Saga</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 592" width="1000" height="592" data-quality-profile="showcase">
+  <title id="title">TiDB 跨 Region 提交事务与各 Region 内的 Raft 复制</title>
+  <desc id="desc">TiDB Server 协调一笔跨两个 Region 的事务。Region A 将 id 为 20 的记录的 status 从 0 改为 1，Region B 删除索引项 (7, 0, T, 20)，写入 (7, 1, T, 20)。每个 Region 的 Leader 分别通过 Raft 将日志复制给本组的两个 Follower。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:28px; text-anchor:middle }
+      .heading { font-size:30px; font-weight:600 }
+      .region { font-size:26px; font-weight:600 }
+      .server { font-size:34px; font-weight:600 }
+      .code { font-family:Menlo,Consolas,monospace; font-size:29px; font-weight:600; fill:#f5f6f9 }
+      .new { fill:#ffff74 }
+    </style>
+    <marker id="txn" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#ffff74"/></marker>
+    <marker id="raft-a" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#58c4dd"/></marker>
+    <marker id="raft-b" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#cba6f7"/></marker>
+  </defs>
+  <rect width="1000" height="592" rx="16" fill="#070b11"/>
+  <rect width="1000" height="592" rx="16" fill="url(#grid)"/>
+  <g fill="none" stroke-width="3.5" stroke-linejoin="round">
+    <path data-graph-role="edge" data-source="tidb" data-target="a-leader" d="M320 112V164H252V220" stroke="#ffff74" marker-end="url(#txn)"/>
+    <path data-graph-role="edge" data-source="a-leader" data-target="a-follower-1" d="M132 380V484" stroke="#58c4dd" marker-end="url(#raft-a)"/>
+    <path data-graph-role="edge" data-source="a-leader" data-target="a-follower-2" d="M372 380V484" stroke="#58c4dd" marker-end="url(#raft-a)"/>
+    <path data-graph-role="edge" data-source="tidb" data-target="b-leader" d="M680 112V164H748V220" stroke="#ffff74" marker-end="url(#txn)"/>
+    <path data-graph-role="edge" data-source="b-leader" data-target="b-follower-1" d="M628 380V484" stroke="#cba6f7" marker-end="url(#raft-b)"/>
+    <path data-graph-role="edge" data-source="b-leader" data-target="b-follower-2" d="M868 380V484" stroke="#cba6f7" marker-end="url(#raft-b)"/>
+  </g>
+  <g fill="#ffff74">
+    <rect data-graph-role="node" data-node-id="tidb" x="280" y="40" width="440" height="72" rx="14" fill="#ffff74" fill-opacity=".065" stroke="#ffff74" stroke-width="2"/>
+    <text class="server" x="500" y="88">TiDB Server</text>
+    <text data-graph-role="label" data-graph-bounds="348 145 652 184" class="heading" x="500" y="175">跨 Region 两阶段提交</text>
+  </g>
+  <g fill="#58c4dd">
+    <rect data-graph-role="node" data-node-id="a-leader" x="40" y="220" width="424" height="160" rx="14" fill="#58c4dd" fill-opacity=".065" stroke="#58c4dd" stroke-width="2"/>
+    <path d="M40 276H464M326 233V263" stroke="#58c4dd" stroke-width="2" stroke-opacity=".65"/>
+    <text class="region" x="183" y="258">Region A · 表记录</text>
+    <text class="heading" x="395" y="258">Leader</text>
+    <text class="code" x="252" y="319">id = 20</text>
+    <text class="code" x="252" y="360">status 0 → <tspan class="new">1</tspan></text>
+    <text data-graph-role="label" data-graph-bounds="178 412 326 452" class="heading" x="252" y="442">Raft 复制</text>
+    <rect data-graph-role="node" data-node-id="a-follower-1" x="40" y="484" width="184" height="68" rx="14" fill="#58c4dd" fill-opacity=".065" stroke="#58c4dd" stroke-width="2"/>
+    <text x="132" y="529" class="heading">Follower</text>
+    <rect data-graph-role="node" data-node-id="a-follower-2" x="280" y="484" width="184" height="68" rx="14" fill="#58c4dd" fill-opacity=".065" stroke="#58c4dd" stroke-width="2"/>
+    <text x="372" y="529" class="heading">Follower</text>
+  </g>
+  <g fill="#cba6f7">
+    <rect data-graph-role="node" data-node-id="b-leader" x="536" y="220" width="424" height="160" rx="14" fill="#cba6f7" fill-opacity=".065" stroke="#cba6f7" stroke-width="2"/>
+    <path d="M536 276H960M822 233V263" stroke="#cba6f7" stroke-width="2" stroke-opacity=".65"/>
+    <text class="region" x="679" y="258">Region B · 二级索引</text>
+    <text class="heading" x="891" y="258">Leader</text>
+    <text x="609" y="319">删除</text>
+    <text class="code" x="791" y="319">(7, 0, T, 20)</text>
+    <text x="609" y="360">写入</text>
+    <text class="code" x="791" y="360">(7, <tspan class="new">1</tspan>, T, 20)</text>
+    <text data-graph-role="label" data-graph-bounds="674 412 822 452" class="heading" x="748" y="442">Raft 复制</text>
+    <rect data-graph-role="node" data-node-id="b-follower-1" x="536" y="484" width="184" height="68" rx="14" fill="#cba6f7" fill-opacity=".065" stroke="#cba6f7" stroke-width="2"/>
+    <text x="628" y="529" class="heading">Follower</text>
+    <rect data-graph-role="node" data-node-id="b-follower-2" x="776" y="484" width="184" height="68" rx="14" fill="#cba6f7" fill-opacity=".065" stroke="#cba6f7" stroke-width="2"/>
+    <text x="868" y="529" class="heading">Follower</text>
+  </g>
+</svg>

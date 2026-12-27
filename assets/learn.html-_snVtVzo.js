@@ -1,0 +1,1 @@
+const e=JSON.parse('{"key":"v-5ff6ca02","path":"/end/learn.html","title":"架构师的学习","lang":"zh-CN","frontmatter":{},"headers":[],"git":{"updatedTime":1798338449000,"contributors":[{"name":"zouyingjie","email":"zouyingjie@yuaiweiwu.com","commits":1}]},"filePathRelative":"end/learn.md","readingTime":{"minutes":5.21,"words":1564}}');export{e as data};

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 712" width="1000" height="712">
+  <title id="title">三阶段提交</title>
+  <desc id="desc">协调者收到两个数据库的同意后，先通知双方预提交。A、B 都确认收到预提交通知后，协调者才通知 A 提交扣款、B 提交入账。</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#172432" fill="none"/></pattern>
+    <style>
+      text { font:29px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; text-anchor:middle }
+      .major { font-size:31px; font-weight:600 }
+      .lifeline { fill:none; stroke:#657584; stroke-width:2; stroke-dasharray:6 7 }
+    </style>
+    <g id="db" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><ellipse cy="-19" rx="30" ry="10"/><path d="M-30 -19V20c0 14 60 14 60 0V-19"/><path d="M-30 0c0 14 60 14 60 0" stroke="currentColor"/></g>
+    <g id="server" stroke="#e6edf6" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect x="-32" y="-26" width="64" height="22" rx="4"/><rect x="-32" y="4" width="64" height="22" rx="4"/><path d="M-22 -15h10m-10 30h10" stroke="currentColor" stroke-width="4"/></g>
+    <marker id="arrow-gold" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#ffff74"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#58c4dd"/></marker>
+    <marker id="arrow-violet" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#cba6f7"/></marker>
+    <marker id="arrow-green" viewBox="0 0 22 18" refX="21" refY="9" markerWidth="22" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L22 9 0 18 5 9Z" fill="#83c167"/></marker>
+  </defs>
+  <rect width="1000" height="712" rx="16" fill="#070b11"/>
+  <rect width="1000" height="712" rx="16" fill="url(#grid)"/>
+  <g>
+    <use href="#server" x="140" y="52" color="#ffff74"/>
+    <text x="140" y="117" fill="#f5f6f9" class="major">协调者</text>
+    <use href="#db" x="500" y="52" color="#58c4dd"/>
+    <text x="500" y="117" fill="#f5f6f9" class="major">数据库 A</text>
+    <use href="#db" x="860" y="52" color="#cba6f7"/>
+    <text x="860" y="117" fill="#f5f6f9" class="major">数据库 B</text>
+  </g>
+  <g>
+    <path d="M42 159H336M664 159H958" fill="none" stroke="#43505e" stroke-width="1.7"/>
+    <text x="500" y="169" fill="#f5f6f9" class="major">询问（CanCommit）</text>
+    <path class="lifeline" d="M140 184V352M500 184V239M500 265V326M860 184V352"/>
+    <path d="M140 221H500" fill="none" stroke="#ffff74" stroke-width="3.5" marker-end="url(#arrow-gold)"/>
+    <circle cx="140" cy="221" r="5.5" fill="#ffff74"/>
+    <text x="320" y="208" fill="#ffff74">能否提交</text>
+    <path d="M140 252H860" fill="none" stroke="#ffff74" stroke-width="3.5" marker-end="url(#arrow-gold)"/>
+    <circle cx="140" cy="252" r="5.5" fill="#ffff74"/>
+    <text x="680" y="239" fill="#ffff74">能否提交</text>
+    <path d="M500 308H140" fill="none" stroke="#58c4dd" stroke-width="3.5" marker-end="url(#arrow-blue)"/>
+    <circle cx="500" cy="308" r="5.5" fill="#58c4dd"/>
+    <text x="320" y="295" fill="#58c4dd">同意提交</text>
+    <path d="M860 339H140" fill="none" stroke="#cba6f7" stroke-width="3.5" marker-end="url(#arrow-violet)"/>
+    <circle cx="860" cy="339" r="5.5" fill="#cba6f7"/>
+    <text x="680" y="326" fill="#cba6f7">同意提交</text>
+  </g>
+  <g>
+    <path d="M42 374H316M684 374H958" fill="none" stroke="#43505e" stroke-width="1.7"/>
+    <text x="500" y="384" fill="#ffff74" class="major">预提交（PreCommit）</text>
+    <path class="lifeline" d="M140 399V567M500 399V454M500 480V541M860 399V567"/>
+    <path d="M140 436H500" fill="none" stroke="#ffff74" stroke-width="3.5" marker-end="url(#arrow-gold)"/>
+    <circle cx="140" cy="436" r="5.5" fill="#ffff74"/>
+    <text x="320" y="423" fill="#ffff74">通知预提交</text>
+    <path d="M140 467H860" fill="none" stroke="#ffff74" stroke-width="3.5" marker-end="url(#arrow-gold)"/>
+    <circle cx="140" cy="467" r="5.5" fill="#ffff74"/>
+    <text x="680" y="454" fill="#ffff74">通知预提交</text>
+    <path d="M500 523H140" fill="none" stroke="#58c4dd" stroke-width="3.5" marker-end="url(#arrow-blue)"/>
+    <circle cx="500" cy="523" r="5.5" fill="#58c4dd"/>
+    <text x="320" y="510" fill="#58c4dd">确认预提交</text>
+    <path d="M860 554H140" fill="none" stroke="#cba6f7" stroke-width="3.5" marker-end="url(#arrow-violet)"/>
+    <circle cx="860" cy="554" r="5.5" fill="#cba6f7"/>
+    <text x="680" y="541" fill="#cba6f7">确认预提交</text>
+  </g>
+  <g>
+    <path d="M42 589H336M664 589H958" fill="none" stroke="#43505e" stroke-width="1.7"/>
+    <text x="500" y="599" fill="#f5f6f9" class="major">提交（DoCommit）</text>
+    <path class="lifeline" d="M140 614V693M500 614V669M860 614V693"/>
+    <path d="M140 651H500" fill="none" stroke="#83c167" stroke-width="3.5" marker-end="url(#arrow-green)"/>
+    <circle cx="140" cy="651" r="5.5" fill="#83c167"/>
+    <text x="320" y="638" fill="#83c167">提交扣款</text>
+    <path d="M140 682H860" fill="none" stroke="#83c167" stroke-width="3.5" marker-end="url(#arrow-green)"/>
+    <circle cx="140" cy="682" r="5.5" fill="#83c167"/>
+    <text x="680" y="669" fill="#83c167">提交入账</text>
+  </g>
+</svg>
