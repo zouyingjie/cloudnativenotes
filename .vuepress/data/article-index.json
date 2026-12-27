@@ -1,5 +1,5 @@
 {
-  "totalWords": 251373,
+  "totalWords": 249455,
   "articleCount": 67,
   "readyCount": 67,
   "topicCount": 13,
@@ -34,7 +34,7 @@
               "hasContent": true,
               "route": "/common-design/modeling/innodb.html",
               "group": "common-design",
-              "words": 6552,
+              "words": 3960,
               "order": 1,
               "trail": [
                 "通用设计",
@@ -64,7 +64,7 @@
               "hasContent": true,
               "route": "/common-design/modeling/",
               "group": "common-design",
-              "words": 1638,
+              "words": 1749,
               "order": 3,
               "trail": [
                 "通用设计",
@@ -74,7 +74,7 @@
             }
           ],
           "articleCount": 4,
-          "words": 14024,
+          "words": 11543,
           "firstRoute": "/common-design/modeling/history.html"
         },
         {
@@ -256,7 +256,7 @@
         }
       ],
       "articleCount": 14,
-      "words": 44605,
+      "words": 42124,
       "firstRoute": "/common-design/modeling/history.html"
     },
     {
@@ -270,7 +270,7 @@
           "hasContent": true,
           "route": "/distributed-system-theory/overview.html",
           "group": "distributed-system-theory",
-          "words": 3079,
+          "words": 3264,
           "order": 14,
           "trail": [
             "分布式理论"
@@ -326,7 +326,7 @@
           "hasContent": true,
           "route": "/distributed-system-theory/consistency-consensus.html",
           "group": "distributed-system-theory",
-          "words": 5255,
+          "words": 5627,
           "order": 18,
           "trail": [
             "分布式理论"
@@ -340,7 +340,7 @@
           "hasContent": true,
           "route": "/distributed-system-theory/transaction.html",
           "group": "distributed-system-theory",
-          "words": 6697,
+          "words": 6686,
           "order": 19,
           "trail": [
             "分布式理论"
@@ -349,7 +349,7 @@
         }
       ],
       "articleCount": 6,
-      "words": 25166,
+      "words": 25712,
       "firstRoute": "/distributed-system-theory/overview.html"
     },
     {
@@ -475,7 +475,7 @@
               "hasContent": true,
               "route": "/cloudnative/architecture/definition.html",
               "group": "cloudnative",
-              "words": 1127,
+              "words": 1145,
               "order": 27,
               "trail": [
                 "云原生架构",
@@ -500,7 +500,7 @@
             }
           ],
           "articleCount": 3,
-          "words": 9049,
+          "words": 9067,
           "firstRoute": "/cloudnative/architecture/architecture.html"
         },
         {
@@ -518,7 +518,7 @@
                   "hasContent": true,
                   "route": "/cloudnative/container/docker-namespace.html",
                   "group": "cloudnative",
-                  "words": 6722,
+                  "words": 6712,
                   "order": 29,
                   "trail": [
                     "云原生架构",
@@ -577,7 +577,7 @@
                 }
               ],
               "articleCount": 4,
-              "words": 18146,
+              "words": 18136,
               "firstRoute": "/cloudnative/container/docker-namespace.html"
             },
             {
@@ -808,7 +808,7 @@
             }
           ],
           "articleCount": 17,
-          "words": 88854,
+          "words": 88844,
           "firstRoute": "/cloudnative/container/docker-namespace.html"
         },
         {
@@ -897,7 +897,7 @@
               "hasContent": true,
               "route": "/cloudnative/service/availability.html",
               "group": "cloudnative",
-              "words": 3515,
+              "words": 3521,
               "order": 51,
               "trail": [
                 "云原生架构",
@@ -907,7 +907,7 @@
             }
           ],
           "articleCount": 6,
-          "words": 19094,
+          "words": 19100,
           "firstRoute": "/cloudnative/service/dependency.html"
         },
         {
@@ -1074,7 +1074,7 @@
               "hasContent": true,
               "route": "/cloudnative/devops/devops.html",
               "group": "cloudnative",
-              "words": 2430,
+              "words": 2433,
               "order": 61,
               "trail": [
                 "云原生架构",
@@ -1114,12 +1114,12 @@
             }
           ],
           "articleCount": 3,
-          "words": 9144,
+          "words": 9147,
           "firstRoute": "/cloudnative/devops/devops.html"
         }
       ],
       "articleCount": 39,
-      "words": 160114,
+      "words": 160131,
       "firstRoute": "/cloudnative/summary.html"
     },
     {
@@ -1195,7 +1195,7 @@
       "hasContent": true,
       "route": "/common-design/modeling/innodb.html",
       "group": "common-design",
-      "words": 6552,
+      "words": 3960,
       "order": 1,
       "trail": [
         "通用设计",
@@ -1223,7 +1223,7 @@
       "hasContent": true,
       "route": "/common-design/modeling/",
       "group": "common-design",
-      "words": 1638,
+      "words": 1749,
       "order": 3,
       "trail": [
         "通用设计",
@@ -1377,7 +1377,7 @@
       "hasContent": true,
       "route": "/distributed-system-theory/overview.html",
       "group": "distributed-system-theory",
-      "words": 3079,
+      "words": 3264,
       "order": 14,
       "trail": [
         "分布式理论"
@@ -1429,7 +1429,7 @@
       "hasContent": true,
       "route": "/distributed-system-theory/consistency-consensus.html",
       "group": "distributed-system-theory",
-      "words": 5255,
+      "words": 5627,
       "order": 18,
       "trail": [
         "分布式理论"
@@ -1442,7 +1442,7 @@
       "hasContent": true,
       "route": "/distributed-system-theory/transaction.html",
       "group": "distributed-system-theory",
-      "words": 6697,
+      "words": 6686,
       "order": 19,
       "trail": [
         "分布式理论"
@@ -1547,7 +1547,7 @@
       "hasContent": true,
       "route": "/cloudnative/architecture/definition.html",
       "group": "cloudnative",
-      "words": 1127,
+      "words": 1145,
       "order": 27,
       "trail": [
         "云原生架构",
@@ -1575,7 +1575,7 @@
       "hasContent": true,
       "route": "/cloudnative/container/docker-namespace.html",
       "group": "cloudnative",
-      "words": 6722,
+      "words": 6712,
       "order": 29,
       "trail": [
         "云原生架构",
@@ -1900,7 +1900,7 @@
       "hasContent": true,
       "route": "/cloudnative/service/availability.html",
       "group": "cloudnative",
-      "words": 3515,
+      "words": 3521,
       "order": 51,
       "trail": [
         "云原生架构",
@@ -2040,7 +2040,7 @@
       "hasContent": true,
       "route": "/cloudnative/devops/devops.html",
       "group": "cloudnative",
-      "words": 2430,
+      "words": 2433,
       "order": 61,
       "trail": [
         "云原生架构",

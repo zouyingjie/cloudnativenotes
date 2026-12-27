@@ -73,7 +73,7 @@ DevOps 的工程实践是要建立一套自动化的软件发布流水线，一�
 - **指标监控工具**，比如 Prometheus、Grafana 等。
 - **日志分析工具**，比如 ELK、Loki 等。
 - **链路追踪工具**，比如 Jaeger、Zipkin、OpenTelemetry 等。
-- **异常告警工具**，比如 Prometheus Alertmanager、Grafana Alerting 等。
+- **异常告警工具**，比如 Prometheus Alertmanager、Grafana Alerting、夜莺（Nightingale）等。
 
 在工具选择时需要注意：
 

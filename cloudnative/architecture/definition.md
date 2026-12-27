@@ -33,9 +33,9 @@
 ### CNCF 云原生定义
 2015 年，Google 联合 Pivotal、Red Hat、IBM 等公司共同成立了云原生计算基金会（CNCF），旨在推动云原生技术的发展和普及，并对云原生做了更加标准化的定义，最新的 [v1.1](https://github.com/cncf/toc/blob/main/DEFINITION.md) 版本对云原生定义如下：
 
-> 云原生技术有利于各组织在公有云、私有云和混合云等新型动态环境中，构建和运行可弹性扩展的应用。云原生的代表技术包括容器、服务网格、微服务、不可变基础设施和声明式API。
+> 云原生实践使组织能够在公有云、私有云、混合云等计算环境中，以可编程、可重复的方式，规模化地开发、构建和部署工作负载，满足自身的需求。其特征是**由松耦合的系统组成，这些系统以安全、有弹性、可管理、可持续和可观测的方式相互协作。**
 >
-> 这些技术能够构建容错性好、易于管理和便于观察的松耦合系统。结合可靠的自动化手段，云原生技术使工程师能够轻松地对系统作出频繁和可预测的重大变更。
+> 云原生技术和架构通常由容器、服务网格、多租户、微服务、不可变基础设施、Serverless 和声明式 API 等组合而成，但不限于此。
 >
 > Cloud native practices empower organizations to develop, build, and deploy workloads in computing environments (public, private, hybrid cloud) to meet their organizational needs at scale in a programmatic and repeatable manner. It is **characterized by loosely coupled systems that interoperate in a manner that is secure, resilient, manageable, sustainable, and observable.**
 >
@@ -43,7 +43,7 @@
 >
 > — [CNCF Cloud Native Definition](https://github.com/cncf/toc/blob/main/DEFINITION.md)
 
-上述定义强调了云原生的 5 个核心技术：
+其中，多租户和 Serverless 是 v1.1 版本新增的，其余 5 个核心技术在 v1.0 版本中就已经提出：
 
 ![云原生的5个核心技术](https://pub-08b57ed9c8ce4fadab4077a9d577e857.r2.dev/20250804-cloudnative-01.jpg =600x)
 

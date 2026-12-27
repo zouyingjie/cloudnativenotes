@@ -6,8 +6,6 @@
 
 ## namespace 类型
 
-![namespace](https://abdelouahabmbarki.com/content/images/2022/12/Screenshot-from-2022-12-28-19-58-37.png)
-
 每个进程都有自己所属的 namespace，可以在 `/proc/<pid>/ns/` 目录下查看。自 Linux 3.8 版本开始，该目录下的文件以软链接的形式存在，如果两个进程同属于一个 namespace，那么它们对应的文件是相同的，软链接指向同一个文件。
 
 ```
